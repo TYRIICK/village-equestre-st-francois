@@ -53,3 +53,15 @@ Le parcours a couvert le signalement sur les deux types de ressources, la créat
 Sur l’instance du poste, Chromium a effectué 20 contrôles à 1440 × 960, 834 × 1112 et 390 × 844, dont la largeur des pages, la hauteur minimale des actions de coordination, le chargement des styles et de la police, et la déconnexion. Aucune erreur JavaScript ou réseau relevée. La base du poste est passée de la version 1 à 3, avec compte et montures conservés, intégrité SQLite vérifiée et zéro donnée fictive chargée.
 
 La recette Montures a de nouveau réussi après l’ajout de la coordination. La suite historique a repassé ses 399 contrôles Chromium et les 10 vérifications d’empreintes des sources. Le serveur Python de recette a de nouveau journalisé une connexion interrompue en fin de parcours, sans erreur JavaScript relevée.
+
+## Vue du haras
+
+```powershell
+python scripts/recette-plan-haras.py --php C:/wamp64/bin/php/php8.4.28/php.exe
+```
+
+Le 6 décembre 2026, la recette a vérifié sur une copie SQLite jetable les accès anonymes et collaborateurs, la protection du fond, le refus CSRF, la liste sans fond, la création de lieu, les contours invalides et valides, le refus d’une révision périmée, les liens vers les deux types de ressources et l’affichage des signalements. Elle a ensuite créé une tâche depuis une zone, vérifié l’accès du responsable, soumis son compte rendu, puis retrouvé la tâche et le contour après redémarrage. Les recettes Montures et Coordination ont également réussi.
+
+Sur l’instance Windows, 19 contrôles Chromium ont couvert les liens depuis le tableau de bord et Aujourd’hui, le JPEG protégé, le zoom, le déplacement à la souris, le recentrage, la sélection dans la liste des lieux, l’affichage à 390 px, les actions tactiles, le pincement et le tracé de sommets. La version SQLite est passée de 3 à 4 avec les comptes, montures, tâches et événements conservés. Les 13 lieux de l’instance restent à positionner. Les contours de recette n’ont été enregistrés que dans les copies jetables.
+
+Sur une copie jetable avec fond local, un clic réel dans Chromium sur un polygone agrandi a aussi ouvert le lieu attendu et mis son contour en évidence.

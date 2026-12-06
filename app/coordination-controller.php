@@ -252,7 +252,9 @@ function coordinationRead(PDO $db, string $page, array $user): array
                 $id = coordinationInteger($_GET['suivi']);
                 $task = coordinationGetTask($db, $id, $user);
                 $data['tache'] = $task;
-                $data['signalement'] = coordinationSignalement($db, (int) $task['signalement_id']);
+                $data['signalement'] = $task['signalement_id'] === null
+                    ? null
+                    : coordinationSignalement($db, (int) $task['signalement_id']);
                 $data['historique'] = coordinationHistorique($db, $id);
                 $data['peut_suivre'] = !$isAdmin && $task['statut'] !== 'terminee';
             } elseif ($isAdmin) {

@@ -189,6 +189,7 @@ $title = $pages[$page];
       <section class="paper-panel coordination-panel" aria-labelledby="signals-today">
         <div class="coordination-record-head">
           <h2 id="signals-today">Signalements à traiter</h2>
+          <a class="btn outline" href="/admin/vue-haras">Vue du haras</a>
           <a class="btn solid" href="<?= escape($url('signalement')) ?>">Signaler un fait</a>
         </div>
         <?php $signalList(array_filter($data['signalements'] ?? [], static fn (array $signal): bool => empty($signal['nb_taches'])), 'Aucun signalement en attente de tâche.'); ?>
@@ -411,7 +412,9 @@ $title = $pages[$page];
           <p class="coordination-text"><?= escape($task['consignes'] ?? 'Aucune consigne renseignée.') ?></p>
           <?php if (!empty($task['motif_blocage'])): ?><h3>Motif de blocage</h3><p class="coordination-text"><?= escape($task['motif_blocage']) ?></p><?php endif; ?>
           <?php if (!empty($task['compte_rendu'])): ?><h3>Compte rendu</h3><p class="coordination-text"><?= escape($task['compte_rendu']) ?></p><?php endif; ?>
-          <?php if ($isAdmin && $resourceRef($task) !== ''): ?>
+          <?php if ($isAdmin && ($task['zone_id'] ?? null) !== null): ?>
+            <div class="actions"><a class="btn outline" href="/admin/vue-haras?zone=<?= (int) $task['zone_id'] ?>">Voir la zone sur le plan</a></div>
+          <?php elseif ($isAdmin && $resourceRef($task) !== ''): ?>
             <div class="actions"><a class="btn outline" href="<?= escape($url('historique', ['ressource' => $resourceRef($task)])) ?>">Ouvrir l’historique de la ressource</a></div>
           <?php endif; ?>
         </section>

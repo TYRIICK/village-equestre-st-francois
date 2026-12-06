@@ -1,0 +1,182 @@
+.plan-haras main {
+  min-width: 0;
+  padding-block: 0.75rem 3rem;
+  overflow-wrap: anywhere;
+}
+
+.plan-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.plan-layout > *,
+.plan-panel {
+  min-width: 0;
+}
+
+.plan-panel + .plan-panel {
+  margin-block-start: 1rem;
+}
+
+.plan-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-block: 0.6rem 0.75rem;
+}
+
+.plan-haras .btn,
+.plan-toolbar button,
+.plan-lieu {
+  min-height: 48px;
+}
+
+.plan-toolbar output {
+  min-width: 3.75rem;
+  padding-inline: 0.35rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.plan-toolbar button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+:root:not(.plan-js) :is(button[data-plan-zoom], button[data-plan-pan], button[data-plan-draw]) {
+  display: none;
+}
+
+#plan-cadre {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 1600 / 1234;
+  width: 100%;
+  overflow: hidden;
+  background: #d3cdbd;
+  border: 1px solid var(--line, #796a4d);
+  border-radius: 0.65rem;
+  user-select: none;
+}
+
+.plan-js #plan-cadre {
+  touch-action: none;
+  cursor: grab;
+}
+
+#plan-cadre:focus-visible {
+  outline: 3px solid var(--green, #214b3b);
+  outline-offset: 3px;
+}
+
+#plan-cadre[data-plan-dessin],
+#plan-cadre[data-plan-dessin] #plan-contours a {
+  cursor: crosshair;
+}
+
+#plan-cadre.plan-deplacement,
+#plan-cadre.plan-deplacement #plan-contours a {
+  cursor: grabbing;
+}
+
+#plan-surface,
+#plan-surface > img,
+#plan-surface > picture,
+#plan-surface > picture > img,
+#plan-contours {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#plan-surface {
+  transform-origin: 0 0;
+}
+
+#plan-surface img {
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+#plan-contours a {
+  cursor: pointer;
+}
+
+#plan-contours a polygon {
+  fill: #f5d875;
+  fill-opacity: 0.3;
+  stroke: #fff3bd;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+#plan-contours a:is(:hover, :focus-visible, [aria-current="location"], [aria-current="true"], [data-plan-selected], .is-selected) polygon {
+  fill: #b7ee99;
+  fill-opacity: 0.52;
+  stroke: #143427;
+  stroke-width: 3;
+  paint-order: stroke fill;
+}
+
+#plan-brouillon {
+  fill: #f0ad55;
+  fill-opacity: 0.26;
+  stroke: #fffdf0;
+  stroke-width: 3;
+  stroke-dasharray: 6 6;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.plan-sommets {
+  pointer-events: none;
+}
+
+.plan-sommets circle {
+  fill: #fff6cf;
+  stroke: #2a362b;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.plan-lieux {
+  display: grid;
+  gap: 0.45rem;
+  margin-block: 0.7rem 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.plan-lieu {
+  display: flex;
+  align-items: center;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--line, #796a4d);
+  border-radius: 0.5rem;
+  background: var(--paper, #fcf8ed);
+}
+
+.plan-lieu:is(:hover, :focus-visible, [aria-current="location"], [aria-current="page"], [aria-current="true"], .is-selected) {
+  background: #e6efdf;
+  border-color: var(--green, #214b3b);
+}
+
+.plan-editor {
+  margin-block-start: 1rem;
+}
+
+.plan-editor textarea {
+  width: 100%;
+  resize: vertical;
+}
+
+@media (max-width: 860px) {
+  .plan-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

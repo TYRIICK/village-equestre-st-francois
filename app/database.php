@@ -23,6 +23,7 @@ function migrateLocalDatabase(PDO $db): void
         1 => '001-equide.sql',
         2 => '002-coordination.sql',
         3 => '003-equipe-comptes.sql',
+        4 => '004-plan-haras.sql',
     ];
     $latest = array_key_last($migrations);
     $installed = (int) $db->query('PRAGMA user_version')->fetchColumn();

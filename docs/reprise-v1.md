@@ -60,3 +60,4 @@ Les entités, états et résultats attendus sont recensés dans [le modèle V1](
 - [Recette](11-testing.md)
 - [Administration locale](13-administration-locale.md)
 - [Coordination quotidienne](14-coordination.md)
+- [Vue du haras et fond aérien local](15-vue-du-haras.md)

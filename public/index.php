@@ -4,6 +4,7 @@ declare(strict_types=1);
 require dirname(__DIR__) . '/app/auth.php';
 require dirname(__DIR__) . '/app/montures-controller.php';
 require dirname(__DIR__) . '/app/coordination-controller.php';
+require dirname(__DIR__) . '/app/plan-controller.php';
 
 function escape(string $value): string
 {
@@ -43,6 +44,7 @@ $prototype = dirname(__DIR__) . '/prototype';
 $path = explode('?', $_SERVER['REQUEST_URI'], 2)[0];
 $method = $_SERVER['REQUEST_METHOD'];
 $modules = [
+    '/admin/vue-haras' => ['Vue du haras', 'Plan aérien, lieux et tâches liées.'],
     '/admin/coordination/aujourd-hui' => ['Aujourd’hui', 'Tâches, échéances, blocages et signalements.'],
     '/admin/coordination/mon-travail' => ['Mon travail', 'Tâches et comptes rendus du profil connecté.'],
     '/admin/coordination/agenda' => ['Agenda', 'Échéances enregistrées dans la coordination.'],
@@ -59,13 +61,15 @@ $internalModule = isset($modules[$path]) && !$organizer;
 $monturesRoute = preg_match('~\A/admin/montures(?:/nouvelle|/(?<id>[1-9][0-9]*)(?<form>/modifier)?)?\z~', $path, $monturesMatch);
 $monturesForm = $path === '/admin/montures/nouvelle' || isset($monturesMatch['form']);
 $coordinationRoute = preg_match('~\A/admin/coordination/(aujourd-hui|mon-travail|agenda|equipe|equipements|signalement|tache|historique)\z~', $path, $coordinationMatch);
+$planRoute = in_array($path, ['/admin/vue-haras', '/admin/vue-haras/fond'], true);
 
 try {
-    if ($coordinationRoute || $monturesRoute || $internalModule || in_array($path, ['/admin', '/admin/connexion', '/admin/deconnexion'], true)) {
+    if ($planRoute || $coordinationRoute || $monturesRoute || $internalModule || in_array($path, ['/admin', '/admin/connexion', '/admin/deconnexion'], true)) {
         $allowed = match (true) {
             $path === '/admin/connexion', $monturesForm => ['GET', 'HEAD', 'POST'],
             $coordinationRoute && in_array($coordinationMatch[1], ['equipe', 'equipements', 'signalement', 'tache'], true) => ['GET', 'HEAD', 'POST'],
             $path === '/admin/deconnexion' => ['POST'],
+            $path === '/admin/vue-haras' => ['GET', 'HEAD', 'POST'],
             default => ['GET', 'HEAD'],
         };
         if (!in_array($method, $allowed, true)) {
@@ -121,6 +125,14 @@ try {
         }
         if ($user['role'] !== LOCAL_ROLE) {
             abortRequest(403, 'Accès réservé à l’administration.');
+        }
+        if ($planRoute) {
+            if ($path === '/admin/vue-haras/fond') {
+                servePlanBackground($method);
+            } else {
+                handlePlan($method, $user);
+            }
+            exit;
         }
         if ($monturesRoute) {
             handleMontures($path, $method, $monturesMatch);

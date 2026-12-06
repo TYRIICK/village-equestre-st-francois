@@ -24,4 +24,6 @@ Le premier accès authentifié au [registre Montures](http://127.0.0.1:8081/admi
 
 La coordination applique les migrations suivantes depuis la connexion ou une route de coordination authentifiée. Avant de mettre à jour une autre copie ayant une base existante, préparer et vérifier sa sauvegarde SQLite. Voir [le schéma et la procédure de retour arrière](14-coordination.md#données-conservation-et-retour-arrière).
 
+La [vue du haras](15-vue-du-haras.md) utilise le JPEG d’origine placé dans `.local/plan-haras/fond-aerien-detail.jpg`. La liste des lieux reste accessible depuis la page si le fichier manque.
+
 Voir [l’espace administrateur](13-administration-locale.md) pour les routes, les permissions et la recette.

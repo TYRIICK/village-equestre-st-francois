@@ -155,14 +155,15 @@ function createCoordinationSignalement(PDO $db, array $values, string $auteur, s
 }
 
 const COORDINATION_TACHE_SELECT = "
-    SELECT t.id, t.signalement_id, t.collaborateur_id, c.nom AS collaborateur_nom,
+    SELECT t.id, t.signalement_id, t.zone_id, t.collaborateur_id, c.nom AS collaborateur_nom,
            t.titre, t.consignes, t.echeance, t.priorite, t.statut, t.motif_blocage, t.compte_rendu,
            t.revision, t.cree_par, t.cree_le, t.modifie_le, t.terminee_le,
-           CASE WHEN s.equide_id IS NOT NULL THEN 'equide' ELSE 'equipement' END AS ressource_type,
-           coalesce(s.equide_id, s.equipement_id) AS ressource_id,
-           coalesce(e.nom, m.nom) AS ressource_nom
+           CASE WHEN t.zone_id IS NOT NULL THEN 'zone' WHEN s.equide_id IS NOT NULL THEN 'equide' ELSE 'equipement' END AS ressource_type,
+           coalesce(t.zone_id, s.equide_id, s.equipement_id) AS ressource_id,
+           coalesce(z.nom, e.nom, m.nom) AS ressource_nom
       FROM tache t
-      JOIN signalement s ON s.id = t.signalement_id
+      LEFT JOIN signalement s ON s.id = t.signalement_id
+      LEFT JOIN zone_plan z ON z.id = t.zone_id
       LEFT JOIN collaborateur c ON c.id = t.collaborateur_id
       LEFT JOIN equide e ON e.id = s.equide_id
       LEFT JOIN equipement m ON m.id = s.equipement_id";
@@ -219,15 +220,17 @@ function createCoordinationTache(PDO $db, array $values, string $auteur, string 
 {
     return coordinationTransaction($db, function () use ($db, $values, $auteur, $key): int {
         $now = coordinationTimestamp();
-        $fields = [$values['signalement_id'], $values['collaborateur_id'] ?? null, $values['titre'],
+        $zone = $values['zone_id'] ?? null;
+        $fields = [$values['signalement_id'] ?? null, $values['collaborateur_id'] ?? null, $values['titre'],
             $values['consignes'], $values['echeance'], $values['priorite'] ?? null, $auteur];
+        $fingerprint = coordinationFingerprint($zone === null ? $fields : [...$fields, $zone]);
         [$id, $inserted] = coordinationInsert($db,
             "INSERT INTO tache (signalement_id, collaborateur_id, titre, consignes, echeance, priorite, cree_par,
-                 cree_le, modifie_le, cle_requete, empreinte_requete, statut, revision)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'a_faire', 1) ON CONFLICT(cree_par, cle_requete) DO NOTHING",
-            [...$fields, $now, $now, $key],
+                 zone_id, cree_le, modifie_le, cle_requete, empreinte_requete, statut, revision)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'a_faire', 1) ON CONFLICT(cree_par, cle_requete) DO NOTHING",
+            [...$fields, $zone, $now, $now, $key],
             'SELECT id, empreinte_requete FROM tache WHERE cree_par = ? AND cle_requete = ?', [$auteur, $key],
-            coordinationFingerprint($fields));
+            $fingerprint);
         if ($inserted) {
             addCoordinationEvent($db, $id, 'creation', $auteur, $now);
         }
