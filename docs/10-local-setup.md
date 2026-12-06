@@ -1,21 +1,22 @@
 # Installation et démarrage local
 
-Depuis la racine du dépôt, ouvrir PowerShell. Créer le compte une fois, puis lancer le serveur au premier plan.
+Sous Windows, double-cliquer sur `ouvrir-admin.cmd`. Le lanceur réutilise le serveur Karukera s’il répond déjà. Sinon, il démarre PHP et ouvre le navigateur Windows après avoir reçu la réponse du formulaire. Il fonctionne sur ce poste avec la politique d’exécution PowerShell en vigueur.
 
-```powershell
-.\demarrer-local.ps1 -Action CreateAdmin
-.\demarrer-local.ps1
+Sur une nouvelle copie du projet, créer le compte une fois depuis l’invite de commandes.
+
+```cmd
+ouvrir-admin.cmd --create-admin
 ```
 
-Le mot de passe aléatoire du compte `admin.local` s’affiche à sa création. L’action `ResetAdmin` génère un nouveau mot de passe et invalide les sessions administrateur existantes. Aucun identifiant de connexion combiné à son mot de passe ne doit être enregistré dans Git.
+Le mot de passe aléatoire du compte `admin.local` s’affiche à sa création. `ouvrir-admin.cmd --reset-admin` génère un nouveau mot de passe et invalide les sessions administrateur existantes. Aucun identifiant de connexion combiné à son mot de passe ne doit être enregistré dans Git.
 
-Ouvrir http://127.0.0.1:8081/ et laisser le terminal ouvert. Pour arrêter le serveur, utiliser Ctrl+C. Si le port est occupé, préciser par exemple `-Port 8082`. Sur un autre poste Windows, passer `-PhpExecutable` avec le chemin du PHP local. Cette application utilise le serveur CLI PHP lié à `127.0.0.1`.
+Le domaine est accessible sur http://127.0.0.1:8081/. Le lanceur utilise WampServer à son emplacement vérifié sur ce poste et journalise les erreurs PHP dans `.local/php-8081.log`. Pour arrêter le serveur lancé par ce raccourci, fermer sa console minimisée « Karukera Horses - PHP local ». Pour travailler au premier plan dans un PowerShell configuré pour autoriser les scripts locaux, lancer `.\demarrer-local.ps1` pendant que le port est libre. Les paramètres `-Port` et `-PhpExecutable` de ce script permettent d’adapter le démarrage à un autre poste.
 
 ```powershell
 curl.exe --fail -o NUL -w '%{http_code}' http://127.0.0.1:8081/admin/connexion
 ```
 
-La commande doit renvoyer `200`. Le serveur affiche les requêtes et codes HTTP dans le même terminal.
+La commande doit renvoyer `200`. Le serveur PHP reste lié à `127.0.0.1`.
 
 PHP CLI 8.4.28, Apache 2.4.71 et les clients MariaDB 11.4.14 et MySQL 9.7.4 ont été trouvés dans WampServer. Le lanceur charge PDO SQLite depuis le dossier d’extensions de PHP. Le compte et les sessions résident dans `.local/`, hors du dépôt et de la racine web. Apache, MySQL et Composer sont superflus pour cette version du prototype.
 

@@ -1,5 +1,7 @@
 # Administration locale
 
+Sous Windows, `ouvrir-admin.cmd` ouvre la connexion sur le port 8081 après avoir vérifié que Karukera répond. Voir [le guide de démarrage](10-local-setup.md).
+
 | Route | Accès |
 | --- | --- |
 | `/admin/connexion` | Formulaire public local, puis connexion par POST avec jeton CSRF |
@@ -20,6 +22,7 @@ Le stockage PDO SQLite contient un compte local, son mot de passe haché et le c
 
 - Connexion et déconnexion testées via HTTP et Chromium.
 - Quatre routes internes protégées, anciens identifiants de session refusés et requêtes de connexion et déconnexion sans jeton valable rejetées.
+- Un formulaire de connexion expiré est refusé avec un nouveau formulaire utilisable immédiatement.
 - Connexion PDO vérifiée par la lecture du compte et la mise à jour des tentatives. La base est inaccessible par HTTP.
 - Navigation vérifiée entre tableau de bord, exploitation, guichet et caisse. Le transfert d’un billet simulé de 45 € vers la caisse fonctionne.
 - Variante publique organisateur conservée avec état de démonstration isolé. CSS, scripts, marque, visuel et police répondent HTTP 200. La navigation automatisée a relevé zéro erreur JavaScript ou réseau.

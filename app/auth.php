@@ -58,7 +58,7 @@ function startAdminSession(): void
     $directory = localDirectory() . '/admin-sessions';
     session_save_path($directory);
     session_name('KARUKERA_DEV_ADMIN');
-    session_start([
+    $started = session_start([
         'use_strict_mode' => 1,
         'use_only_cookies' => 1,
         'cookie_httponly' => 1,
@@ -67,6 +67,9 @@ function startAdminSession(): void
         'cookie_path' => '/',
         'gc_maxlifetime' => 1800,
     ]);
+    if (!$started) {
+        throw new RuntimeException('Démarrage de la session administrateur impossible.');
+    }
 }
 
 function csrfToken(): string
@@ -102,7 +105,9 @@ function currentAdmin(): bool
 
 function loginAdmin(array $account): void
 {
-    session_regenerate_id(true);
+    if (!session_regenerate_id(true)) {
+        throw new RuntimeException('Renouvellement de la session administrateur impossible.');
+    }
     $_SESSION = [
         'role' => LOCAL_ROLE,
         'credential_version' => $account['password_hash'],

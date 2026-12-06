@@ -65,13 +65,17 @@ try {
         $loggedIn = currentAdmin();
 
         if ($path === '/admin/connexion') {
+            header('X-Karukera-Local-Admin: 1');
             if ($loggedIn) {
                 redirect('/admin');
             }
             $error = '';
             if ($method === 'POST') {
                 if (!validCsrf()) {
-                    abortRequest(403, 'Formulaire expiré. Rechargez la page de connexion.');
+                    http_response_code(403);
+                    renderAdmin('Connexion administrateur', 'login', $modules,
+                        'Le formulaire a expiré. Saisissez de nouveau vos identifiants.');
+                    exit;
                 }
                 $db = authDatabase();
                 $username = $_POST['username'] ?? null;
