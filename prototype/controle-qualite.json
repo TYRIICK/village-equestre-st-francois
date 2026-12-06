@@ -1,0 +1,18 @@
+{
+  "html": 6,
+  "css": 3,
+  "javascript": 8,
+  "liens_html": 69,
+  "destinations_html": 19,
+  "sources_concordantes": 10,
+  "entrees_audit_concordantes": 17,
+  "controles_navigateur": 399,
+  "formats": [
+    "1440 × 960",
+    "834 × 1112",
+    "390 × 844"
+  ],
+  "simulations": 17,
+  "versions_simulees": 34,
+  "erreurs_javascript": 0
+}
