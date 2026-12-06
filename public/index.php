@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require dirname(__DIR__) . '/app/auth.php';
+require dirname(__DIR__) . '/app/admin-context.php';
 require dirname(__DIR__) . '/app/montures-controller.php';
 require dirname(__DIR__) . '/app/coordination-controller.php';
 require dirname(__DIR__) . '/app/plan-controller.php';
@@ -44,13 +45,12 @@ $prototype = dirname(__DIR__) . '/prototype';
 $path = explode('?', $_SERVER['REQUEST_URI'], 2)[0];
 $method = $_SERVER['REQUEST_METHOD'];
 $modules = [
-    '/admin/vue-haras' => ['Vue du haras', 'Plan aérien, lieux et tâches liées.'],
     '/admin/coordination/aujourd-hui' => ['Aujourd’hui', 'Tâches, échéances, blocages et signalements.'],
-    '/admin/coordination/mon-travail' => ['Mon travail', 'Tâches et comptes rendus du profil connecté.'],
     '/admin/coordination/agenda' => ['Agenda', 'Échéances enregistrées dans la coordination.'],
+    '/admin/vue-haras' => ['Vue du haras', 'Plan aérien, lieux et tâches liées.'],
     '/admin/coordination/equipe' => ['Équipe', 'Collaborateurs, responsabilités et affectations.'],
     '/admin/coordination/equipements' => ['Équipements', 'Matériel identifié et historique.'],
-    '/admin/montures' => ['Montures', 'Registre des montures, création et modification des fiches.'],
+    '/admin/montures' => ['Chevaux et poneys', 'Fiches, observations et suivi.'],
     '/admin-exploitation.html' => ['Exploitation', 'Planning, équipe, montures et paddocks.'],
     '/admin-guichet-groupes.html' => ['Guichet et groupes', 'Billetterie, panier et estimations de devis.'],
     '/admin-caisse.html' => ['Caisse', 'Versements, dépenses, comptage et aperçu de clôture.'],
@@ -60,7 +60,7 @@ $organizer = $path === '/admin-guichet-groupes.html'
 $internalModule = isset($modules[$path]) && !$organizer;
 $monturesRoute = preg_match('~\A/admin/montures(?:/nouvelle|/(?<id>[1-9][0-9]*)(?<form>/modifier)?)?\z~', $path, $monturesMatch);
 $monturesForm = $path === '/admin/montures/nouvelle' || isset($monturesMatch['form']);
-$coordinationRoute = preg_match('~\A/admin/coordination/(aujourd-hui|mon-travail|agenda|equipe|equipements|signalement|tache|historique)\z~', $path, $coordinationMatch);
+$coordinationRoute = preg_match('~\A/admin/coordination/(aujourd-hui|mon-travail|agenda|equipe|equipements|collaborateur|equipement|signalement|tache|historique)\z~', $path, $coordinationMatch);
 $planRoute = in_array($path, ['/admin/vue-haras', '/admin/vue-haras/fond'], true);
 
 try {
@@ -89,7 +89,7 @@ try {
             if ($method === 'POST') {
                 if (!validCsrf()) {
                     http_response_code(403);
-                    renderAdmin('Connexion administrateur', 'login', $modules,
+                    renderAdmin('Connexion à l’espace de travail', 'login', $modules,
                         'Le formulaire a expiré. Saisissez de nouveau vos identifiants.');
                     exit;
                 }
@@ -105,7 +105,7 @@ try {
                 http_response_code(401);
                 $error = 'Connexion refusée. Vérifiez vos identifiants ou réessayez dans une minute.';
             }
-            renderAdmin('Connexion administrateur', 'login', $modules, $error);
+            renderAdmin('Connexion à l’espace de travail', 'login', $modules, $error);
             exit;
         }
 
@@ -149,7 +149,8 @@ try {
         ob_start();
         require dirname(__DIR__) . '/app/views/admin-navigation.php';
         $navigation = ob_get_clean();
-        echo str_replace('<main id="contenu"', $navigation . '<main id="contenu"', $html);
+        $demo = '<p class="wrap notice" role="note">Démonstration. Les données de cet écran sont simulées.</p>';
+        echo str_replace('<main id="contenu"', $navigation . $demo . '<main id="contenu"', $html);
         exit;
     }
 

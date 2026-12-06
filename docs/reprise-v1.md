@@ -61,3 +61,4 @@ Les entités, états et résultats attendus sont recensés dans [le modèle V1](
 - [Administration locale](13-administration-locale.md)
 - [Coordination quotidienne](14-coordination.md)
 - [Vue du haras et fond aérien local](15-vue-du-haras.md)
+- [Navigation et parcours de l’administration consolidée](16-consolidation-admin.md)

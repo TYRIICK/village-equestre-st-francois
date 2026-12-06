@@ -9,7 +9,8 @@ function renderMontures(
     array $equide = [],
     array $equides = [],
     array $errors = [],
-    string $notice = ''
+    string $notice = '',
+    array $activities = []
 ): void {
     header('Content-Type: text/html; charset=UTF-8');
     require __DIR__ . '/views/equides.php';
@@ -27,8 +28,9 @@ function handleMontures(string $path, string $method, array $route): void
 
     $db = localDatabase();
     migrateLocalDatabase($db);
+    $returnUrl = adminReturnUrl($_GET['retour'] ?? null, '');
     if ($path === '/admin/montures') {
-        renderMontures('Montures', 'list', equides: listEquides($db));
+        renderMontures('Chevaux et poneys', 'list', equides: listEquides($db));
         return;
     }
 
@@ -48,7 +50,14 @@ function handleMontures(string $path, string $method, array $route): void
             $notice = $flash['message'];
             unset($_SESSION['montures_notice']);
         }
-        renderMontures($equide['nom'], 'detail', $equide, notice: $notice);
+        $activities = [
+            'signals' => coordinationSignalements($db, 'equide', $id),
+            'tasks' => coordinationTaches($db, null, 'equide', $id),
+            'places' => coordinationQuery($db, 'SELECT z.id, z.nom, z.contour IS NOT NULL AS positionne
+                FROM zone_plan z JOIN zone_plan_equide l ON l.zone_id = z.id
+                WHERE l.equide_id = ? ORDER BY z.nom, z.id', [$id])->fetchAll(),
+        ];
+        renderMontures($equide['nom'], 'detail', $equide, notice: $notice, activities: $activities);
         return;
     }
 
@@ -80,5 +89,5 @@ function handleMontures(string $path, string $method, array $route): void
         $message = 'La fiche a été mise à jour.';
     }
     $_SESSION['montures_notice'] = ['id' => $id, 'message' => $message];
-    redirect('/admin/montures/' . $id);
+    redirect(adminContextUrl('/admin/montures/' . $id, $returnUrl));
 }

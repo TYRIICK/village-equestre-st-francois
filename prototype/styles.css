@@ -1206,6 +1206,95 @@ textarea,
   margin-top: 17px
 }
 
+.admin-navigation {
+  display: grid;
+  gap: 8px;
+  margin-block: 16px;
+}
+
+.admin-navigation-main,
+.admin-navigation-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.admin-navigation-main {
+  justify-content: space-between;
+}
+
+.admin-navigation-links {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.admin-navigation-logout {
+  margin-left: auto;
+}
+
+.admin-navigation-resources {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.admin-navigation .btn {
+  min-height: 48px;
+  padding-inline: 14px;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.admin-navigation-demos {
+  position: relative;
+}
+
+.admin-navigation-demos summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.admin-navigation-demos summary::-webkit-details-marker {
+  display: none;
+}
+
+.admin-navigation-demos summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  margin: -4px 1px 0 2px;
+}
+
+.admin-navigation-demos[open] summary::after {
+  transform: rotate(225deg);
+  margin-top: 4px;
+}
+
+.admin-navigation-demos > ul {
+  padding-top: 8px;
+}
+
+@media (max-width: 650px) {
+  .admin-navigation .btn {
+    padding-inline: 12px;
+  }
+
+  .admin-navigation-logout {
+    margin-left: 0;
+  }
+}
+
+@media print {
+  .admin-navigation {
+    display: none;
+  }
+}
+
 .step-nav {
   display: flex;
   gap: 8px;
@@ -2906,4 +2995,13 @@ body[data-page=caisse] summary {
 
 .no-flex-gap .clock-panel button .ic {
   margin-right: 5px
+}
+
+/* Actions des pages internes et accès aux prototypes affichés en démonstration. */
+.admin-content .btn {
+  min-height: 48px;
+}
+
+body[data-demo-scope] .fieldnav {
+  display: none;
 }

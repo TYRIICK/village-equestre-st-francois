@@ -112,6 +112,7 @@ function handlePlan(string $method, array $user): void
 {
     $db = localDatabase();
     migrateLocalDatabase($db);
+    $returnUrl = adminReturnUrl($_GET['retour'] ?? null, '');
     try {
         $id = coordinationInteger($_GET['zone'] ?? null, true);
     } catch (InvalidArgumentException) {
@@ -171,7 +172,7 @@ function handlePlan(string $method, array $user): void
                 abortRequest(400, 'Opération inconnue pour ce lieu.');
             }
             $_SESSION['plan_notice'] = $notice;
-            redirect(PLAN_HARAS_URL . '?zone=' . $id);
+            redirect(adminContextUrl(PLAN_HARAS_URL . '?zone=' . $id, $returnUrl));
         } catch (InvalidArgumentException $exception) {
             http_response_code(422);
             $error = $exception->getMessage();

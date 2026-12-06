@@ -38,7 +38,7 @@ La tâche démarre **À faire**. La personne affectée peut passer entre **À fa
 
 ## Données, conservation et retour arrière
 
-`collaborateur` est une fiche d’équipe. `equipe_compte` établit au plus un lien de connexion locale vers cette fiche. `equipement` est un matériel identifié. `signalement` référence exactement un `equide` ou un `equipement`. `tache` référence son signalement et éventuellement un responsable. `tache_evenement` est un journal ajouté dans la transaction de mutation, protégé contre la modification et la suppression. Les auteurs sont les identifiants de connexion et les horodatages sont stockés en UTC. Les échéances sont des dates civiles.
+`collaborateur` est une fiche d’équipe. `equipe_compte` établit au plus un lien de connexion locale vers cette fiche. `equipement` est un matériel identifié. `signalement` référence exactement un `equide` ou un `equipement`. `tache` référence un signalement ou un lieu du plan et éventuellement un responsable. `tache_evenement` est un journal ajouté dans la transaction de mutation, protégé contre la modification et la suppression. Les auteurs sont les identifiants de connexion et les horodatages sont stockés en UTC. Les échéances sont des dates civiles.
 
 Les migrations [002](../migrations/002-coordination.sql) et [003](../migrations/003-equipe-comptes.sql) complètent la base PDO SQLite locale existante dans une transaction. Les clés étrangères sont actives. Les créations utilisent une clé de requête et comparent le contenu avant de réutiliser un résultat. Le suivi et la réaffectation contrôlent la révision pour refuser une écriture périmée. Les secrets, données locales et copies de sauvegarde sont ignorés par Git.
 

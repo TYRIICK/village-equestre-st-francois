@@ -1,8 +1,9 @@
 <?php
-$planUrl = '/admin/vue-haras';
-$zoneUrl = static fn(int $id): string => $planUrl . '?zone=' . $id;
+$planUrl = PLAN_HARAS_URL;
+$zoneUrl = static fn(int $id): string => adminContextUrl($planUrl . '?zone=' . $id, $returnUrl);
 $selectedId = $zone === null ? null : (int) $zone['id'];
-$selectedUrl = $selectedId === null ? $planUrl : $zoneUrl($selectedId);
+$selectedUrl = $selectedId === null ? adminContextUrl($planUrl, $returnUrl) : $zoneUrl($selectedId);
+$zoneDetails = $selectedUrl . '#titre-zone';
 $positioned = [];
 $unpositioned = [];
 foreach ($zones as $place) {
@@ -45,7 +46,7 @@ $formFields = static function (string $action, bool $idempotent = false) use ($k
 $placeList = static function (array $places, ?int $selectedId) use ($zoneUrl): void { ?>
   <ul class="plan-lieux">
     <?php foreach ($places as $place): $id = (int) $place['id']; ?>
-      <li><a class="plan-lieu<?= $selectedId === $id ? ' is-selected' : '' ?>" href="<?= escape($zoneUrl($id)) ?>"
+      <li><a class="plan-lieu<?= $selectedId === $id ? ' is-selected' : '' ?>" href="<?= escape($zoneUrl($id) . '#titre-zone') ?>"
           <?= $selectedId === $id ? 'aria-current="true"' : '' ?>><?= escape($place['nom']) ?></a></li>
     <?php endforeach; ?>
   </ul>
@@ -78,6 +79,9 @@ $placeList = static function (array $places, ?int $selectedId) use ($zoneUrl): v
   <main id="contenu" class="wrap">
     <h1>Vue du haras</h1>
     <p class="plan-location">7PJF+2P Saint-François, Guadeloupe</p>
+    <?php if ($returnUrl !== ''): ?>
+      <p class="plan-context"><a class="btn outline" href="<?= escape($returnUrl) ?>">Retour</a></p>
+    <?php endif; ?>
     <?php if ($notice !== ''): ?><p class="notice green" role="status"><?= escape($notice) ?></p><?php endif; ?>
     <?php if ($error !== ''): ?><p class="notice error-msg" role="alert"><?= escape($error) ?></p><?php endif; ?>
 
@@ -158,6 +162,9 @@ $placeList = static function (array $places, ?int $selectedId) use ($zoneUrl): v
       <section class="paper-panel plan-panel" aria-labelledby="titre-zone">
         <h2 id="titre-zone"><?= escape($zone['nom']) ?></h2>
         <p class="small-note"><?= $zone['contour'] === null ? 'À positionner' : 'Contour enregistré' ?></p>
+        <?php if ($hasBackground): ?>
+          <p class="plan-context"><a class="btn outline" href="#titre-plan">Revenir au plan aérien</a></p>
+        <?php endif; ?>
         <div class="plan-layout">
           <section aria-labelledby="titre-ressources">
             <h3 id="titre-ressources">Ressources liées</h3>
@@ -166,10 +173,10 @@ $placeList = static function (array $places, ?int $selectedId) use ($zoneUrl): v
             <?php else: ?>
               <ul class="plan-lieux">
                 <?php foreach ($resources['equides'] as $item): ?>
-                  <li><a class="plan-lieu" href="/admin/montures/<?= (int) $item['id'] ?>"><?= escape($item['nom']) ?> · Monture</a></li>
+                  <li><a class="plan-lieu" href="<?= escape(adminContextUrl('/admin/montures/' . (int) $item['id'], $zoneDetails)) ?>"><?= escape($item['nom']) ?> · Monture</a></li>
                 <?php endforeach; ?>
                 <?php foreach ($resources['equipements'] as $item): ?>
-                  <li><a class="plan-lieu" href="/admin/coordination/historique?ressource=equipement%3A<?= (int) $item['id'] ?>"><?= escape($item['nom']) ?> · Équipement</a></li>
+                  <li><a class="plan-lieu" href="<?= escape(adminContextUrl('/admin/coordination/equipement?id=' . (int) $item['id'], $zoneDetails)) ?>"><?= escape($item['nom']) ?> · Équipement</a></li>
                 <?php endforeach; ?>
               </ul>
             <?php endif; ?>
@@ -210,7 +217,7 @@ $placeList = static function (array $places, ?int $selectedId) use ($zoneUrl): v
                   <?php if ($task['compte_rendu'] !== null && $task['compte_rendu'] !== ''): ?>
                     <p class="coordination-text"><strong>Compte rendu</strong><br><?= escape($task['compte_rendu']) ?></p>
                   <?php endif; ?>
-                  <a class="btn outline" href="/admin/coordination/tache?suivi=<?= (int) $task['id'] ?>">Ouvrir la tâche</a>
+                  <a class="btn outline" href="<?= escape(adminContextUrl('/admin/coordination/tache?suivi=' . (int) $task['id'], $zoneDetails)) ?>">Ouvrir la tâche</a>
                 </li>
               <?php endforeach; ?>
             </ul>
@@ -223,7 +230,7 @@ $placeList = static function (array $places, ?int $selectedId) use ($zoneUrl): v
           <h2 id="titre-creer-tache">Créer une tâche depuis cette zone</h2>
           <?php if ($people === []): ?>
             <p class="plain-empty">Ajoutez un collaborateur pour lui affecter une tâche.</p>
-            <a class="btn outline" href="/admin/coordination/equipe">Ouvrir l’équipe</a>
+            <a class="btn outline" href="<?= escape(adminContextUrl('/admin/coordination/equipe', $zoneDetails)) ?>">Ouvrir l’équipe</a>
           <?php else: ?>
             <form method="post" action="<?= escape($selectedUrl) ?>" class="plan-editor form-grid">
               <?php $formFields('creer_tache', true); ?>

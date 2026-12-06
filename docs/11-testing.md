@@ -65,3 +65,15 @@ Le 6 décembre 2026, la recette a vérifié sur une copie SQLite jetable les acc
 Sur l’instance Windows, 19 contrôles Chromium ont couvert les liens depuis le tableau de bord et Aujourd’hui, le JPEG protégé, le zoom, le déplacement à la souris, le recentrage, la sélection dans la liste des lieux, l’affichage à 390 px, les actions tactiles, le pincement et le tracé de sommets. La version SQLite est passée de 3 à 4 avec les comptes, montures, tâches et événements conservés. Les 13 lieux de l’instance restent à positionner. Les contours de recette n’ont été enregistrés que dans les copies jetables.
 
 Sur une copie jetable avec fond local, un clic réel dans Chromium sur un polygone agrandi a aussi ouvert le lieu attendu et mis son contour en évidence.
+
+## Administration consolidée
+
+```powershell
+python scripts/recette-consolidation.py --php C:/wamp64/bin/php/php8.4.28/php.exe
+```
+
+La recette suit les liens et soumet les formulaires avec un administrateur et deux collaborateurs sur une base jetable. Elle couvre le cheval et son observation, l’équipement et l’agenda filtré du collaborateur, puis le lieu et son compte rendu. Elle vérifie aussi les retours après écriture, les redirections externes refusées, le cloisonnement des menus et des nouvelles fiches, et l’absence de comptes rendus dans les pages publiques.
+
+Sur l’instance du poste, 47 contrôles Chromium ont couvert la navigation commune, l’absence de débordement à 1440, 834 et 390 px, les cibles de navigation d’au moins 48 px, l’identification des démonstrations, le filtre d’Aujourd’hui et le retour depuis un lieu avec mémorisation du zoom. Le contrôle SQLite a confirmé le schéma 4 et les 13 lieux sans contour. Les recettes Montures, Coordination et Vue du haras ont aussi réussi.
+
+Vingt-neuf contrôles Chromium sur une copie de recette ont vérifié l’affichage des fiches de cheval, d’équipement, de collaborateur et de lieu renseignées aux mêmes dimensions, ainsi que l’accès à une affectation depuis le menu collaborateur.

@@ -8,14 +8,16 @@ Sous Windows, `ouvrir-admin.cmd` ouvre la connexion sur le port 8081 après avoi
 | `/admin` | Tableau de bord réservé au super-administrateur de développement |
 | `/admin/coordination/aujourd-hui` | Pilotage des tâches et signalements pour le super-administrateur |
 | `/admin/coordination/equipe` et `/admin/coordination/equipements` | Ressources persistantes et comptes collaborateurs |
+| `/admin/coordination/collaborateur?id={id}` et `/admin/coordination/equipement?id={id}` | Fiches individuelles avec tâches et historique |
 | `/admin/coordination/mon-travail` et `/admin/coordination/agenda` | Travail et échéances, limités aux affectations propres pour le collaborateur |
 | `/admin/montures` | Registre des montures en base locale |
 | `/admin/montures/nouvelle` | Création d’une monture |
 | `/admin/montures/{id}` | Consultation d’une fiche |
 | `/admin/montures/{id}/modifier` | Modification d’une fiche |
-| `/admin-exploitation.html` | Planning, équipe, montures, paddocks |
-| `/admin-guichet-groupes.html` | Guichet, panier et estimations de groupe |
-| `/admin-caisse.html` | Versements, dépenses, comptage et aperçu de clôture |
+| `/admin/vue-haras` | Plan, lieux et tâches |
+| `/admin-exploitation.html` | Démonstration du planning, des affectations et des paddocks |
+| `/admin-guichet-groupes.html` | Démonstration du guichet, du panier et des estimations de groupe |
+| `/admin-caisse.html` | Démonstration des versements, dépenses et clôtures |
 | `/admin/deconnexion` | POST authentifié avec jeton CSRF |
 | `/admin-guichet-groupes.html?profil=organisateur` | Démonstration publique du formulaire de groupe, avec option `produit` parmi les trois offres de groupe |
 

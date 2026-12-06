@@ -18,7 +18,7 @@
     </div>
   </header>
   <?php if ($view === 'dashboard') require __DIR__ . '/admin-navigation.php'; ?>
-  <main class="wrap">
+  <main class="wrap admin-content">
     <section class="paper-panel" style="margin-block: 2rem">
       <div class="eyebrow"><i></i>Développement local</div>
       <h1><?= escape($title) ?></h1>
@@ -33,9 +33,10 @@
           <div class="actions"><button type="submit" class="btn solid">Se connecter</button></div>
         </form>
       <?php else: ?>
-        <p>La coordination d’équipe et le registre des montures sont enregistrés en base locale. Le planning d’activités, l’accueil et la caisse restent en démonstration.</p>
+        <p>Consultez les décisions du jour, les échéances et les ressources du haras.</p>
         <div class="role-grid">
           <?php foreach ($modules as $url => [$label, $description]): ?>
+            <?php if (str_ends_with($url, '.html')) continue; ?>
             <a class="role-card canopy" href="<?= escape($url) ?>">
               <h3><?= escape($label) ?></h3>
               <p><?= escape($description) ?></p>
@@ -43,6 +44,16 @@
             </a>
           <?php endforeach; ?>
         </div>
+        <section class="box" style="margin-top: 1.5rem">
+          <h2>Démonstrations</h2>
+          <p>Ces écrans présentent le fonctionnement envisagé avec des données simulées.</p>
+          <div class="actions">
+            <?php foreach ($modules as $url => [$label]): ?>
+              <?php if (!str_ends_with($url, '.html')) continue; ?>
+              <a class="btn outline" href="<?= escape($url) ?>"><?= escape($label) ?></a>
+            <?php endforeach; ?>
+          </div>
+        </section>
       <?php endif; ?>
     </section>
   </main>

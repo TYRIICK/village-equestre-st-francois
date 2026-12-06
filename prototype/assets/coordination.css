@@ -1,6 +1,4 @@
 .coordination .mast-inner,
-.coordination-nav,
-.coordination-account,
 .coordination-record-head {
   display: flex;
   flex-wrap: wrap;
@@ -11,10 +9,6 @@
 .coordination .mast-inner,
 .coordination-record-head {
   justify-content: space-between;
-}
-
-.coordination-nav {
-  margin-block: 1rem;
 }
 
 .coordination-main {

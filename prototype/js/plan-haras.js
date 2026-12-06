@@ -20,6 +20,7 @@
     const zoomFactor = 1.25;
     const dragThreshold = 5;
     const maxVertices = 64;
+    const viewportKey = 'karukera.plan.viewport.v1';
     let scale = minScale;
     let x = 0;
     let y = 0;
@@ -54,6 +55,34 @@
             if (button.dataset.planZoom === 'out') button.disabled = scale <= minScale;
         }
         for (const button of panButtons) button.disabled = scale <= minScale;
+    }
+
+    function restoreViewport() {
+        try {
+            const view = JSON.parse(window.sessionStorage.getItem(viewportKey));
+            if (!view || ![view.scale, view.x, view.y].every(Number.isFinite)) return;
+            scale = clamp(view.scale, minScale, maxScale);
+            x = view.x * frame.clientWidth;
+            y = view.y * frame.clientHeight;
+        } catch {
+            // The map still works when browser storage is unavailable.
+        }
+    }
+
+    function rememberViewport() {
+        try {
+            if (scale === minScale) {
+                window.sessionStorage.removeItem(viewportKey);
+            } else if (frame.clientWidth && frame.clientHeight) {
+                window.sessionStorage.setItem(viewportKey, JSON.stringify({
+                    scale,
+                    x: x / frame.clientWidth,
+                    y: y / frame.clientHeight,
+                }));
+            }
+        } catch {
+            // The viewport is optional and is never part of a saved contour.
+        }
     }
 
     function zoomTo(requestedScale, fromX, fromY, toX = fromX, toY = fromY) {
@@ -330,5 +359,7 @@
     }
 
     window.addEventListener('resize', renderTransform);
+    window.addEventListener('pagehide', rememberViewport);
+    restoreViewport();
     renderTransform();
 })();
