@@ -15,7 +15,7 @@ $directory = localDirectory() . '/admin-sessions';
 if (!is_dir($directory) && !mkdir($directory, 0700, true) && !is_dir($directory)) {
     throw new RuntimeException('Création du dossier de sessions impossible.');
 }
-$db = authDatabase();
+$db = localDatabase();
 $db->exec('CREATE TABLE IF NOT EXISTS local_admin (
     id INTEGER PRIMARY KEY CHECK (id = 1),
     username TEXT NOT NULL,

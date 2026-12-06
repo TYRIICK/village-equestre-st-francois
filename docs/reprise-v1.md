@@ -15,6 +15,21 @@ Le répertoire de travail était vide. Le commit initial 115962b importe les deu
 
 Le prototype tourne en HTML, CSS et JavaScript avec Tailwind précompilé. Les offres et exemples résident dans `mock-data.js`. Les transitions entre pages utilisent notamment `sessionStorage`, et certains champs restent en mémoire d’écran. Le mode organisateur pilote l’affichage via l’URL. Les écrans internes étaient accessibles directement dans la version importée. Le serveur PHP applique désormais un accès local authentifié. Les images sont des illustrations générées, le planning est fictif et les emplacements et fonctions anonymes ne constituent pas un inventaire réel.
 
+## Registre des montures
+
+Le super-administrateur local dispose d’un registre, de fiches et de formulaires de création et de modification. La table `equide` suit le [modèle métier V1](06-modele-donnees-et-regles-systeme.md). La base SQLite PDO existante garde son chemin historique `.local/admin-auth.sqlite` et sert de stockage local aux comptes et aux fiches. MySQL et MariaDB ont été repérés dans WampServer. La préférence initiale pour une base serveur reste une orientation pour la suite du produit, sans migration générale pour ce premier registre.
+
+| Colonne | Type SQLite | Comportement |
+| --- | --- | --- |
+| `id` | `INTEGER PRIMARY KEY` | Identifiant stable de la fiche |
+| `nom` | `TEXT NOT NULL` | Nom obligatoire, 120 caractères maximum |
+| `type_equide` | `TEXT` | Type facultatif, 80 caractères maximum |
+| `reference_identification` | `TEXT` | Référence facultative, 120 caractères maximum |
+
+Une valeur facultative vide est enregistrée comme `NULL`. Les limites sont techniques. Le type et la référence acceptent du texte libre dans l’attente d’un référentiel ou d’une règle d’unicité adoptés. La migration [001-equide.sql](../migrations/001-equide.sql) est appliquée en transaction au premier accès authentifié au registre. Elle ajoute la table et inscrit la version 1 dans `PRAGMA user_version`. Elle conserve la table des comptes et commence avec un registre vide. Revenir au code précédent laisse les fiches dans la base locale.
+
+Les cartes de l’exploitation conservent leurs places anonymes, leurs affectations et leurs occupations simulées. Les liens futurs devront associer les identifiants stables aux affectations et aux occupations datées. Les règles de repos, de rotation, de doublure et de qualification restent soumises aux audits 5, 6 et 7. Le rapprochement de la référence d’identification et la politique de doublons doivent être précisés si un inventaire officiel est repris.
+
 ## Rôles et périmètre
 
 La famille et les cavaliers préparent une demande. L’organisateur instruit une demande de groupe. L’accueil et la caisse saisissent demandes et mouvements, le moniteur intervient sur la préparation et la monte, et la direction porte les décisions commerciales et opérationnelles. La matrice de permissions serveur doit reprendre les pouvoirs documentés, dont les responsabilités d’autorisation, de signature et de diffusion de l’audit 15. Voir [acteurs et glossaire](01-entreprise-et-glossaire.md) et [parcours](04-parcours-client-et-reservations.md).

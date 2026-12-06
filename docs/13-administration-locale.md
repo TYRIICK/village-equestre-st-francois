@@ -6,6 +6,10 @@ Sous Windows, `ouvrir-admin.cmd` ouvre la connexion sur le port 8081 après avoi
 | --- | --- |
 | `/admin/connexion` | Formulaire public local, puis connexion par POST avec jeton CSRF |
 | `/admin` | Tableau de bord réservé au super-administrateur de développement |
+| `/admin/montures` | Registre des montures en base locale |
+| `/admin/montures/nouvelle` | Création d’une monture |
+| `/admin/montures/{id}` | Consultation d’une fiche |
+| `/admin/montures/{id}/modifier` | Modification d’une fiche |
 | `/admin-exploitation.html` | Planning, équipe, montures, paddocks |
 | `/admin-guichet-groupes.html` | Guichet, panier et estimations de groupe |
 | `/admin-caisse.html` | Versements, dépenses, comptage et aperçu de clôture |
@@ -14,9 +18,9 @@ Sous Windows, `ouvrir-admin.cmd` ouvre la connexion sur le port 8081 après avoi
 
 Le point d’entrée PHP dans `public/` vérifie la session et le rôle sur chaque page interne. Il sert le CSS, le JavaScript et les médias du prototype. Les documents, les fichiers de test, la base et les sessions restent en dehors des routes publiques. Sur le serveur de développement, seules les requêtes sur la boucle IPv4 locale avec l’hôte `127.0.0.1` sont acceptées.
 
-Le rôle `super_admin_dev` ouvre les trois modules internes sur ce poste. Les rôles métier et leurs délégations figurent dans [le glossaire](01-entreprise-et-glossaire.md) et [le registre des arbitrages](07-incoherences-et-arbitrages.md). Leur traduction en permissions de production reste à faire.
+Le rôle `super_admin_dev` ouvre les postes internes, dont le registre des montures, sur ce poste. Les rôles métier et leurs délégations figurent dans [le glossaire](01-entreprise-et-glossaire.md) et [le registre des arbitrages](07-incoherences-et-arbitrages.md). Leur traduction en permissions de production reste à faire.
 
-Le stockage PDO SQLite contient un compte local, son mot de passe haché et le compteur des échecs. La connexion change l’identifiant de session, les pages sensibles portent `Cache-Control: no-store`, et la session expire après 30 minutes sans accès interne. Cinq échecs consécutifs limitent temporairement les tentatives. Chaque session administrateur utilise un espace de simulation distinct de l’espace public dans le navigateur. Les écritures métier restent simulées. Les opérations du haras attendent toujours leur base métier et leurs permissions définitives.
+Le stockage PDO SQLite contient un compte local, son mot de passe haché, le compteur des échecs et les fiches du registre. La connexion change l’identifiant de session, les pages sensibles portent `Cache-Control: no-store`, et la session expire après 30 minutes sans accès interne. Cinq échecs consécutifs limitent temporairement les tentatives. Chaque session administrateur utilise un espace de simulation distinct de l’espace public dans le navigateur. Les opérations de planning, de guichet et de caisse restent simulées.
 
 ## Recette sur Windows 11
 

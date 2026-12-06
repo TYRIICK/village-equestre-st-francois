@@ -1,22 +1,10 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/database.php';
+
 const LOCAL_ROLE = 'super_admin_dev';
 const LOCAL_USERNAME = 'admin.local';
-
-function localDirectory(): string
-{
-    return dirname(__DIR__) . '/.local';
-}
-
-function authDatabase(): PDO
-{
-    return new PDO('sqlite:' . localDirectory() . '/admin-auth.sqlite', null, null, [
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        PDO::ATTR_TIMEOUT => 5,
-    ]);
-}
 
 function localAccount(PDO $db): array
 {
@@ -93,7 +81,7 @@ function currentAdmin(): bool
         session_regenerate_id(true);
         return false;
     }
-    $account = localAccount(authDatabase());
+    $account = localAccount(localDatabase());
     if ($account['role'] !== LOCAL_ROLE || !hash_equals($account['password_hash'], $_SESSION['credential_version'])) {
         $_SESSION = [];
         session_regenerate_id(true);

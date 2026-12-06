@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require dirname(__DIR__) . '/app/auth.php';
+require dirname(__DIR__) . '/app/montures-controller.php';
 
 function escape(string $value): string
 {
@@ -41,6 +42,7 @@ $prototype = dirname(__DIR__) . '/prototype';
 $path = explode('?', $_SERVER['REQUEST_URI'], 2)[0];
 $method = $_SERVER['REQUEST_METHOD'];
 $modules = [
+    '/admin/montures' => ['Montures', 'Registre des montures, création et modification des fiches.'],
     '/admin-exploitation.html' => ['Exploitation', 'Planning, équipe, montures et paddocks.'],
     '/admin-guichet-groupes.html' => ['Guichet et groupes', 'Billetterie, panier et estimations de devis.'],
     '/admin-caisse.html' => ['Caisse', 'Versements, dépenses, comptage et aperçu de clôture.'],
@@ -48,12 +50,14 @@ $modules = [
 $organizer = $path === '/admin-guichet-groupes.html'
     && preg_match('/\Aprofil=organisateur(?:&produit=(?:ti|lekol|seminaire))?\z/', $_SERVER['QUERY_STRING'] ?? '');
 $internalModule = isset($modules[$path]) && !$organizer;
+$monturesRoute = preg_match('~\A/admin/montures(?:/nouvelle|/(?<id>[1-9][0-9]*)(?<form>/modifier)?)?\z~', $path, $monturesMatch);
+$monturesForm = $path === '/admin/montures/nouvelle' || isset($monturesMatch['form']);
 
 try {
-    if ($internalModule || in_array($path, ['/admin', '/admin/connexion', '/admin/deconnexion'], true)) {
-        $allowed = match ($path) {
-            '/admin/connexion' => ['GET', 'HEAD', 'POST'],
-            '/admin/deconnexion' => ['POST'],
+    if ($monturesRoute || $internalModule || in_array($path, ['/admin', '/admin/connexion', '/admin/deconnexion'], true)) {
+        $allowed = match (true) {
+            $path === '/admin/connexion', $monturesForm => ['GET', 'HEAD', 'POST'],
+            $path === '/admin/deconnexion' => ['POST'],
             default => ['GET', 'HEAD'],
         };
         if (!in_array($method, $allowed, true)) {
@@ -77,7 +81,7 @@ try {
                         'Le formulaire a expiré. Saisissez de nouveau vos identifiants.');
                     exit;
                 }
-                $db = authDatabase();
+                $db = localDatabase();
                 $username = $_POST['username'] ?? null;
                 $password = $_POST['password'] ?? null;
                 if (is_string($username) && is_string($password)
@@ -94,6 +98,10 @@ try {
 
         if (!$loggedIn) {
             redirect('/admin/connexion');
+        }
+        if ($monturesRoute) {
+            handleMontures($path, $method, $monturesMatch);
+            exit;
         }
         if ($path === '/admin/deconnexion') {
             if (!validCsrf()) {

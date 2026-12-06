@@ -33,7 +33,7 @@
           <div class="actions"><button type="submit" class="btn solid">Se connecter</button></div>
         </form>
       <?php else: ?>
-        <p>Les opérations de ces écrans utilisent des données de démonstration.</p>
+        <p>Les fiches du registre des montures sont enregistrées en base locale. Les autres postes utilisent des données de démonstration.</p>
         <div class="role-grid">
           <?php foreach ($modules as $url => [$label, $description]): ?>
             <a class="role-card canopy" href="<?= escape($url) ?>">
