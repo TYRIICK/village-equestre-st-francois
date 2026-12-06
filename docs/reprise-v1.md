@@ -1,0 +1,43 @@
+# Reprise technique V1
+
+## État importé le 6 décembre 2026
+
+Le répertoire de travail était vide. Le commit initial 115962b importe les deux archives sources. Les dix Markdown importés concordent octet par octet avec les pièces jointes. Les éléments du dossier restent des références documentaires et les jeux de données à l’écran sont destinés à la démonstration.
+
+| Entrée | Fonction disponible dans la démonstration | Travail métier restant |
+| --- | --- | --- |
+| Hub | Accès aux profils et aux 17 sujets du registre | Accès contrôlé aux rôles internes |
+| Vitrine | Catalogue des cinq offres, filtres, comparateur et huit stations | Publication des tarifs et contenus adoptés |
+| Réservation | Demandes familiales et balade, saisie et récapitulatif | Persistance, validation serveur et confirmation transactionnelle |
+| Guichet et groupes | Panier, estimation de groupe, aperçu imprimable | Devis persistants, accord traçable et émission autorisée |
+| Exploitation | Planning simulé, équipes, montures, occupations et temps écoulé | Affectations concurrentes, qualifications, capacité et repos adoptés |
+| Caisse | Acompte, solde, dépenses, comptage et aperçu de clôture | Mouvements persistants, droits de caisse, rapprochement et clôture traçable |
+
+Le prototype tourne en HTML, CSS et JavaScript avec Tailwind précompilé. Les offres et exemples résident dans `mock-data.js`. Les transitions entre pages utilisent notamment `sessionStorage`, et certains champs restent en mémoire d’écran. Le mode organisateur pilote l’affichage via l’URL. Les écrans internes sont accessibles directement. Les images sont des illustrations générées, le planning est fictif et les emplacements et fonctions anonymes ne constituent pas un inventaire réel.
+
+## Rôles et périmètre
+
+La famille et les cavaliers préparent une demande. L’organisateur instruit une demande de groupe. L’accueil et la caisse saisissent demandes et mouvements, le moniteur intervient sur la préparation et la monte, et la direction porte les décisions commerciales et opérationnelles. La matrice de permissions serveur doit reprendre les pouvoirs documentés, dont les responsabilités d’autorisation, de signature et de diffusion de l’audit 15. Voir [acteurs et glossaire](01-entreprise-et-glossaire.md) et [parcours](04-parcours-client-et-reservations.md).
+
+## Feuille de route
+
+1. Créer le socle PHP MVC en conservant les vues et la direction artistique. Prévoir un point d’entrée public, configuration par environnement, migrations PDO, sessions, hachage des mots de passe, contrôle serveur des rôles, protection CSRF, échappement, validation et journal d’audit. Tester les refus d’accès et l’isolation des données.
+2. Livrer une demande persistante familiale, individuelle ou de groupe, avec historique d’état et pièces de référence. Appliquer les validations indépendantes des décisions et garder la confirmation séparée de la demande.
+3. Relier les séances, le personnel et les équidés. Tester les chevauchements et la confirmation concurrente de la dernière place. Faire adopter les jauges, qualifications, horaires et conditions de repos avant l’ouverture des départs.
+4. Mettre en service les versions de tarifs adoptées, le guichet et le suivi des devis. Ensuite relier vente et caisse avec montants en centimes, clés d’opération uniques, rapprochement et droits de clôture. Tester les réessais, les historiques incomplets et la reprise distinguant détail et agrégat papier.
+5. Conduire la recette avec les équipes sur jeux fictifs, documenter la sauvegarde et la reprise, puis faire valider les parcours et contenus publics.
+
+Les entités, états et résultats attendus sont recensés dans [le modèle V1](06-modele-donnees-et-regles-systeme.md). La palette sable, canopée, cuir et laiton, Fraunces et Plus Jakarta Sans, le schéma des stations et la hiérarchie des écrans constituent la référence visuelle de reprise. Les évolutions identifiées dans [le périmètre V2](08-hors-perimetre-et-evolutions-v2.md) restent à planifier séparément.
+
+## Validations de la direction
+
+- Offre, identité commerciale, grille tarifaire et date d’effet, dont anniversaire, formules familiales et conditions scolaires.
+- Horaires, accès sans réservation, jauges, encadrement, repos et critères d’exception, notamment pour la balade.
+- Habilitations et délégations de signature et publication, ventilation de caisse et critères de clôture.
+- Contenus et supports autorisés à la diffusion. Les 17 décisions et leurs sources figurent dans [le registre d’arbitrages](07-incoherences-et-arbitrages.md).
+
+## Guides
+
+- [Index métier](00-INDEX.md)
+- [Installation locale](10-local-setup.md)
+- [Recette](11-testing.md)
