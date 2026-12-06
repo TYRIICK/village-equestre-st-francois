@@ -40,7 +40,7 @@
     return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2,
       "0")].join("-");
   };
-  const key = "haras-experience-v1";
+  const key = "haras-experience-v1" + (document.body.dataset.demoScope ? ":" + document.body.dataset.demoScope : "");
   const scope = location.pathname.replace(/[^/]+$/, "");
   const blank = () => ({
     occupation: {},

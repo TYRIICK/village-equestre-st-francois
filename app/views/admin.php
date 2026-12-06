@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><?= escape($title) ?> · Le Haras de Saint-François</title>
+  <link rel="icon" href="/assets/marque.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/tailwind.css">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="bg-sable text-canopee font-sans">
+  <header class="mast">
+    <div class="wrap mast-inner">
+      <a class="brand" href="/">
+        <img class="brand-mark" src="/assets/marque.svg" alt="">
+        <span><b>Le Haras</b><small>SAINT-FRANÇOIS</small></span>
+      </a>
+    </div>
+  </header>
+  <?php if ($view === 'dashboard') require __DIR__ . '/admin-navigation.php'; ?>
+  <main class="wrap">
+    <section class="paper-panel" style="margin-block: 2rem">
+      <div class="eyebrow"><i></i>Développement local</div>
+      <h1><?= escape($title) ?></h1>
+      <?php if ($view === 'login'): ?>
+        <?php if ($error !== ''): ?><p class="error-msg" role="alert"><?= escape($error) ?></p><?php endif; ?>
+        <form action="/admin/connexion" method="post">
+          <input type="hidden" name="csrf" value="<?= escape(csrfToken()) ?>">
+          <div class="form-grid">
+            <label>Identifiant<input name="username" autocomplete="username" maxlength="64" required></label>
+            <label>Mot de passe<input name="password" type="password" autocomplete="current-password" maxlength="256" required></label>
+          </div>
+          <div class="actions"><button type="submit" class="btn solid">Se connecter</button></div>
+        </form>
+      <?php else: ?>
+        <p>Les opérations de ces écrans utilisent des données de démonstration.</p>
+        <div class="role-grid">
+          <?php foreach ($modules as $url => [$label, $description]): ?>
+            <a class="role-card canopy" href="<?= escape($url) ?>">
+              <h3><?= escape($label) ?></h3>
+              <p><?= escape($description) ?></p>
+              <span class="role-go">Ouvrir</span>
+            </a>
+          <?php endforeach; ?>
+        </div>
+      <?php endif; ?>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<?php
+declare(strict_types=1);
+
+require dirname(__DIR__) . '/app/auth.php';
+
+function escape(string $value): string
+{
+    return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+function redirect(string $path): never
+{
+    header('Location: ' . $path, true, 303);
+    exit;
+}
+
+function abortRequest(int $status, string $message): never
+{
+    http_response_code($status);
+    header('Content-Type: text/plain; charset=UTF-8');
+    exit($message);
+}
+
+function renderAdmin(string $title, string $view, array $modules, string $error = ''): void
+{
+    header('Content-Type: text/html; charset=UTF-8');
+    require dirname(__DIR__) . '/app/views/admin.php';
+}
+
+if (PHP_SAPI !== 'cli-server' || getenv('KARUKERA_ENV') !== 'local'
+    || ($_SERVER['REMOTE_ADDR'] ?? '') !== '127.0.0.1'
+    || !preg_match('/\A127\.0\.0\.1(?::[0-9]+)?\z/', $_SERVER['HTTP_HOST'] ?? '')) {
+    abortRequest(404, 'Page introuvable.');
+}
+
+header('X-Content-Type-Options: nosniff');
+header('Referrer-Policy: same-origin');
+header("Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+
+$prototype = dirname(__DIR__) . '/prototype';
+$path = explode('?', $_SERVER['REQUEST_URI'], 2)[0];
+$method = $_SERVER['REQUEST_METHOD'];
+$modules = [
+    '/admin-exploitation.html' => ['Exploitation', 'Planning, équipe, montures et paddocks.'],
+    '/admin-guichet-groupes.html' => ['Guichet et groupes', 'Billetterie, panier et estimations de devis.'],
+    '/admin-caisse.html' => ['Caisse', 'Versements, dépenses, comptage et aperçu de clôture.'],
+];
+$organizer = $path === '/admin-guichet-groupes.html'
+    && preg_match('/\Aprofil=organisateur(?:&produit=(?:ti|lekol|seminaire))?\z/', $_SERVER['QUERY_STRING'] ?? '');
+$internalModule = isset($modules[$path]) && !$organizer;
+
+try {
+    if ($internalModule || in_array($path, ['/admin', '/admin/connexion', '/admin/deconnexion'], true)) {
+        $allowed = match ($path) {
+            '/admin/connexion' => ['GET', 'HEAD', 'POST'],
+            '/admin/deconnexion' => ['POST'],
+            default => ['GET', 'HEAD'],
+        };
+        if (!in_array($method, $allowed, true)) {
+            header('Allow: ' . implode(', ', $allowed));
+            abortRequest(405, 'Méthode interdite.');
+        }
+        startAdminSession();
+        header('Cache-Control: no-store');
+        $loggedIn = currentAdmin();
+
+        if ($path === '/admin/connexion') {
+            if ($loggedIn) {
+                redirect('/admin');
+            }
+            $error = '';
+            if ($method === 'POST') {
+                if (!validCsrf()) {
+                    abortRequest(403, 'Formulaire expiré. Rechargez la page de connexion.');
+                }
+                $db = authDatabase();
+                $username = $_POST['username'] ?? null;
+                $password = $_POST['password'] ?? null;
+                if (is_string($username) && is_string($password)
+                    && ($account = checkCredentials($db, $username, $password)) !== null) {
+                    loginAdmin($account);
+                    redirect('/admin');
+                }
+                http_response_code(401);
+                $error = 'Connexion refusée. Vérifiez vos identifiants ou réessayez dans une minute.';
+            }
+            renderAdmin('Connexion administrateur', 'login', $modules, $error);
+            exit;
+        }
+
+        if (!$loggedIn) {
+            redirect('/admin/connexion');
+        }
+        if ($path === '/admin/deconnexion') {
+            if (!validCsrf()) {
+                abortRequest(403, 'Formulaire expiré. Rechargez la page.');
+            }
+            logoutAdmin();
+            redirect('/admin/connexion');
+        }
+        if ($path === '/admin') {
+            renderAdmin('Administration', 'dashboard', $modules);
+            exit;
+        }
+
+        header('Content-Type: text/html; charset=UTF-8');
+        $html = file_get_contents($prototype . $path);
+        $html = str_replace('<body ', '<body data-demo-scope="' . escape($_SESSION['demo_scope']) . '" ', $html);
+        ob_start();
+        require dirname(__DIR__) . '/app/views/admin-navigation.php';
+        $navigation = ob_get_clean();
+        echo str_replace('<main id="contenu"', $navigation . '<main id="contenu"', $html);
+        exit;
+    }
+
+    $publicPage = in_array($path, ['/', '/index.html', '/client-vitrine.html', '/client-reservation.html'], true)
+        || $organizer;
+    $asset = preg_match('~\A/(?:assets/(?:fonts/)?[a-z0-9.-]+\.(?:css|svg|webp|woff|txt)|js/[a-z-]+\.js|styles\.css|mock-data\.js)\z~i', $path);
+    $file = $prototype . ($path === '/' ? '/index.html' : $path);
+    if ((!$publicPage && !$asset) || !is_file($file)) {
+        abortRequest(404, 'Page introuvable.');
+    }
+    if (!in_array($method, ['GET', 'HEAD'], true)) {
+        header('Allow: GET, HEAD');
+        abortRequest(405, 'Méthode interdite.');
+    }
+    $types = [
+        'html' => 'text/html; charset=UTF-8',
+        'css' => 'text/css; charset=UTF-8',
+        'js' => 'text/javascript; charset=UTF-8',
+        'svg' => 'image/svg+xml',
+        'webp' => 'image/webp',
+        'woff' => 'font/woff',
+        'txt' => 'text/plain; charset=UTF-8',
+    ];
+    header('Content-Type: ' . $types[pathinfo($file, PATHINFO_EXTENSION)]);
+    if ($method === 'GET') {
+        readfile($file);
+    }
+} catch (Throwable $exception) {
+    error_log((string) $exception);
+    abortRequest(500, 'Erreur de configuration locale. Consultez le journal PHP.');
+}

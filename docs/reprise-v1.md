@@ -13,7 +13,7 @@ Le répertoire de travail était vide. Le commit initial 115962b importe les deu
 | Exploitation | Planning simulé, équipes, montures, occupations et temps écoulé | Affectations concurrentes, qualifications, capacité et repos adoptés |
 | Caisse | Acompte, solde, dépenses, comptage et aperçu de clôture | Mouvements persistants, droits de caisse, rapprochement et clôture traçable |
 
-Le prototype tourne en HTML, CSS et JavaScript avec Tailwind précompilé. Les offres et exemples résident dans `mock-data.js`. Les transitions entre pages utilisent notamment `sessionStorage`, et certains champs restent en mémoire d’écran. Le mode organisateur pilote l’affichage via l’URL. Les écrans internes sont accessibles directement. Les images sont des illustrations générées, le planning est fictif et les emplacements et fonctions anonymes ne constituent pas un inventaire réel.
+Le prototype tourne en HTML, CSS et JavaScript avec Tailwind précompilé. Les offres et exemples résident dans `mock-data.js`. Les transitions entre pages utilisent notamment `sessionStorage`, et certains champs restent en mémoire d’écran. Le mode organisateur pilote l’affichage via l’URL. Les écrans internes étaient accessibles directement dans la version importée. Le serveur PHP applique désormais un accès local authentifié. Les images sont des illustrations générées, le planning est fictif et les emplacements et fonctions anonymes ne constituent pas un inventaire réel.
 
 ## Rôles et périmètre
 
@@ -41,3 +41,4 @@ Les entités, états et résultats attendus sont recensés dans [le modèle V1](
 - [Index métier](00-INDEX.md)
 - [Installation locale](10-local-setup.md)
 - [Recette](11-testing.md)
+- [Administration locale](13-administration-locale.md)

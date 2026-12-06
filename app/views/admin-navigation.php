@@ -1,0 +1,7 @@
+<nav class="wrap actions" aria-label="Session administrateur">
+  <a class="btn outline" href="/admin">Tableau de bord</a>
+  <form action="/admin/deconnexion" method="post">
+    <input type="hidden" name="csrf" value="<?= escape(csrfToken()) ?>">
+    <button class="btn outline" type="submit">Se déconnecter</button>
+  </form>
+</nav>

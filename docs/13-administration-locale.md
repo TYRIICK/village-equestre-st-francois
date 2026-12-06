@@ -1,0 +1,25 @@
+# Administration locale
+
+| Route | Accès |
+| --- | --- |
+| `/admin/connexion` | Formulaire public local, puis connexion par POST avec jeton CSRF |
+| `/admin` | Tableau de bord réservé au super-administrateur de développement |
+| `/admin-exploitation.html` | Planning, équipe, montures, paddocks |
+| `/admin-guichet-groupes.html` | Guichet, panier et estimations de groupe |
+| `/admin-caisse.html` | Versements, dépenses, comptage et aperçu de clôture |
+| `/admin/deconnexion` | POST authentifié avec jeton CSRF |
+| `/admin-guichet-groupes.html?profil=organisateur` | Démonstration publique du formulaire de groupe, avec option `produit` parmi les trois offres de groupe |
+
+Le point d’entrée PHP dans `public/` vérifie la session et le rôle sur chaque page interne. Il sert le CSS, le JavaScript et les médias du prototype. Les documents, les fichiers de test, la base et les sessions restent en dehors des routes publiques. Sur le serveur de développement, seules les requêtes sur la boucle IPv4 locale avec l’hôte `127.0.0.1` sont acceptées.
+
+Le rôle `super_admin_dev` ouvre les trois modules internes sur ce poste. Les rôles métier et leurs délégations figurent dans [le glossaire](01-entreprise-et-glossaire.md) et [le registre des arbitrages](07-incoherences-et-arbitrages.md). Leur traduction en permissions de production reste à faire.
+
+Le stockage PDO SQLite contient un compte local, son mot de passe haché et le compteur des échecs. La connexion change l’identifiant de session, les pages sensibles portent `Cache-Control: no-store`, et la session expire après 30 minutes sans accès interne. Cinq échecs consécutifs limitent temporairement les tentatives. Chaque session administrateur utilise un espace de simulation distinct de l’espace public dans le navigateur. Les écritures métier restent simulées. Les opérations du haras attendent toujours leur base métier et leurs permissions définitives.
+
+## Recette sur Windows 11
+
+- Connexion et déconnexion testées via HTTP et Chromium.
+- Quatre routes internes protégées, anciens identifiants de session refusés et requêtes de connexion et déconnexion sans jeton valable rejetées.
+- Connexion PDO vérifiée par la lecture du compte et la mise à jour des tentatives. La base est inaccessible par HTTP.
+- Navigation vérifiée entre tableau de bord, exploitation, guichet et caisse. Le transfert d’un billet simulé de 45 € vers la caisse fonctionne.
+- Variante publique organisateur conservée avec état de démonstration isolé. CSS, scripts, marque, visuel et police répondent HTTP 200. La navigation automatisée a relevé zéro erreur JavaScript ou réseau.
