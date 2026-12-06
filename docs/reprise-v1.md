@@ -32,6 +32,8 @@ Les cartes de l’exploitation conservent leurs places anonymes, leurs affectati
 
 ## Rôles et périmètre
 
+Le premier parcours transversal de la coordination est décrit dans [Administration métier et coordination](14-coordination.md), avec la matrice locale et les dépendances des prochains lots. Les références métier 00 à 09 restent les sources de cadrage.
+
 La famille et les cavaliers préparent une demande. L’organisateur instruit une demande de groupe. L’accueil et la caisse saisissent demandes et mouvements, le moniteur intervient sur la préparation et la monte, et la direction porte les décisions commerciales et opérationnelles. La matrice de permissions serveur doit reprendre les pouvoirs documentés, dont les responsabilités d’autorisation, de signature et de diffusion de l’audit 15. Voir [acteurs et glossaire](01-entreprise-et-glossaire.md) et [parcours](04-parcours-client-et-reservations.md).
 
 ## Feuille de route
@@ -57,3 +59,4 @@ Les entités, états et résultats attendus sont recensés dans [le modèle V1](
 - [Installation locale](10-local-setup.md)
 - [Recette](11-testing.md)
 - [Administration locale](13-administration-locale.md)
+- [Coordination quotidienne](14-coordination.md)

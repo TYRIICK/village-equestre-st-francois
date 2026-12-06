@@ -22,4 +22,6 @@ PHP CLI 8.4.28, Apache 2.4.71 et les clients MariaDB 11.4.14 et MySQL 9.7.4 ont 
 
 Le premier accès authentifié au [registre Montures](http://127.0.0.1:8081/admin/montures) applique la migration SQLite. Les fiches sont conservées dans `.local/admin-auth.sqlite` lors des redémarrages.
 
+La coordination applique les migrations suivantes depuis la connexion ou une route de coordination authentifiée. Avant de mettre à jour une autre copie ayant une base existante, préparer et vérifier sa sauvegarde SQLite. Voir [le schéma et la procédure de retour arrière](14-coordination.md#données-conservation-et-retour-arrière).
+
 Voir [l’espace administrateur](13-administration-locale.md) pour les routes, les permissions et la recette.

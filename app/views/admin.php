@@ -33,7 +33,7 @@
           <div class="actions"><button type="submit" class="btn solid">Se connecter</button></div>
         </form>
       <?php else: ?>
-        <p>Les fiches du registre des montures sont enregistrées en base locale. Les autres postes utilisent des données de démonstration.</p>
+        <p>La coordination d’équipe et le registre des montures sont enregistrés en base locale. Le planning d’activités, l’accueil et la caisse restent en démonstration.</p>
         <div class="role-grid">
           <?php foreach ($modules as $url => [$label, $description]): ?>
             <a class="role-card canopy" href="<?= escape($url) ?>">

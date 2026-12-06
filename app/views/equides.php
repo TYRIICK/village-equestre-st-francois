@@ -70,6 +70,8 @@ $fields = [
         </dl>
         <div class="actions">
           <a class="btn outline" href="<?= escape($registryUrl) ?>">Retour au registre</a>
+          <a class="btn outline" href="/admin/coordination/historique?ressource=equide%3A<?= (int) $equide['id'] ?>">Suivi et historique</a>
+          <a class="btn outline" href="/admin/coordination/signalement?ressource=equide%3A<?= (int) $equide['id'] ?>">Ajouter une observation</a>
           <a class="btn solid" href="<?= escape($equideUrl . '/modifier') ?>">Modifier la fiche</a>
         </div>
 

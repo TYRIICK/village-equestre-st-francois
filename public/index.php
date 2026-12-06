@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/app/auth.php';
 require dirname(__DIR__) . '/app/montures-controller.php';
+require dirname(__DIR__) . '/app/coordination-controller.php';
 
 function escape(string $value): string
 {
@@ -42,6 +43,11 @@ $prototype = dirname(__DIR__) . '/prototype';
 $path = explode('?', $_SERVER['REQUEST_URI'], 2)[0];
 $method = $_SERVER['REQUEST_METHOD'];
 $modules = [
+    '/admin/coordination/aujourd-hui' => ['Aujourd’hui', 'Tâches, échéances, blocages et signalements.'],
+    '/admin/coordination/mon-travail' => ['Mon travail', 'Tâches et comptes rendus du profil connecté.'],
+    '/admin/coordination/agenda' => ['Agenda', 'Échéances enregistrées dans la coordination.'],
+    '/admin/coordination/equipe' => ['Équipe', 'Collaborateurs, responsabilités et affectations.'],
+    '/admin/coordination/equipements' => ['Équipements', 'Matériel identifié et historique.'],
     '/admin/montures' => ['Montures', 'Registre des montures, création et modification des fiches.'],
     '/admin-exploitation.html' => ['Exploitation', 'Planning, équipe, montures et paddocks.'],
     '/admin-guichet-groupes.html' => ['Guichet et groupes', 'Billetterie, panier et estimations de devis.'],
@@ -52,11 +58,13 @@ $organizer = $path === '/admin-guichet-groupes.html'
 $internalModule = isset($modules[$path]) && !$organizer;
 $monturesRoute = preg_match('~\A/admin/montures(?:/nouvelle|/(?<id>[1-9][0-9]*)(?<form>/modifier)?)?\z~', $path, $monturesMatch);
 $monturesForm = $path === '/admin/montures/nouvelle' || isset($monturesMatch['form']);
+$coordinationRoute = preg_match('~\A/admin/coordination/(aujourd-hui|mon-travail|agenda|equipe|equipements|signalement|tache|historique)\z~', $path, $coordinationMatch);
 
 try {
-    if ($monturesRoute || $internalModule || in_array($path, ['/admin', '/admin/connexion', '/admin/deconnexion'], true)) {
+    if ($coordinationRoute || $monturesRoute || $internalModule || in_array($path, ['/admin', '/admin/connexion', '/admin/deconnexion'], true)) {
         $allowed = match (true) {
             $path === '/admin/connexion', $monturesForm => ['GET', 'HEAD', 'POST'],
+            $coordinationRoute && in_array($coordinationMatch[1], ['equipe', 'equipements', 'signalement', 'tache'], true) => ['GET', 'HEAD', 'POST'],
             $path === '/admin/deconnexion' => ['POST'],
             default => ['GET', 'HEAD'],
         };
@@ -66,12 +74,12 @@ try {
         }
         startAdminSession();
         header('Cache-Control: no-store');
-        $loggedIn = currentAdmin();
+        $user = currentUser();
 
         if ($path === '/admin/connexion') {
             header('X-Karukera-Local-Admin: 1');
-            if ($loggedIn) {
-                redirect('/admin');
+            if ($user !== null) {
+                redirect($user['role'] === LOCAL_ROLE ? '/admin' : '/admin/coordination/mon-travail');
             }
             $error = '';
             if ($method === 'POST') {
@@ -82,12 +90,13 @@ try {
                     exit;
                 }
                 $db = localDatabase();
+                migrateLocalDatabase($db);
                 $username = $_POST['username'] ?? null;
                 $password = $_POST['password'] ?? null;
                 if (is_string($username) && is_string($password)
                     && ($account = checkCredentials($db, $username, $password)) !== null) {
                     loginAdmin($account);
-                    redirect('/admin');
+                    redirect($account['role'] === LOCAL_ROLE ? '/admin' : '/admin/coordination/mon-travail');
                 }
                 http_response_code(401);
                 $error = 'Connexion refusée. Vérifiez vos identifiants ou réessayez dans une minute.';
@@ -96,12 +105,8 @@ try {
             exit;
         }
 
-        if (!$loggedIn) {
+        if ($user === null) {
             redirect('/admin/connexion');
-        }
-        if ($monturesRoute) {
-            handleMontures($path, $method, $monturesMatch);
-            exit;
         }
         if ($path === '/admin/deconnexion') {
             if (!validCsrf()) {
@@ -109,6 +114,17 @@ try {
             }
             logoutAdmin();
             redirect('/admin/connexion');
+        }
+        if ($coordinationRoute) {
+            handleCoordination($coordinationMatch[1], $method, $user);
+            exit;
+        }
+        if ($user['role'] !== LOCAL_ROLE) {
+            abortRequest(403, 'Accès réservé à l’administration.');
+        }
+        if ($monturesRoute) {
+            handleMontures($path, $method, $monturesMatch);
+            exit;
         }
         if ($path === '/admin') {
             renderAdmin('Administration', 'dashboard', $modules);

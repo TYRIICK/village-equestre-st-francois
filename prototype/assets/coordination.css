@@ -1,0 +1,189 @@
+.coordination .mast-inner,
+.coordination-nav,
+.coordination-account,
+.coordination-record-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+}
+
+.coordination .mast-inner,
+.coordination-record-head {
+  justify-content: space-between;
+}
+
+.coordination-nav {
+  margin-block: 1rem;
+}
+
+.coordination-main {
+  min-width: 0;
+  padding-block: 0.75rem 3rem;
+  overflow-wrap: anywhere;
+}
+
+.coordination-main h1 {
+  margin-block: 0 0.5rem;
+}
+
+.coordination-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1rem;
+}
+
+.coordination-panel {
+  margin-block: 1rem;
+}
+
+.coordination-grid > .coordination-panel {
+  margin: 0;
+}
+
+.coordination-panel :is(h2, h3) {
+  margin-block: 0 0.65rem;
+}
+
+.coordination-panel h3 {
+  margin-block-start: 1.15rem;
+}
+
+.coordination-record-head :is(h2, h3) {
+  margin: 0;
+}
+
+.coordination-panel :is(.coordination-form, .actions) {
+  justify-content: flex-start;
+}
+
+.coordination-form label,
+.coordination-filter label {
+  min-width: 0;
+  font-size: 0.875rem;
+}
+
+.coordination .btn,
+.coordination-row {
+  min-height: 48px;
+}
+
+.coordination-list {
+  display: grid;
+  gap: 0.6rem;
+  margin-block: 0.75rem 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.coordination-list > * {
+  min-width: 0;
+  margin: 0;
+}
+
+.coordination-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.coordination-row:hover {
+  border-color: var(--green);
+  background: #e6efdf;
+}
+
+.coordination-row-main,
+.coordination-row-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.coordination-meta,
+.coordination-row-main > span,
+.coordination-row-meta {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.coordination-row-meta {
+  flex-shrink: 0;
+  align-items: flex-start;
+}
+
+.coordination-record {
+  background: var(--paper);
+}
+
+.coordination-status {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border-radius: 8px;
+  background: #f3e8d4;
+  color: #5b482a;
+  font-size: 0.875rem;
+  font-weight: 750;
+}
+
+.coordination-status[data-status="bloquee"] {
+  background: #f5e4db;
+  color: #783019;
+}
+
+.coordination-status:is([data-status="en_cours"], [data-status="terminee"]) {
+  background: #e6efdf;
+  color: var(--green);
+}
+
+.coordination-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 0.75rem;
+  margin-block: 1rem;
+}
+
+.coordination-details dt {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 750;
+}
+
+.coordination-details dd {
+  margin: 0;
+}
+
+.coordination-text {
+  white-space: pre-wrap;
+}
+
+@media (max-width: 760px) {
+  .coordination-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 500px) {
+  .coordination-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .coordination-row-meta {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .coordination-form,
+  .coordination-filter {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

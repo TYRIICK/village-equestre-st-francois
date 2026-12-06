@@ -39,3 +39,17 @@ Chromium a effectué 14 contrôles sur le serveur du poste à 1440 × 960 et 390
 Une seconde session Chromium en 390 × 844 a effectué 9 contrôles sur une copie jetable. Les formulaires de création et de modification ont été soumis depuis le navigateur, puis la ligne SQLite a été vérifiée. Ces deux sessions n’ont relevé aucune erreur JavaScript ou réseau.
 
 La recette historique du prototype a aussi été rejouée avec `--memoire docs` et un profil Chromium isolé. Les 399 contrôles et les 10 empreintes documentaires sont valides. Le serveur HTTP temporaire Python a journalisé une connexion interrompue en fin de parcours, sans erreur JavaScript signalée par la suite.
+
+## Coordination
+
+Depuis la racine du dépôt, la recette lance PHP sur la boucle locale avec une base jetable et des mots de passe générés pour trois comptes fictifs.
+
+```powershell
+python scripts/recette-coordination.py --php C:/wamp64/bin/php/php8.4.28/php.exe
+```
+
+Le parcours a couvert le signalement sur les deux types de ressources, la création d’une tâche, l’affectation puis la réaffectation, Mon travail et l’agenda par utilisateur, le blocage, le commentaire, le compte rendu, l’historique attribué et la relecture après arrêt et relance du serveur. L’accès hors périmètre, le jeton absent, la date invalide, les champs obligatoires, la soumission répétée et la révision périmée ont été vérifiés. La recette a aussi contrôlé l’intégrité des clés étrangères.
+
+Sur l’instance du poste, Chromium a effectué 20 contrôles à 1440 × 960, 834 × 1112 et 390 × 844, dont la largeur des pages, la hauteur minimale des actions de coordination, le chargement des styles et de la police, et la déconnexion. Aucune erreur JavaScript ou réseau relevée. La base du poste est passée de la version 1 à 3, avec compte et montures conservés, intégrité SQLite vérifiée et zéro donnée fictive chargée.
+
+La recette Montures a de nouveau réussi après l’ajout de la coordination. La suite historique a repassé ses 399 contrôles Chromium et les 10 vérifications d’empreintes des sources. Le serveur Python de recette a de nouveau journalisé une connexion interrompue en fin de parcours, sans erreur JavaScript relevée.
