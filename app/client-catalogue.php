@@ -7,6 +7,7 @@ function clientOffers(): array
         'chimen' => [
             'nom' => 'Chimen a Chouval',
             'public' => 'famille',
+            'repere' => 'En famille',
             'orientation' => 'Une découverte du haras en famille',
             'image' => '/assets/famille.webp',
             'hauteur' => 667,
@@ -21,6 +22,7 @@ function clientOffers(): array
         'balad' => [
             'nom' => 'Balad a Chouval',
             'public' => 'cavalier',
+            'repere' => 'À cheval',
             'orientation' => 'Une balade à cheval accompagnée',
             'image' => '/assets/balade.webp',
             'hauteur' => 563,
@@ -35,6 +37,7 @@ function clientOffers(): array
         'ti' => [
             'nom' => 'Ti Cavalier',
             'public' => 'groupe',
+            'repere' => 'Pour un anniversaire',
             'orientation' => 'Un anniversaire au haras',
             'image' => '/assets/anniversaire.webp',
             'hauteur' => 667,
@@ -48,6 +51,7 @@ function clientOffers(): array
         'lekol' => [
             'nom' => 'Lékòl a Chouval',
             'public' => 'groupe',
+            'repere' => 'Avec une classe',
             'orientation' => 'Une sortie scolaire ou de centre de loisirs',
             'image' => '/assets/ecole.webp',
             'hauteur' => 667,
@@ -61,6 +65,7 @@ function clientOffers(): array
         'seminaire' => [
             'nom' => 'Journée séminaire',
             'public' => 'groupe',
+            'repere' => 'En équipe',
             'orientation' => 'Une journée de groupe sur mesure',
             'image' => '/assets/seminaire.webp',
             'hauteur' => 667,
@@ -107,6 +112,14 @@ function renderClientCatalogue(string $route): void
         }
     }
 
+    $visibleOffers = $audience === 'toutes' || $mode !== 'catalogue'
+        ? $offers
+        : array_filter($offers, static fn(array $item): bool => $item['public'] === $audience);
+    $requestedPreview = $_GET['apercu'] ?? null;
+    $previewCode = is_string($requestedPreview) && isset($visibleOffers[$requestedPreview])
+        ? $requestedPreview
+        : array_key_first($visibleOffers);
+
     renderClient($title, 'client-catalogue', [
         'mode' => $mode,
         'offers' => $offers,
@@ -114,5 +127,7 @@ function renderClientCatalogue(string $route): void
         'audience' => $audience,
         'offerCode' => $offerCode,
         'offer' => $offer,
+        'visibleOffers' => $visibleOffers,
+        'previewCode' => $previewCode,
     ]);
 }

@@ -100,3 +100,19 @@ Les 32 contrôles Chromium ont couvert notamment Échap et retour du focus, le f
 Axe-core a parcouru huit états sans signaler de violation sur les règles sélectionnées. Un point de contraste est resté à examiner automatiquement dans la zone de texte des objectifs sur l’état d’erreur. Le contraste calculé depuis les couleurs réellement appliquées dans Chromium était de 13,1:1 pour son texte. Cette recette ne couvre pas un lecteur d’écran ni le clavier virtuel sur un appareil iOS ou Android. Les captures et le rapport axe de cette exécution sont conservés dans `.local/captures-experience-client/`.
 
 Les mesures de performance, leur profil et les limites sont décrits dans [l’expérience client](17-experience-client.md#mesures-de-laboratoire-avant-et-après).
+
+## Carnet du haras
+
+La recette publique couvre aussi les dix liens d’aperçu natifs, le choix hors filtre, la cohérence du titre, de l’image et du lien, et le type des nouvelles ressources. La recette de consolidation vérifie les accès administrateur et collaborateur sur une SQLite de test.
+
+```powershell
+python scripts/recette-experience-client.py
+python scripts/recette-consolidation.py
+python scripts/recette-client-chromium.py --axe .local/axe-client/package/axe.min.js --captures .local/carnet-haras/recette-navigateur
+```
+
+Les 66 contrôles Chromium couvrent le clavier, le toucher, la navigation et les deux formulaires jusqu’au récapitulatif temporaire. Ils vérifient également les choix successifs avec un chargement ralenti, la reprise après une image indisponible, le retour filtré avec ou sans script, la transition et son repli en mouvement réduit. Les pages ont été vérifiées à 320, 390, 834 et 1440 px. La recette a confirmé que les liens restent utilisables pendant la transition native.
+
+Axe n’a signalé aucune violation sur les neuf états explorés. Parmi ses contrôles à revoir figurent le fond dégradé et des glyphes décoratifs. Des mesures additionnelles du contraste donnent au moins 5,89:1 pour les textes sur le dégradé, 13,01:1 pour la flèche d’accueil et 13,10:1 pour le champ des objectifs. La recette navigateur s’est déroulée sous Chromium en émulation. Safari, Firefox, les appareils physiques et la lecture d’écran restent à vérifier.
+
+Les réglages des captures et les mesures comparables sont dans [le carnet du haras](18-carnet-du-haras.md#reproduire-les-captures-et-mesures).

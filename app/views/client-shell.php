@@ -5,12 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#143628">
   <title><?= escape($title) ?> · Le Haras de Saint-François</title>
-  <link rel="icon" href="/assets/marque.svg" type="image/svg+xml">
+  <link rel="icon" href="<?= escape(clientAsset('/assets/marque.svg')) ?>" type="image/svg+xml">
   <link rel="stylesheet" href="<?= escape(clientAsset('/styles.css')) ?>">
   <link rel="stylesheet" href="<?= escape(clientAsset('/assets/experience-client.css')) ?>">
-  <script defer src="<?= escape(clientAsset('/js/experience-client.js')) ?>"></script>
+  <?php if ($carnet): ?>
+    <link rel="stylesheet" href="<?= escape(clientAsset('/assets/carnet-haras.css')) ?>">
+  <?php endif; ?>
+  <?php if ($hasExplorer): ?>
+    <script defer src="<?= escape(clientAsset('/js/carnet-haras.js')) ?>"></script>
+  <?php endif; ?>
+  <?php if ($hasClientControls): ?>
+    <script defer src="<?= escape(clientAsset('/js/experience-client.js')) ?>"></script>
+  <?php endif; ?>
 </head>
-<body class="client-experience">
+<body class="client-experience<?= $carnet ? ' client-carnet' : '' ?>">
   <a class="client-skip" href="#contenu">Aller au contenu</a>
   <header class="client-header">
     <div class="client-wrap client-header-inner">

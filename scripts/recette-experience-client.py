@@ -61,6 +61,47 @@ class ProjectForm(HTMLParser):
         return {key: self.inputs[key] for key in ("csrf", "produit", "brouillon")}
 
 
+class CataloguePreview(HTMLParser):
+    def __init__(self, html):
+        super().__init__()
+        self.choices = {}
+        self.images = []
+        self.destinations = []
+        self.in_title = False
+        self.title = ""
+        self.feed(html)
+
+    def handle_starttag(self, tag, attrs):
+        attributes = dict(attrs)
+        if tag == "a" and "data-carnet-choice" in attributes:
+            self.choices[attributes["data-carnet-choice"]] = attributes
+        if tag == "a" and "data-carnet-destination" in attributes:
+            self.destinations.append(attributes["href"])
+        if tag == "img" and "data-carnet-image" in attributes:
+            self.images.append(attributes)
+        if tag in {"h2", "h3"} and "data-carnet-title" in attributes:
+            self.in_title = True
+
+    def handle_endtag(self, tag):
+        if tag in {"h2", "h3"}:
+            self.in_title = False
+
+    def handle_data(self, data):
+        if self.in_title:
+            self.title += data
+
+    def assert_selection(self, code, destination, selection_route):
+        expected = self.choices[code]
+        assert [code for code, attrs in self.choices.items() if attrs.get("aria-current") == "true"] == [code]
+        assert expected["href"] == selection_route + "#activites", f"Lien de sélection natif incorrect pour {code}."
+        assert self.title.strip() == expected["data-title"]
+        assert self.destinations == [destination] and expected["data-destination"] == destination
+        assert len(self.images) == 1, "L’explorateur doit afficher une scène unique."
+        image = self.images[0]
+        assert image["alt"] == expected["data-alt"] and image["src"] == expected["data-image"]
+        assert image["height"] == expected["data-height"] and image["srcset"] == expected["data-srcset"]
+
+
 def assert_offer_presentation(client):
     home, _ = client.expect("/")
     assert "Le Haras de Saint-François" in home and "7PJF+2P" in home
@@ -80,13 +121,31 @@ def assert_offer_presentation(client):
         "seminaire": ("groupe", "/client-groupes.html?produit=seminaire&public=groupe"),
     }
     for code, (audience, target) in destinations.items():
+        home_selection = f"/?apercu={code}"
+        home_page, _ = client.expect(home_selection)
+        preview = CataloguePreview(home_page)
+        assert set(preview.choices) == set(destinations), "Les cinq activités doivent rester accessibles sur l’accueil."
+        preview.assert_selection(code, f"{CATALOGUE}?activite={code}", home_selection)
+
+        catalogue_selection = f"{CATALOGUE}?public={audience}&apercu={code}"
+        catalogue_page, _ = client.expect(catalogue_selection)
+        preview = CataloguePreview(catalogue_page)
+        expected_choices = {key for key, (kind, _) in destinations.items() if kind == audience}
+        assert set(preview.choices) == expected_choices
         page, _ = client.expect(f"{CATALOGUE}?activite={code}&public={audience}")
-        return_to_list = f"{CATALOGUE}?public={audience}#activite-{code}"
+        preview.assert_selection(code, f"{CATALOGUE}?activite={code}&public={audience}", catalogue_selection)
+        return_to_list = f"{CATALOGUE}?public={audience}&apercu={code}#activite-{code}"
         assert f'href="{escape(return_to_list, quote=True)}"' in page
+        returned, _ = client.expect(return_to_list)
+        CataloguePreview(returned).assert_selection(code, f"{CATALOGUE}?activite={code}&public={audience}",
+                                                    catalogue_selection)
         assert f'href="{escape(target, quote=True)}"' in page
         assert "conditions de l’activité restent à confirmer" in page
-        assert not re.search(r"ds*€", page), f"Montant non adopté affiché pour {code}."
+        assert not re.search(r"\d\s*€", page), f"Montant non adopté affiché pour {code}."
         assert 'href="/admin' not in page
+    fallback, _ = client.expect(CATALOGUE + "?public=famille&apercu=lekol")
+    CataloguePreview(fallback).assert_selection("chimen", CATALOGUE + "?activite=chimen&public=famille",
+                                               CATALOGUE + "?public=famille&apercu=chimen")
     client.expect(CATALOGUE + "?activite=inconnue", 404)
     client.expect(CATALOGUE, 405, {"produit": "chimen"})
 
@@ -96,7 +155,12 @@ def assert_assets(client):
         "/styles.css": "text/css",
         "/assets/experience-client.css": "text/css",
         "/js/experience-client.js": "text/javascript",
+        "/assets/carnet-haras.css": "text/css",
+        "/js/carnet-haras.js": "text/javascript",
+        "/assets/fonts/fraunces-carnet-normal.woff2": "font/woff2",
+        "/assets/fonts/fraunces-carnet-italique.woff2": "font/woff2",
         "/assets/domaine-600.webp": "image/webp",
+        "/assets/domaine-1000.webp": "image/webp",
         "/assets/famille-600.webp": "image/webp",
         "/assets/ecole-600.webp": "image/webp",
     }
@@ -131,7 +195,7 @@ def assert_flow(client, route, values, field_to_correct, invalid_value, recap_te
     assert all(f'name="{field}"' in html for field in values)
     assert all(f'name="{field}"' not in html for field in ("email", "telephone", "password", "nom"))
     assert "ne sont pas envoyées au haras" in html
-    assert not re.search(r"ds*€", html)
+    assert not re.search(r"\d\s*€", html)
     assert "KARUKERA_VISITE" in {cookie.name for cookie in client.cookies}
 
     payload = state.credentials() | values

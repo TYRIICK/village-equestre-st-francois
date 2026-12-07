@@ -17,6 +17,7 @@ from zipfile import ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = {
     "accueil": "/",
+    "activites": "/client-vitrine.html",
     "activite": "/client-vitrine.html?activite=chimen",
     "famille": "/client-reservation.html?produit=chimen",
     "groupe": "/admin-guichet-groupes.html?profil=organisateur&produit=lekol",
@@ -81,6 +82,7 @@ def main():
     parser.add_argument("--revision", help="Mesure une copie Git, sinon le dossier actuel.")
     parser.add_argument("--rapport", type=Path, required=True)
     parser.add_argument("--essais", type=int, default=3, choices=range(2, 8))
+    parser.add_argument("--pages", nargs="+", choices=PAGES, default=("accueil", "activite", "famille", "groupe"))
     args = parser.parse_args()
     helpers = runpy.run_path(str(ROOT / "scripts/recette-montures.py"))
     quality = runpy.run_path(str(ROOT / "prototype/controle_qualite.py"))
@@ -115,7 +117,8 @@ def main():
                     browser.call("Network.emulateNetworkConditions", dict(
                         offline=False, latency=40, downloadThroughput=200000, uploadThroughput=93750))
                     browser.call("Page.addScriptToEvaluateOnNewDocument", {"source": OBSERVE})
-                    for label, path in PAGES.items():
+                    for label in args.pages:
+                        path = PAGES[label]
                         values = [record(browser, path) for _ in range(args.essais)]
                         results[label] = {"url": path, "essais": values,
                                           "mediane": {key: round(statistics.median(row[key] for row in values), 3)

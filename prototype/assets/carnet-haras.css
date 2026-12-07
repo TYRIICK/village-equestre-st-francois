@@ -1,0 +1,614 @@
+@font-face {
+  font-family: "Fraunces Carnet";
+  src: url("fonts/fraunces-carnet-normal.woff2") format("woff2");
+  font-weight: 400 750;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Fraunces Carnet";
+  src: url("fonts/fraunces-carnet-italique.woff2") format("woff2");
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+
+.client-carnet {
+  --serif: "Fraunces Carnet", Fraunces, Georgia, serif;
+  --carnet-paper: #f7f2e7;
+  --carnet-forest: #173a2d;
+  --carnet-terracotta: #8b4730;
+  --carnet-moss: #dce5d2;
+  --carnet-straw: #edd2a1;
+  --carnet-rule: #c9c8b7;
+  --carnet-outline: #748070;
+  --carnet-frame: min(100% - clamp(2rem, 5vw, 5rem), 89rem);
+  --carnet-gap: clamp(1.4rem, 4vw, 4rem);
+  --carnet-chapter-space: clamp(3rem, 8vw, 8rem);
+  color: var(--carnet-forest);
+  background: var(--carnet-paper);
+}
+
+.client-carnet .client-header,
+.client-carnet .client-footer {
+  border-color: var(--carnet-rule);
+  background: var(--carnet-paper);
+}
+
+.client-carnet .client-header .client-wrap {
+  width: var(--carnet-frame);
+}
+
+.client-carnet .client-main {
+  padding-block: 0 clamp(3rem, 7vw, 6rem);
+}
+
+.client-carnet .client-main > :where(.carnet-hero, .carnet-fiche) {
+  width: var(--carnet-frame);
+}
+
+.client-carnet .client-main :where(h1, h2, h3) {
+  text-wrap: balance;
+}
+
+.client-carnet .client-main :where(h1, h2) em {
+  color: var(--carnet-terracotta);
+  font-weight: 500;
+}
+
+.client-carnet .client-kicker {
+  color: var(--carnet-terracotta);
+}
+
+.client-carnet :where(.carnet-hero, .carnet-explorer, .carnet-fiche) {
+  position: relative;
+}
+
+.client-carnet .carnet-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.28fr);
+  align-items: center;
+  gap: var(--carnet-gap);
+  isolation: isolate;
+  margin-block-start: clamp(1rem, 2.4vw, 2.4rem);
+}
+
+.client-carnet .carnet-hero-copy {
+  min-width: 0;
+  align-self: center;
+  position: relative;
+  z-index: 1;
+  padding-block: clamp(0.65rem, 2vw, 2rem) clamp(2.4rem, 5vw, 4.7rem);
+}
+
+.client-carnet .carnet-hero h1 {
+  max-width: 12ch;
+  margin-block: 0.5rem 1.2rem;
+  color: var(--carnet-forest);
+  font-size: clamp(2.5rem, 7.15vw, 7.55rem);
+  font-weight: 625;
+  line-height: 0.91;
+  letter-spacing: -0.054em;
+  word-spacing: 0.09em;
+  text-wrap: nowrap;
+}
+
+.client-carnet .carnet-hero h1 > :is(span, em) {
+  display: block;
+}
+
+.client-carnet .carnet-hero-copy .client-lede {
+  max-width: 36ch;
+  color: var(--carnet-forest);
+}
+
+.client-carnet .carnet-hero-copy .client-actions {
+  margin-top: clamp(0.95rem, 2.3vw, 1.8rem);
+  gap: 0.4rem 1rem;
+}
+
+.client-carnet .carnet-hero-copy .client-button-secondary {
+  border-color: transparent;
+  padding-inline: 0.35rem;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.client-carnet :where(.carnet-hero-media, .carnet-pause-media, .carnet-recit-media, .carnet-preview-media) {
+  min-width: 0;
+  margin: 0;
+}
+
+.client-carnet :where(.carnet-hero-media, .carnet-pause-media, .carnet-recit-media) img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--carnet-moss);
+  object-fit: cover;
+}
+
+.client-carnet .carnet-hero-media img {
+  aspect-ratio: 1.17;
+  object-position: 94% 48%;
+}
+
+.client-carnet :is(.carnet-hero-media, .carnet-pause-media, .carnet-recit-media, .carnet-preview-media) figcaption {
+  max-width: none;
+  margin-block-start: 0.5rem;
+  padding-block: 0.55rem 0;
+  padding-inline: 0;
+  border: 0;
+  border-top: 1px solid var(--carnet-rule);
+  border-radius: 0;
+  background: transparent;
+  color: var(--client-muted);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.client-carnet .carnet-trait {
+  width: min(35%, 29rem);
+  height: auto;
+  position: absolute;
+  z-index: 0;
+  inset: auto auto 0.25rem 0;
+  pointer-events: none;
+  color: var(--carnet-terracotta);
+  opacity: 0.78;
+}
+
+.client-carnet .carnet-trait path {
+  stroke: currentColor;
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+}
+
+.client-carnet .client-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.client-carnet :where(.carnet-explorer, .carnet-pause, .carnet-pratique, .carnet-recits) {
+  margin-block-start: var(--carnet-chapter-space);
+}
+
+.client-carnet .carnet-section-head {
+  margin-block-end: clamp(1.3rem, 4vw, 3rem);
+}
+
+.client-carnet .client-main > .carnet-explorer:first-child {
+  margin-block-start: clamp(1.6rem, 4vw, 4.25rem);
+}
+
+.client-carnet :where(.carnet-section-head, .carnet-pause-copy) :is(h1, h2) {
+  max-width: 19ch;
+  font-size: clamp(2.4rem, 5.4vw, 5.15rem);
+  line-height: 0.98;
+  letter-spacing: -0.046em;
+  word-spacing: 0.04em;
+}
+
+.client-carnet .carnet-section-head p {
+  max-width: 49ch;
+}
+
+.client-carnet .carnet-explorer-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.87fr) minmax(0, 1.23fr);
+  align-items: start;
+  gap: var(--carnet-gap);
+}
+
+.client-carnet :where(.carnet-choices, .carnet-choices ol, .carnet-choices ul) {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.client-carnet .carnet-choices li {
+  border-top: 1px solid var(--carnet-rule);
+}
+
+.client-carnet .carnet-choices li:last-child {
+  border-bottom: 1px solid var(--carnet-rule);
+}
+
+.client-carnet .carnet-choice {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1rem;
+  align-content: center;
+  min-height: 76px;
+  gap: 0.18rem 0.9rem;
+  padding: 0.5rem 0.95rem 0.65rem 1rem;
+  border-inline-start: 3px solid transparent;
+  color: var(--carnet-forest);
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.client-carnet .carnet-choice > :is(.carnet-choice-title, .carnet-choice-meta) {
+  grid-column: 1;
+}
+
+.client-carnet .carnet-choice-title {
+  display: block;
+  font: 565 clamp(1.35rem, 2.35vw, 2.35rem)/1.08 var(--serif);
+  letter-spacing: -0.04em;
+}
+
+.client-carnet .carnet-choice-meta {
+  display: block;
+  color: var(--client-muted);
+  font: 700 0.82rem/1.35 var(--sans);
+}
+
+.client-carnet .carnet-choice-arrow {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  justify-self: center;
+  font: 700 1rem/1 var(--sans);
+}
+
+.client-carnet .carnet-choice:hover {
+  background: #eaece0;
+}
+
+.client-carnet .carnet-choice:is([aria-current]:not([aria-current="false"]), [aria-pressed="true"], .is-active) {
+  border-inline-start-color: var(--carnet-forest);
+  background: var(--carnet-moss);
+}
+
+.client-carnet .carnet-choice:is([aria-current]:not([aria-current="false"]), [aria-pressed="true"], .is-active) .carnet-choice-title {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.16em;
+}
+
+.client-carnet .carnet-preview {
+  min-width: 0;
+}
+
+.client-carnet .carnet-preview-jump {
+  display: none;
+}
+
+.client-carnet .carnet-preview-media {
+  position: relative;
+  display: grid;
+  grid-template-areas: "image" "caption";
+}
+
+.client-carnet .carnet-preview-media::before {
+  content: "";
+  grid-area: image;
+  aspect-ratio: 1.45;
+  background: linear-gradient(135deg, #dce5d2, #eee6d4);
+}
+
+.client-carnet .carnet-preview-media img {
+  display: block;
+  grid-area: image;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1.45;
+  object-fit: cover;
+  transition: opacity 340ms ease;
+}
+
+.client-carnet .carnet-preview-media:is([data-carnet-image-state="loading"], [data-carnet-image-state="unavailable"]) img {
+  opacity: 0;
+}
+
+.client-carnet .carnet-preview-media figcaption {
+  grid-area: caption;
+}
+
+.client-carnet .carnet-preview-media [data-carnet-image-message] {
+  grid-area: image;
+  place-self: center;
+  position: relative;
+  padding: 0.65rem 0.85rem;
+  background: var(--client-paper);
+  color: var(--carnet-forest);
+}
+
+.client-carnet .carnet-preview-copy {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  padding-block: 0.75rem;
+}
+
+.client-carnet .carnet-preview-copy :is(h2, h3) {
+  max-width: 20ch;
+  font-size: clamp(1.65rem, 3vw, 2.8rem);
+}
+
+.client-carnet .carnet-pause {
+  padding-block: clamp(2.5rem, 7vw, 7rem);
+  background:
+    radial-gradient(ellipse at 92% -12%, #50734e52 0%, transparent 58%),
+    radial-gradient(ellipse at 8% 122%, #50734e2e 0%, transparent 58%),
+    var(--carnet-forest);
+  color: var(--client-paper);
+}
+
+.client-carnet .carnet-pause-layout {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.88fr);
+  gap: var(--carnet-gap);
+  align-items: center;
+}
+
+.client-carnet .carnet-pause-layout > :not(.carnet-trait) {
+  position: relative;
+  z-index: 1;
+}
+
+.client-carnet .carnet-trait-pause {
+  inset: auto 0 -2rem auto;
+  color: var(--carnet-straw);
+  opacity: 0.54;
+}
+
+.client-carnet .carnet-pause-media img {
+  aspect-ratio: 1.05;
+  object-position: 53% 44%;
+}
+
+.client-carnet .carnet-pause-media figcaption {
+  padding-block-start: 0.6rem;
+  border-color: #b7c8b07a;
+  color: var(--carnet-moss);
+  font-size: 0.84rem;
+}
+
+.client-carnet .carnet-pause :where(p, h2, h3) {
+  color: var(--client-paper);
+}
+
+.client-carnet .carnet-pause .client-kicker,
+.client-carnet .carnet-pause h2 em {
+  color: var(--carnet-straw);
+}
+
+.client-carnet .carnet-pause-copy p {
+  max-width: 46ch;
+}
+
+.client-carnet :where(.carnet-pause-copy, .carnet-pratique-grid article) > .client-button {
+  margin-block-start: 1.15rem;
+}
+
+.client-carnet .carnet-pause .client-button {
+  border-color: var(--carnet-straw);
+  background: var(--carnet-straw);
+  color: var(--carnet-forest);
+}
+
+.client-carnet .carnet-pause .client-button:hover {
+  border-color: var(--client-paper);
+  background: var(--client-paper);
+}
+
+.client-carnet .carnet-pause :is(a, button):focus-visible {
+  outline-color: var(--carnet-straw);
+}
+
+.client-carnet .carnet-pratique-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--carnet-gap);
+  margin-top: clamp(1.1rem, 3vw, 2.1rem);
+}
+
+.client-carnet .carnet-pratique-grid > * {
+  min-width: 0;
+  padding-block: 1.15rem;
+  border-top: 1px solid var(--carnet-outline);
+}
+
+.client-carnet .carnet-fiche {
+  padding-block-start: 0.6rem;
+}
+
+.client-carnet .carnet-detail-hero {
+  margin-block-start: 0.5rem;
+}
+
+.client-carnet .carnet-detail-hero h1 {
+  max-width: 13ch;
+  font-size: clamp(2.7rem, 6.35vw, 6.2rem);
+  text-wrap: balance;
+}
+
+.client-carnet .carnet-detail-hero .carnet-hero-media img {
+  aspect-ratio: 1.34;
+  object-position: 64% center;
+}
+
+.client-carnet .carnet-detail-hero .carnet-trait {
+  inset-block-end: -1.5rem;
+}
+
+.client-carnet .carnet-detail-hero .client-note {
+  margin-top: 1rem;
+}
+
+.client-carnet .carnet-recits .carnet-recit {
+  display: grid;
+  grid-template-columns: minmax(0, 0.87fr) minmax(0, 1.14fr);
+  align-items: center;
+  gap: var(--carnet-gap);
+  padding-block: clamp(1.5rem, 4vw, 3.4rem);
+  border-top: 1px solid var(--carnet-rule);
+}
+
+.client-carnet .carnet-recits .carnet-recit:not(:has(.carnet-recit-media)) {
+  grid-template-columns: minmax(0, 44rem);
+}
+
+.client-carnet .carnet-recit-alt .carnet-recit-media {
+  grid-row: 1;
+  grid-column: 1;
+}
+
+.client-carnet .carnet-recit-alt:has(.carnet-recit-media) .carnet-recit-copy {
+  grid-row: 1;
+  grid-column: 2;
+}
+
+.client-carnet .carnet-recit-copy h3 {
+  font-size: clamp(1.8rem, 4vw, 3.8rem);
+}
+
+.client-carnet .carnet-recit-copy p {
+  max-width: 55ch;
+}
+
+.client-carnet .carnet-recit-media img {
+  aspect-ratio: 3 / 2;
+}
+
+@media (min-width: 1050px) {
+  .client-carnet .carnet-preview-copy {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 850px) {
+  .client-carnet .carnet-hero h1 {
+    font-size: clamp(2.55rem, 7vw, 4.8rem);
+  }
+
+  .client-carnet .carnet-pratique-grid {
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 700px) {
+  .client-carnet :is(.carnet-hero, .carnet-explorer-layout, .carnet-pause-layout, .carnet-pratique-grid),
+  .client-carnet .carnet-recits .carnet-recit {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .client-carnet .carnet-hero {
+    gap: 1rem;
+  }
+
+  .client-carnet .carnet-hero-copy {
+    padding-block: 0.75rem 0.3rem;
+  }
+
+  .client-carnet .carnet-hero h1 {
+    font-size: clamp(2.6rem, 11vw, 5.05rem);
+    text-wrap: wrap;
+  }
+
+  .client-carnet .carnet-detail-hero h1 {
+    font-size: clamp(2.45rem, 9.5vw, 4.6rem);
+  }
+
+  .client-carnet .carnet-explorer h1 em {
+    display: block;
+  }
+
+  .client-carnet .carnet-hero-media img {
+    aspect-ratio: 4 / 3;
+  }
+
+  .client-carnet .carnet-trait {
+    position: static;
+    justify-self: end;
+    width: 34%;
+    margin-block-start: -0.45rem;
+    opacity: 0.6;
+  }
+
+  .client-carnet .carnet-choice {
+    min-height: 61px;
+  }
+
+  .client-carnet .carnet-preview-jump {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    min-height: 48px;
+    color: var(--carnet-forest);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .client-carnet .carnet-preview {
+    display: grid;
+    scroll-margin-top: 1rem;
+  }
+
+  .client-carnet .carnet-preview-copy {
+    grid-row: 1;
+  }
+
+  .client-carnet .carnet-preview-media img,
+  .client-carnet .carnet-preview-media::before {
+    aspect-ratio: 3 / 2;
+  }
+
+  .client-carnet .carnet-pause-media img {
+    aspect-ratio: 4 / 3;
+  }
+
+  .client-carnet :is(.carnet-recit-alt:has(.carnet-recit-media) .carnet-recit-copy, .carnet-recit-alt .carnet-recit-media) {
+    grid-area: auto;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition {
+    pointer-events: none;
+  }
+
+  :root:has(.client-carnet) {
+    view-transition-name: none;
+  }
+
+  .client-carnet .carnet-detail-hero .carnet-hero-media img,
+  .client-carnet .carnet-preview-media[data-carnet-image-state="ready"] img {
+    view-transition-name: carnet-visuel;
+  }
+
+  ::view-transition-group(carnet-visuel) {
+    animation-duration: 360ms;
+  }
+
+}
+
+@media (min-width: 701px) and (prefers-reduced-motion: no-preference) {
+  .client-carnet .carnet-trait {
+    animation: carnet-trait 600ms ease-out both;
+  }
+}
+
+@keyframes carnet-trait {
+  from {
+    opacity: 0.25;
+  }
+}

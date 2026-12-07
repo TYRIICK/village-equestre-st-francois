@@ -63,3 +63,4 @@ Les entités, états et résultats attendus sont recensés dans [le modèle V1](
 - [Vue du haras et fond aérien local](15-vue-du-haras.md)
 - [Navigation et parcours de l’administration consolidée](16-consolidation-admin.md)
 - [Expérience client, démarches et états publics](17-experience-client.md)
+- [Carnet du haras, composition et parcours publics](18-carnet-du-haras.md)

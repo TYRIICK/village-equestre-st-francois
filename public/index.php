@@ -172,7 +172,7 @@ try {
         exit;
     }
 
-    $asset = preg_match('~\A/(?:assets/(?:fonts/)?[a-z0-9.-]+\.(?:css|svg|webp|woff|txt)|js/[a-z-]+\.js|styles\.css|mock-data\.js)\z~i', $path);
+    $asset = preg_match('~\A/(?:assets/(?:fonts/)?[a-z0-9.-]+\.(?:css|svg|webp|woff2?|txt)|js/[a-z-]+\.js|styles\.css|mock-data\.js)\z~i', $path);
     $file = $prototype . $path;
     if (!$asset || !is_file($file)) {
         abortRequest(404, 'Page introuvable.');
@@ -187,6 +187,7 @@ try {
         'svg' => 'image/svg+xml',
         'webp' => 'image/webp',
         'woff' => 'font/woff',
+        'woff2' => 'font/woff2',
         'txt' => 'text/plain; charset=UTF-8',
     ];
     header('Content-Type: ' . $types[pathinfo($file, PATHINFO_EXTENSION)]);

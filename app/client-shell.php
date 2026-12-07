@@ -11,6 +11,9 @@ function renderClient(string $title, string $template, array $data = []): void
 {
     header('Content-Type: text/html; charset=UTF-8');
     $template = basename($template, '.php');
+    $carnet = $template === 'client-catalogue';
+    $hasExplorer = $carnet && in_array($data['mode'], ['accueil', 'catalogue'], true);
+    $hasClientControls = $template === 'client-demarches' || ($data['offerCode'] ?? null) === 'chimen';
     $section = match ($template) {
         'client-demarches' => !empty($data['isGroup']) ? 'groupe' : 'activites',
         default => parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) === '/client-vitrine.html' ? 'activites' : 'accueil',
