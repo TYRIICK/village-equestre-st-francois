@@ -6,6 +6,7 @@ require dirname(__DIR__) . '/app/admin-context.php';
 require dirname(__DIR__) . '/app/montures-controller.php';
 require dirname(__DIR__) . '/app/coordination-controller.php';
 require dirname(__DIR__) . '/app/plan-controller.php';
+require dirname(__DIR__) . '/app/client-shell.php';
 
 function escape(string $value): string
 {
@@ -64,6 +65,23 @@ $coordinationRoute = preg_match('~\A/admin/coordination/(aujourd-hui|mon-travail
 $planRoute = in_array($path, ['/admin/vue-haras', '/admin/vue-haras/fond'], true);
 
 try {
+    $clientCatalogue = in_array($path, ['/', '/index.html', '/client-vitrine.html'], true);
+    $clientDemarche = in_array($path, ['/client-reservation.html', '/client-groupes.html'], true);
+    if ($clientCatalogue || $clientDemarche || $organizer) {
+        $allowed = $clientDemarche ? ['GET', 'HEAD', 'POST'] : ['GET', 'HEAD'];
+        if (!in_array($method, $allowed, true)) {
+            header('Allow: ' . implode(', ', $allowed));
+            abortRequest(405, 'Méthode interdite.');
+        }
+        require dirname(__DIR__) . '/app/client-catalogue.php';
+        if ($clientCatalogue) {
+            renderClientCatalogue($path);
+        } else {
+            require dirname(__DIR__) . '/app/client-demarches.php';
+            handleClientDemarche($organizer ? '/client-groupes.html' : $path, $method);
+        }
+        exit;
+    }
     if ($planRoute || $coordinationRoute || $monturesRoute || $internalModule || in_array($path, ['/admin', '/admin/connexion', '/admin/deconnexion'], true)) {
         $allowed = match (true) {
             $path === '/admin/connexion', $monturesForm => ['GET', 'HEAD', 'POST'],
@@ -154,11 +172,9 @@ try {
         exit;
     }
 
-    $publicPage = in_array($path, ['/', '/index.html', '/client-vitrine.html', '/client-reservation.html'], true)
-        || $organizer;
     $asset = preg_match('~\A/(?:assets/(?:fonts/)?[a-z0-9.-]+\.(?:css|svg|webp|woff|txt)|js/[a-z-]+\.js|styles\.css|mock-data\.js)\z~i', $path);
-    $file = $prototype . ($path === '/' ? '/index.html' : $path);
-    if ((!$publicPage && !$asset) || !is_file($file)) {
+    $file = $prototype . $path;
+    if (!$asset || !is_file($file)) {
         abortRequest(404, 'Page introuvable.');
     }
     if (!in_array($method, ['GET', 'HEAD'], true)) {
@@ -166,7 +182,6 @@ try {
         abortRequest(405, 'Méthode interdite.');
     }
     $types = [
-        'html' => 'text/html; charset=UTF-8',
         'css' => 'text/css; charset=UTF-8',
         'js' => 'text/javascript; charset=UTF-8',
         'svg' => 'image/svg+xml',
@@ -175,6 +190,9 @@ try {
         'txt' => 'text/plain; charset=UTF-8',
     ];
     header('Content-Type: ' . $types[pathinfo($file, PATHINFO_EXTENSION)]);
+    if (($_SERVER['QUERY_STRING'] ?? '') === 'v=' . filemtime($file)) {
+        header('Cache-Control: public, max-age=31536000, immutable');
+    }
     if ($method === 'GET') {
         readfile($file);
     }

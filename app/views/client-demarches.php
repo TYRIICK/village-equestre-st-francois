@@ -1,0 +1,134 @@
+<?php
+$offer = $offers[$code];
+$offerUrl = '/client-vitrine.html?activite=' . rawurlencode($code) . $filterQuery;
+$catalogUrl = '/client-vitrine.html' . ($filterQuery === '' ? '' : '?' . substr($filterQuery, 1));
+?>
+<section class="client-wrap client-section" aria-labelledby="titre-demarche">
+  <nav class="client-breadcrumbs" aria-label="Fil d’Ariane">
+    <a href="<?= escape($catalogUrl) ?>">Expériences</a>
+    <a href="<?= escape($offerUrl) ?>"><?= escape($offer['nom']) ?></a>
+  </nav>
+  <header class="client-section-head">
+    <h1 id="titre-demarche"><?= escape($title) ?></h1>
+    <p><?= escape($offer['nom']) ?></p>
+  </header>
+
+  <?php if (!$review): ?>
+    <nav class="client-actions" aria-label="<?= $isGroup ? 'Choisir une démarche de groupe' : 'Choisir une sortie' ?>">
+      <?php foreach ($codes as $choice): ?>
+        <a class="client-button<?= $choice === $code ? '' : ' client-button-secondary' ?>"
+           <?= $choice === $code ? 'aria-current="page"' : '' ?>
+           href="<?= escape($path . '?produit=' . rawurlencode($choice) . ($choice === $code ? $filterQuery : '')) ?>"><?= escape($offers[$choice]['nom']) ?></a>
+      <?php endforeach; ?>
+    </nav>
+  <?php endif; ?>
+
+  <ol class="client-steps" aria-label="Étapes de la démarche">
+    <li <?= !$review ? 'aria-current="step"' : '' ?>>Renseigner votre projet</li>
+    <li <?= $review ? 'aria-current="step"' : '' ?>>Relire le récapitulatif</li>
+  </ol>
+
+  <?php if ($notice !== ''): ?>
+    <p class="client-note" role="status"><?= escape($notice) ?></p>
+  <?php endif; ?>
+
+  <?php if ($review): ?>
+    <section class="client-card client-review" aria-labelledby="titre-recapitulatif" data-client-draft-clear="<?= escape($code) ?>">
+      <h2 id="titre-recapitulatif">Détails de votre projet</h2>
+      <p class="client-note client-note-success">Ce récapitulatif est temporaire et reste dans votre session pendant 30 minutes. Il n’a pas été transmis au haras. Aucune réservation, demande de devis ou transaction n’a été effectuée.</p>
+      <dl class="client-facts">
+        <?php foreach ($fields as $key => $field):
+            $value = $values[$key] ?? '';
+            if ($value === '') {
+                continue;
+            }
+            if ($field['type'] === 'date') {
+                $value = DateTimeImmutable::createFromFormat('!Y-m-d', $value)->format('d/m/Y');
+            } elseif ($field['type'] === 'select') {
+                $value = $field['choices'][$value];
+            }
+            ?>
+          <div>
+            <dt><?= escape($field['label']) ?></dt>
+            <dd><?= nl2br(escape($value), false) ?></dd>
+          </div>
+        <?php endforeach; ?>
+      </dl>
+      <div class="client-actions">
+        <a class="client-button" href="<?= escape($previousUrl . '&modifier=1') ?>">Modifier les informations</a>
+        <button type="button" class="client-button client-button-secondary" data-client-print hidden>Imprimer</button>
+        <a class="client-button client-button-secondary" href="<?= escape($offerUrl) ?>">Revoir l’expérience</a>
+      </div>
+      <p class="client-help">Vous pouvez aussi imprimer ce récapitulatif depuis le menu de votre navigateur.</p>
+    </section>
+  <?php else: ?>
+    <div class="client-card client-panel">
+      <h2>Les informations utiles</h2>
+      <p id="aide-demarche">Indiquez vos préférences pour obtenir un récapitulatif. Les informations restent dans cette session et ne sont pas envoyées au haras.</p>
+      <?php if ($errors !== [] || $formError !== ''): ?>
+        <div class="client-error-summary" role="alert" aria-labelledby="titre-erreurs">
+          <h3 id="titre-erreurs"><?= $formError === '' ? 'Vérifiez les champs signalés' : 'Récapitulatif déjà préparé' ?></h3>
+          <?php if ($formError !== ''): ?>
+            <p><?= escape($formError) ?></p>
+          <?php else: ?>
+            <ul>
+              <?php foreach ($errors as $key => $error): ?>
+                <li><a href="#client-<?= escape($key) ?>"><?= escape($fields[$key]['label']) ?> · <?= escape($error) ?></a></li>
+              <?php endforeach; ?>
+            </ul>
+          <?php endif; ?>
+        </div>
+      <?php endif; ?>
+      <form class="client-form" action="<?= escape($previousUrl === '' ? $formUrl : $previousUrl . '&modifier=1') ?>"
+            method="post" aria-describedby="aide-demarche" data-client-pending="Préparation du récapitulatif…"
+            <?= $previousUrl === '' && $errors === [] && $formError === '' ? 'data-client-draft="' . escape($code) . '"' : '' ?>>
+        <input type="hidden" name="csrf" value="<?= escape(clientCsrfToken()) ?>">
+        <input type="hidden" name="produit" value="<?= escape($code) ?>">
+        <input type="hidden" name="brouillon" value="<?= escape($reference) ?>">
+        <div class="client-form-grid">
+          <?php foreach ($fields as $key => $field):
+              $id = 'client-' . $key;
+              $value = $values[$key] ?? $field['default'] ?? '';
+              $help = $field['help'] ?? '';
+              $isRequired = $field['required'] ?? false;
+              $invalid = isset($errors[$key]);
+              $descriptionIds = trim(($help === '' ? '' : $id . '-aide') . ($invalid ? ' ' . $id . '-erreur' : ''));
+              $attributes = ' id="' . escape($id) . '" name="' . escape($key) . '"'
+                  . ($isRequired ? ' required' : '')
+                  . ($invalid ? ' aria-invalid="true"' : '')
+                  . (in_array($field['type'], ['select', 'number', 'date'], true) ? ' data-client-draft-field' : '')
+                  . ($descriptionIds === '' ? '' : ' aria-describedby="' . escape($descriptionIds) . '"');
+              ?>
+            <div class="client-field<?= $field['type'] === 'textarea' ? ' client-field-wide' : '' ?>">
+              <label for="<?= escape($id) ?>"><?= escape($field['label']) ?><?= $isRequired ? '' : ' (facultatif)' ?></label>
+              <?php if ($field['type'] === 'select'): ?>
+                <select<?= $attributes ?>>
+                  <option value="">Non renseigné</option>
+                  <?php foreach ($field['choices'] as $option => $label): ?>
+                    <option value="<?= escape($option) ?>" <?= $value === $option ? 'selected' : '' ?>><?= escape($label) ?></option>
+                  <?php endforeach; ?>
+                </select>
+              <?php elseif ($field['type'] === 'textarea'): ?>
+                <textarea<?= $attributes ?> rows="3" maxlength="600"><?= escape($value) ?></textarea>
+              <?php else: ?>
+                <input<?= $attributes ?> type="<?= escape($field['type']) ?>" value="<?= escape($value) ?>"
+                  <?php if ($field['type'] === 'number'): ?> min="<?= (int) $field['min'] ?>" max="9999" step="1" inputmode="numeric"
+                  <?php else: ?> min="<?= escape(clientDemarcheToday()) ?>"
+                  <?php endif; ?>>
+              <?php endif; ?>
+              <?php if ($help !== ''): ?><p class="client-help" id="<?= escape($id . '-aide') ?>"><?= escape($help) ?></p><?php endif; ?>
+              <?php if ($invalid): ?><p class="client-field-error" id="<?= escape($id . '-erreur') ?>"><?= escape($errors[$key]) ?></p><?php endif; ?>
+            </div>
+          <?php endforeach; ?>
+        </div>
+        <div class="client-actions">
+          <button type="submit" class="client-button">Voir le récapitulatif</button>
+          <?php if ($previousUrl !== ''): ?>
+            <a class="client-button client-button-secondary" href="<?= escape($previousUrl) ?>">Revenir au récapitulatif</a>
+          <?php endif; ?>
+        </div>
+        <p class="client-pending" data-client-status role="status" hidden></p>
+      </form>
+    </div>
+  <?php endif; ?>
+</section>

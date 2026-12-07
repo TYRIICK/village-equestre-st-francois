@@ -77,3 +77,26 @@ La recette suit les liens et soumet les formulaires avec un administrateur et de
 Sur l’instance du poste, 47 contrôles Chromium ont couvert la navigation commune, l’absence de débordement à 1440, 834 et 390 px, les cibles de navigation d’au moins 48 px, l’identification des démonstrations, le filtre d’Aujourd’hui et le retour depuis un lieu avec mémorisation du zoom. Le contrôle SQLite a confirmé le schéma 4 et les 13 lieux sans contour. Les recettes Montures, Coordination et Vue du haras ont aussi réussi.
 
 Vingt-neuf contrôles Chromium sur une copie de recette ont vérifié l’affichage des fiches de cheval, d’équipement, de collaborateur et de lieu renseignées aux mêmes dimensions, ainsi que l’accès à une affectation depuis le menu collaborateur.
+
+## Expérience client
+
+La recette HTTP utilise un serveur PHP et une base jetables. Elle vérifie les parcours Chimen et Lékòl sans JavaScript, l’accès direct aux fiches, le filtre du catalogue, les erreurs, le récapitulatif, la modification, l’actualisation, la répétition de soumission et l’isolation des sessions. Elle contrôle également les types de ressources et l’absence d’écriture SQLite par les visiteurs. La recette de consolidation administrateur a de nouveau réussi.
+
+```powershell
+python scripts/recette-experience-client.py
+python scripts/recette-consolidation.py
+```
+
+Les scripts Chromium réutilisent les dépendances de recette Chrome, tinycss2 et websockets. Définir `CHROME_EXECUTABLE` et fournir un fichier `axe.min.js` d’axe-core 4.10.3 dans le dossier de recette local.
+
+```powershell
+python scripts/recette-client-chromium.py --axe .local/axe-client/package/axe.min.js --captures .local/captures-experience-client
+python scripts/mesures-experience-client.py --revision 1a633c8 --rapport .local/donnees-mesure-client-avant.json
+python scripts/mesures-experience-client.py --rapport .local/donnees-mesure-client-apres.json
+```
+
+Les 32 contrôles Chromium ont couvert notamment Échap et retour du focus, le filtre retrouvé, l’état d’attente sur serveur de recette ralenti, la coupure simulée et la récupération des choix, le récapitulatif éditable et les erreurs reliées aux champs. Les pages sont passées à 1440, 834 et 320 px, en mode mouvement réduit et avec texte agrandi sur 320 px. Un second parcours groupe a abouti dans Chromium avec le script public bloqué.
+
+Axe-core a parcouru huit états sans signaler de violation sur les règles sélectionnées. Un point de contraste est resté à examiner automatiquement dans la zone de texte des objectifs sur l’état d’erreur. Le contraste calculé depuis les couleurs réellement appliquées dans Chromium était de 13,1:1 pour son texte. Cette recette ne couvre pas un lecteur d’écran ni le clavier virtuel sur un appareil iOS ou Android. Les captures et le rapport axe de cette exécution sont conservés dans `.local/captures-experience-client/`.
+
+Les mesures de performance, leur profil et les limites sont décrits dans [l’expérience client](17-experience-client.md#mesures-de-laboratoire-avant-et-après).
