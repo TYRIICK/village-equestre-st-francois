@@ -1,0 +1,35 @@
+/* Fraunces Italic, source variable locale sous SIL OFL (fonts/Fraunces-OFL.txt). */
+@font-face {
+  font-family: "Fraunces Finitions";
+  src: url("fonts/fraunces-italique.woff") format("woff");
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:is(.client-experience, .client-editorial, .public-visit) :is(.client-main, main) :is(h1, h2, h3) em {
+  font-family: "Fraunces Finitions", "Fraunces Carnet", Fraunces, Georgia, serif;
+  font-style: italic;
+  font-weight: 900;
+  font-optical-sizing: auto;
+  font-synthesis: none;
+}
+
+.titre-mot {
+  display: inline-grid;
+  vertical-align: baseline;
+  white-space: nowrap;
+}
+
+.titre-mot::before,
+.titre-mot > span {
+  grid-area: 1 / 1;
+}
+
+/* La graisse de repos réserve la largeur du mot pendant sa montée en graisse. */
+.titre-mot::before {
+  content: attr(data-mot);
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+}

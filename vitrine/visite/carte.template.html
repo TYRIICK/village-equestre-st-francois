@@ -1,0 +1,106 @@
+<div id="map-readings" class="reading-bar" role="group" aria-label="Couches de la carte"></div>
+      <div class="map-status-bar">
+        <div class="map-status-heading">
+          <strong id="map-status-title">Statuts du site</strong>
+          <span id="map-status-version">V0</span>
+        </div>
+        <div id="map-status-filters" class="map-status-filters" role="group" aria-labelledby="map-status-title"></div>
+        <span id="map-status-summary" class="map-status-summary" role="status"></span>
+      </div>
+      <section id="viewer" class="viewer" aria-label="Maquette du village équestre">
+        <div id="surface" class="surface" data-mode="plan">
+          <div id="stage3d" class="stage3d"></div>
+          <div id="map2d" class="map2d"></div>
+          <div id="markers" class="markers" aria-label="Repères sur la carte"></div>
+          <div id="map-status-markers" class="markers" role="group" aria-label="Fiches suivies sur la carte"></div>
+        </div>
+        <div class="viewer-top">
+          <div class="map-heading"><span id="map-stage-dot"></span><span id="map-stage">V0 · Terrain actuel</span></div>
+          <div class="viewer-tools">
+            <div class="view-switch" role="group" aria-label="Type de vue">
+              <button type="button" id="view-3d" aria-pressed="false" title="Vue aérienne 3D"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zm-8 4.5 8 4.5 8-4.5M12 12v9"/></svg>3D</button>
+              <button type="button" id="view-ground" aria-pressed="false" title="Panorama 360° à hauteur de visiteur"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="m7 13 3-4 3-1 2 4 4 1m-6-5-1 7 4 5m-4-5-5 5"/></svg>Au sol</button>
+              <button type="button" id="view-plan" aria-pressed="true"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14m6-12v14"/></svg>Plan</button>
+            </div>
+            <details id="map-options" class="map-options">
+              <summary aria-label="Options de la carte" title="Options de la carte"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h7m4 0h5M4 12h3m4 0h9M4 18h10m4 0h2"/><circle cx="13" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></svg><span>Options</span></summary>
+              <div id="options-panel" class="options-panel">
+                <p>Affichage de la carte</p>
+                <label><span>Contour cadastral</span><input id="option-boundary" type="checkbox" checked></label>
+                <label><span>Repères de visite</span><input id="option-markers" type="checkbox" checked></label>
+                <label><span>Statuts du site</span><input id="option-statuses" type="checkbox" checked></label>
+                <label><span>Propositions du dossier</span><input id="option-zones" type="checkbox"></label>
+                <p>Dans les vues 3D</p>
+                <label><span>Bâtiments en 3D</span><input id="option-buildings" type="checkbox" checked disabled></label>
+                <label><span>Structures en 3D</span><input id="option-structures" type="checkbox" checked disabled></label>
+                <label><span>Végétation en 3D</span><input id="option-trees" type="checkbox" checked disabled></label>
+                <p>Interface</p>
+                <label><span>Animations de l’interface</span><input id="option-motion" type="checkbox" checked></label>
+              </div>
+            </details>
+          </div>
+        </div>
+        <div class="map-controls" role="group" aria-label="Commandes de la carte">
+          <button type="button" id="zoom-in" aria-label="Agrandir la carte" title="Agrandir">+</button>
+          <button type="button" id="zoom-out" aria-label="Réduire la carte" title="Réduire">−</button>
+          <button type="button" id="reset-view" aria-label="Revenir à la vue d’ensemble" title="Vue d’ensemble">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <div id="plan-compass" class="compass" aria-hidden="true">
+          <span>N</span><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14"/><path d="M16 5l5 13-5-3-5 3z"/><path d="M16 26l-4-9 4 2 4-2z"/></svg>
+        </div>
+        <div id="plan-scale" class="reading-scale" aria-hidden="true"><span></span><i></i></div>
+        <button id="walk-toggle" class="walk-toggle" type="button" aria-pressed="false" hidden>
+          <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="m7 13 3-4 3-1 2 4 4 1m-6-5-1 7 4 5m-4-5-5 5"/></svg>
+          <span>Marcher</span>
+        </button>
+        <div id="ground-readout" class="ground-readout" hidden>
+          <span><b data-ground-altitude></b> <small>altitude du sol</small></span>
+          <span><b data-ground-slope></b> <small>pente devant, sur 5 m</small></span>
+        </div>
+        <div id="walk-pad" class="walk-pad" role="group" aria-label="Déplacement à pied" hidden>
+          <button type="button" data-walk="advance" aria-label="Avancer" title="Avancer">↑</button>
+          <button type="button" data-walk="left" aria-label="Pas à gauche" title="Pas à gauche">←</button>
+          <button type="button" data-walk="retreat" aria-label="Reculer" title="Reculer">↓</button>
+          <button type="button" data-walk="right" aria-label="Pas à droite" title="Pas à droite">→</button>
+        </div>
+        <details id="angle-menu" class="angle-menu" hidden>
+          <summary aria-label="Angles et secteurs à 360 degrés" title="Angles et secteurs à 360°">
+            <svg class="angle-compass" aria-hidden="true" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14"/><g id="compass-needle"><path d="M16 5l5 13-5-3-5 3z"/><path d="M16 26l-4-9 4 2 4-2z"/></g></svg>
+            <span><strong>360°</strong><small id="angle-reading"></small></span>
+          </summary>
+          <div class="angle-panel">
+            <label for="inspect-target">Secteur à examiner</label>
+            <select id="inspect-target">
+              <option value="">Repère de la visite</option>
+            </select>
+            <div class="angle-panel-row">
+              <div id="angle-pad" class="angle-pad" role="group" aria-label="Angles cardinaux"></div>
+              <div class="angle-incline">
+                <label for="angle-tilt">Inclinaison <output id="angle-elevation" for="angle-tilt">45°</output></label>
+                <input id="angle-tilt" type="range" min="4" max="88" value="45" step="1">
+              </div>
+            </div>
+            <button type="button" id="angle-tour" class="outline" aria-pressed="false"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 10a7 7 0 1 1 2 8M5 5v5h5"/></svg><span>Tour complet</span></button>
+          </div>
+        </details>
+        <div class="viewer-bottom">
+          <span id="map-help">Glisser pour déplacer le plan</span>
+          <button id="boundary-toggle" class="boundary-toggle" type="button" aria-pressed="true" title="Afficher ou masquer les parcelles AI 459 et AI 460"><span></span> AI 459 · AI 460</button>
+        </div>
+        <button id="map-inspection-link" class="map-inspection-link outline" type="button" hidden>Voir la fiche</button>
+        <details id="zone-legend" class="zone-legend" hidden>
+          <summary>Implantations à l’étude</summary>
+          <ul id="zone-legend-list"></ul>
+        </details>
+        <div id="draw-toolbar" class="draw-toolbar" role="group" aria-label="Commandes de dessin" hidden>
+          <p aria-live="polite"></p>
+          <div>
+            <button type="button" class="outline" data-back>Dernier point</button>
+            <button type="button" class="outline" data-cancel>Annuler</button>
+            <button type="button" class="primary" data-finish>Valider le tracé</button>
+          </div>
+        </div>
+        <p id="webgl-status" class="webgl-status" role="status" hidden></p>
+      </section>

@@ -1,0 +1,31 @@
+{
+  "prestations": [
+    {
+      "nom": "Balade campagne",
+      "centimes": 6000,
+      "minutes": 90,
+      "statut": "ouverte"
+    },
+    {
+      "nom": "Balade mer",
+      "centimes": 8500,
+      "minutes": 150,
+      "statut": "ouverte"
+    },
+    {
+      "nom": "Tour en main",
+      "centimes": 2000,
+      "minutes": 30,
+      "statut": "ouverte"
+    },
+    {
+      "nom": "Cours d’essai",
+      "centimes": 2500
+    }
+  ],
+  "offres": {
+    "balad": {
+      "statut": "ouverte"
+    }
+  }
+}

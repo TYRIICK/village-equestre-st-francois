@@ -1,0 +1,46 @@
+.sim-layout {
+  padding-block: 1.5rem clamp(3rem, 6vw, 6rem);
+}
+.sim-columns {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(2rem, 6vw, 6rem);
+  margin-top: clamp(1.5rem, 3vw, 3rem);
+}
+.sim-columns > header p:not(.client-kicker) {
+  max-width: 38ch;
+  margin-top: 1rem;
+}
+.sim-panel {
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 2.25rem);
+  border-radius: var(--client-media-radius);
+  background: #f0eddf;
+}
+.sim-panel [hidden] { display: none; }
+.sim-panel :is(h2, label, .client-facts) { margin-block: .4rem; }
+.sim-panel label {
+  display: block;
+  margin-block-start: 1rem;
+  font-weight: 700;
+}
+.sim-panel :is(select, input, textarea) {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  padding: .6rem .75rem;
+  border: 1px solid #878c76;
+  border-radius: .25rem;
+  background: #fffdf6;
+  color: #173a2d;
+  font: inherit;
+}
+.sim-panel .client-actions { margin-top: 1.35rem; }
+.sim-tests { margin-top: 1rem; }
+.sim-tests summary { cursor: pointer; }
+.sim-panel .client-facts dd { overflow-wrap: anywhere; }
+.sim-panel .client-field-error { margin-block: .7rem; }
+@media (max-width: 48rem) {
+  .sim-columns { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+}

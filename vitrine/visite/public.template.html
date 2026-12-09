@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#143628">
+  <title>Plan 3D · Le Haras de Saint-François</title>
+  <link rel="icon" href="/assets/embleme-etrier-houle.webp" type="image/webp">
+  <!-- Licences des polices intégrées
+%%FONT_NOTICES%%
+  -->
+  <style>%%CSS%%
+%%VISITOR_CSS%%
+  </style>
+  <link rel="stylesheet" href="/assets/titres-publics.css">
+  <script defer src="/js/titres-publics.js"></script>
+  <noscript><style>.public-visit #viewer, .public-visit .intro p {display:none}</style></noscript>
+</head>
+<body class="public-visit">
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand" href="/">
+        <img src="/assets/embleme-etrier-houle.webp" alt="" width="40" height="40">
+        <span>Le Haras<small>de Saint-François</small></span>
+      </a>
+      <a class="quiet" href="{{KARUKERA_RETURN}}">{{KARUKERA_RETURN_LABEL}}</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="intro" aria-labelledby="titre">
+      <div>
+        <h1 id="titre">Le haras <em>en 3D.</em></h1>
+        <p>Survolez le haras, consultez le plan ou explorez le terrain au sol.</p>
+      </div>
+    </section>
+    <noscript>
+      <figure class="visit-static-plan">
+        <img src="/assets/visite-relief.webp" srcset="/assets/visite-relief-600.webp 600w, /assets/visite-relief.webp 1248w"
+             sizes="(max-width: 800px) 100vw, 1248px" width="1248" height="702"
+             alt="Vue oblique de la maquette avec la carrière, les bâtiments et les chemins du haras.">
+        <figcaption>Vue en relief du haras. Activez JavaScript pour manipuler la 3D, consulter le plan ou explorer le terrain au sol.</figcaption>
+      </figure>
+    </noscript>
+    %%MAP%%
+    <aside id="guide" hidden></aside>
+    <aside id="reading-inspector" hidden></aside>
+    <footer>
+      <span>© IGN · orthophoto, LiDAR HD et BD TOPO · Data ES</span>
+    </footer>
+  </main>
+  <script id="map-photo" type="text/plain">%%ORTHO%%</script>
+  <script id="site-data" type="application/json">%%DATA%%</script>
+  <script id="site-geometry" type="text/plain">%%GLB%%</script>
+  <script nonce="{{KARUKERA_NONCE}}">%%BUNDLE%%</script>
+</body>
+</html>

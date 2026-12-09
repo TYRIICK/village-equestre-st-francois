@@ -1,0 +1,759 @@
+html:has(.client-experience) {
+  scroll-behavior: auto;
+  scrollbar-gutter: stable;
+}
+
+html:has(.client-experience .client-dialog[open]) {
+  overflow: hidden;
+}
+
+.client-experience {
+  --client-ink: #143628;
+  --client-green: #234b39;
+  --client-muted: #4a5d50;
+  --client-sand: #faf7f2;
+  --client-paper: #fffdf8;
+  --client-line: #d3d8c9;
+  --client-control: #738575;
+  --client-gold: #efcf97;
+  --client-focus: #943d23;
+  --client-radius: 16px;
+  --client-media-radius: clamp(.65rem, 1.15vw, 1.05rem);
+  --client-frame: min(100% - 2rem, 76rem);
+  --client-reaction: 120ms;
+  --client-change: 180ms;
+  --client-panel: 240ms;
+  background: var(--client-sand);
+  color: var(--client-ink);
+  font: 500 1rem/1.65 var(--sans);
+}
+
+.client-experience :where(.client-wrap, .wrap) {
+  width: var(--client-frame);
+  margin-inline: auto;
+}
+
+.client-experience :where(h1, h2, h3) {
+  font-family: var(--serif);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.client-experience h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(2.5rem, 5.6vw, 5.1rem);
+}
+
+.client-experience h2 {
+  margin: 0 0 0.8rem;
+  font-size: clamp(1.75rem, 3.2vw, 3rem);
+}
+
+.client-experience h3 {
+  margin: 0 0 0.55rem;
+  font-size: clamp(1.3rem, 2.2vw, 1.85rem);
+}
+
+.client-experience p {
+  margin: 0;
+  max-width: 67ch;
+}
+
+.client-experience p + :where(p, ul, ol) {
+  margin-block-start: 0.75rem;
+}
+
+.client-experience :where(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--client-focus);
+  outline-offset: 3px;
+}
+
+/* Une ancre de section place la lecture sans encadrer tout le chapitre. */
+.client-experience main section[tabindex="-1"]:focus-visible {
+  outline: none;
+}
+
+.client-experience .client-skip {
+  position: absolute;
+  z-index: 4;
+  inset: 0.5rem auto auto 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding-inline: 1rem;
+  border-radius: 8px;
+  background: var(--client-paper);
+  color: var(--client-ink);
+  transform: translateY(calc(-100% - 1rem));
+}
+
+.client-experience .client-skip:focus {
+  transform: none;
+}
+
+.client-experience .client-header {
+  border-bottom: 1px solid var(--client-line);
+  background: var(--client-paper);
+}
+
+.client-experience .client-header :where(.client-wrap, .wrap) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  flex-wrap: wrap;
+  padding-block: 0.6rem;
+}
+
+.client-experience .client-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 48px;
+  min-width: 0;
+  color: var(--client-ink);
+  text-decoration: none;
+  font-family: var(--serif);
+  font-size: 1.25rem;
+  font-weight: 675;
+  line-height: 1.12;
+}
+
+.client-experience .client-brand img,
+.client-experience .client-brand svg {
+  display: block;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+}
+
+.client-experience .client-brand small {
+  display: block;
+  margin-top: 0.2rem;
+  font: 700 0.73rem/1.25 var(--sans);
+  color: var(--client-muted);
+}
+
+.client-experience :where(.client-nav, .client-nav ul, .client-filters, .client-breadcrumbs, .client-actions) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.75rem;
+}
+
+.client-experience :where(.client-nav ul, .client-filters ul, .client-breadcrumbs ol, .client-steps) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.client-experience :where(.client-nav, .client-filters, .client-breadcrumbs) a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding-inline: 0.55rem;
+  font-weight: 700;
+  color: var(--client-green);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.33em;
+}
+
+.client-experience :where(.client-nav, .client-filters) a[aria-current] {
+  text-decoration: underline;
+}
+
+.client-experience .client-main {
+  min-width: 0;
+  padding-block: clamp(1rem, 3.4vw, 3rem) clamp(2.5rem, 7vw, 6rem);
+  overflow-wrap: anywhere;
+}
+
+.client-experience .client-section + .client-section,
+.client-experience .client-hero + .client-section {
+  margin-top: clamp(2rem, 6vw, 5rem);
+}
+
+.client-experience .client-main > .client-section:not(.client-wrap, .wrap) {
+  width: min(100% - 2rem, 76rem);
+  margin-inline: auto;
+}
+
+.client-experience .client-section:has(.client-form, .client-review) {
+  max-width: 57rem;
+}
+
+.client-experience :where(.client-hero, .client-card-grid, .client-columns, .client-form-grid) {
+  display: grid;
+  gap: 1rem;
+}
+
+.client-experience .client-hero {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  align-items: stretch;
+  gap: 0;
+  border-radius: clamp(12px, 2.7vw, 26px);
+  background: var(--client-ink);
+  color: var(--client-paper);
+}
+
+.client-experience .client-hero-copy {
+  align-self: center;
+  min-width: 0;
+  padding: clamp(1.4rem, 5.4vw, 5rem);
+}
+
+.client-experience .client-hero :where(h1, h2),
+.client-experience .client-hero-copy > p:not(.client-note, .client-kicker) {
+  color: var(--client-paper);
+}
+
+.client-experience .client-kicker {
+  margin-block: 0 0.65rem;
+  color: var(--client-green);
+  font: 750 0.79rem/1.35 var(--sans);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.client-experience .client-hero .client-kicker {
+  color: var(--client-gold);
+}
+
+.client-experience .client-lede {
+  color: var(--client-muted);
+  font-size: clamp(1.04rem, 1.7vw, 1.25rem);
+  line-height: 1.55;
+}
+
+.client-experience :where(.client-hero-media, .client-card-media) {
+  min-width: 0;
+  margin: 0;
+  background: #e4e9dc;
+  color: var(--client-ink);
+}
+
+.client-experience .client-hero-media {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  border-radius: 0 clamp(12px, 2.7vw, 26px) clamp(12px, 2.7vw, 26px) 0;
+  overflow: hidden;
+}
+
+.client-experience :where(.client-hero-media, .client-card-media) picture {
+  display: block;
+  min-height: 0;
+}
+
+.client-experience :where(.client-hero-media, .client-card-media) img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+
+.client-experience .client-hero-media img {
+  height: 100%;
+  min-height: 14rem;
+  aspect-ratio: 4 / 3;
+}
+
+.client-experience :where(.client-hero-media, .client-card-media) figcaption {
+  padding: 0.6rem 1rem;
+  color: var(--client-muted);
+  font-size: 0.875rem;
+}
+
+.client-experience :where(.client-hero-media, .client-card-media) figcaption.client-note {
+  max-width: none;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.client-experience .client-card-media img {
+  aspect-ratio: 3 / 2;
+}
+
+.client-experience .client-hero .client-actions {
+  margin-top: 1.55rem;
+}
+
+.client-experience .client-section-head {
+  margin-bottom: clamp(1rem, 2.8vw, 2rem);
+}
+
+.client-experience .client-card-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  align-items: stretch;
+}
+
+.client-experience .client-catalogue-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  margin-top: 0.75rem;
+}
+
+.client-experience .client-columns {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
+  align-items: start;
+}
+
+.client-experience :where(.client-card, .client-review, .client-panel) {
+  min-width: 0;
+  border: 1px solid var(--client-line);
+  border-radius: var(--client-radius);
+  background: var(--client-paper);
+  box-shadow: 0 16px 38px -32px #14362880;
+}
+
+.client-experience .client-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.client-experience :where(.client-card-copy, .client-review, .client-panel) {
+  padding: clamp(1rem, 3vw, 1.75rem);
+}
+
+.client-experience .client-card-media {
+  border-radius: calc(var(--client-radius) - 1px) calc(var(--client-radius) - 1px) 0 0;
+  overflow: hidden;
+}
+
+.client-experience .client-card-copy {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.client-experience .client-card-copy .client-actions {
+  padding-top: 0.85rem;
+  margin-top: auto;
+}
+
+.client-experience .client-card-copy > h2 {
+  font-size: clamp(1.45rem, 2.45vw, 2rem);
+}
+
+.client-experience .client-card-copy > p:has(+ .client-button) {
+  margin-bottom: 0.75rem;
+}
+
+.client-experience .client-card-copy > .client-button {
+  margin-top: auto;
+}
+
+.client-experience :where(.client-meta, .client-help) {
+  color: var(--client-muted);
+  font-size: 0.91rem;
+}
+
+.client-experience :where(.client-meta, .client-note, .client-help) strong {
+  color: var(--client-ink);
+}
+
+.client-experience .client-note {
+  max-width: 69ch;
+  padding: 0.85rem 1rem;
+  border-left: 3px solid #916032;
+  border-radius: 6px;
+  background: #f2e7d4;
+  color: #594325;
+}
+
+.client-experience .client-note-success {
+  border-color: #376948;
+  background: #e7f0e2;
+  color: var(--client-green);
+}
+
+.client-experience .client-hero-copy > .client-note {
+  margin-top: 1rem;
+}
+
+.client-experience .client-filters {
+  margin-bottom: 1.4rem;
+}
+
+.client-experience .client-filters a {
+  border: 1px solid var(--client-control);
+  border-radius: 999px;
+  padding-inline: 0.9rem;
+  text-decoration: none;
+}
+
+.client-experience .client-filters a[aria-current] {
+  border-color: var(--client-green);
+  background: var(--client-green);
+  color: var(--client-paper);
+  text-decoration: underline;
+}
+
+.client-experience .client-breadcrumbs {
+  padding: 0;
+  margin: 0 0 0.85rem;
+  list-style: none;
+}
+
+.client-experience .client-breadcrumbs a {
+  padding-inline: 0;
+  text-decoration: underline;
+}
+
+.client-experience .client-actions {
+  margin-top: 1rem;
+}
+
+.client-experience .client-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-width: 48px;
+  min-height: 48px;
+  max-width: 100%;
+  padding: 0.65rem 1.15rem;
+  border: 1px solid var(--client-ink);
+  border-radius: 8px;
+  background: var(--client-ink);
+  color: var(--client-paper);
+  font: 750 1rem/1.3 var(--sans);
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: background-color var(--client-reaction) ease, border-color var(--client-reaction) ease, color var(--client-reaction) ease;
+}
+
+.client-experience .client-button-secondary {
+  border-color: var(--client-control);
+  background: transparent;
+  color: var(--client-ink);
+}
+
+.client-experience .client-button:not(.client-button-secondary):hover {
+  border-color: var(--client-green);
+  background: var(--client-green);
+}
+
+.client-experience .client-button-secondary:hover {
+  border-color: var(--client-ink);
+  background: #e9eee3;
+}
+
+.client-experience .client-hero :where(a, button, summary):focus-visible {
+  outline-color: var(--client-gold);
+}
+
+.client-experience .client-hero .client-button:not(.client-button-secondary) {
+  border-color: var(--client-gold);
+  background: var(--client-gold);
+  color: var(--client-ink);
+}
+
+.client-experience .client-hero .client-button:not(.client-button-secondary):hover {
+  border-color: #fae7c7;
+  background: #fae7c7;
+}
+
+.client-experience .client-hero .client-button-secondary {
+  border-color: #c3d1c3;
+  color: var(--client-paper);
+}
+
+.client-experience .client-hero .client-button-secondary:hover {
+  background: var(--client-green);
+}
+
+.client-experience .client-form {
+  min-width: 0;
+  max-width: 52rem;
+}
+
+.client-experience :where(.client-form.client-card, .client-card:has(.client-form)) {
+  padding: clamp(1rem, 3.5vw, 2rem);
+}
+
+.client-experience .client-form-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1.05rem 1rem;
+}
+
+.client-experience .client-field-wide {
+  grid-column: 1 / -1;
+}
+
+.client-experience :where(.client-form label, .client-field > label, .client-form legend) {
+  display: block;
+  color: var(--client-ink);
+  font: 750 0.96rem/1.4 var(--sans);
+}
+
+.client-experience :where(.client-form input, .client-form select, .client-form textarea) {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  margin-top: 0.35rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--client-control);
+  border-radius: 8px;
+  background: #fffefa;
+  color: var(--client-ink);
+  font: 500 1rem/1.45 var(--sans);
+}
+
+.client-experience :where(.client-form input[type="checkbox"], .client-form input[type="radio"]) {
+  width: 1.2rem;
+  min-height: 0;
+  min-width: 1.2rem;
+  height: 1.2rem;
+  padding: 0;
+  accent-color: var(--client-green);
+}
+
+.client-experience :where(.client-form input[type="date"], .client-form input[type="number"]) {
+  inline-size: 100%;
+}
+
+.client-experience .client-form textarea {
+  resize: vertical;
+}
+
+.client-experience .client-form fieldset {
+  min-width: 0;
+}
+
+.client-experience .client-form [aria-invalid="true"] {
+  border-color: #973b2c;
+  box-shadow: 0 0 0 1px #973b2c;
+}
+
+.client-experience .client-error-summary {
+  margin-block: 1rem;
+  padding: 1rem;
+  border: 2px solid #973b2c;
+  border-radius: 8px;
+  background: #fff0e8;
+  color: #792d20;
+}
+
+.client-experience :where(.client-error-summary a, .client-field-error) {
+  color: #792d20;
+  font-weight: 750;
+}
+
+.client-experience :where(.client-field-error, .client-help) {
+  margin-top: 0.35rem;
+  display: block;
+}
+
+.client-experience .client-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  margin-block: 1rem;
+  color: var(--client-muted);
+  font-size: 0.93rem;
+}
+
+.client-experience .client-steps [aria-current] {
+  color: var(--client-ink);
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.client-experience :where(.client-facts, .client-review dl) {
+  display: grid;
+  gap: 0.75rem;
+  margin-block: 1.1rem;
+}
+
+.client-experience :where(.client-facts, .client-review dl) div {
+  min-width: 0;
+  border-bottom: 1px solid var(--client-line);
+  padding-bottom: 0.65rem;
+}
+
+.client-experience :where(.client-facts, .client-review dl) dt {
+  color: var(--client-muted);
+  font-weight: 750;
+}
+
+.client-experience :where(.client-facts, .client-review dl) dd {
+  margin: 0.15rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+.client-experience :where(.client-details, .client-details details) {
+  min-width: 0;
+}
+
+.client-experience :where(details.client-details, .client-details details) {
+  margin-block: 0.5rem;
+  padding: 0.2rem 1rem;
+  border: 1px solid var(--client-line);
+  border-radius: 10px;
+  background: var(--client-paper);
+}
+
+.client-experience :where(details.client-details, .client-details details) summary {
+  min-height: 48px;
+  padding-block: 0.6rem;
+  align-content: center;
+  color: var(--client-ink);
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.client-experience :where(details.client-details[open], .client-details details[open]) > :not(summary) {
+  margin-block: 0 0.8rem;
+  animation: client-reveal var(--client-change) ease-out both;
+}
+
+.client-experience .client-dialog {
+  width: min(100% - 2rem, 39rem);
+  max-height: min(85vh, 85dvh);
+  padding: clamp(1rem, 4vw, 2rem);
+  margin: auto;
+  border: 1px solid var(--client-line);
+  border-radius: var(--client-radius);
+  background: var(--client-paper);
+  color: var(--client-ink);
+  overflow: auto;
+}
+
+.client-experience .client-dialog:not([open]) {
+  display: none;
+}
+
+.client-experience .client-dialog[open] {
+  animation: client-reveal var(--client-panel) ease-out both;
+}
+
+.client-experience .client-dialog::backdrop {
+  background: #102c21a6;
+}
+
+.client-experience :where(.client-dialog, .client-form) [data-client-status]:empty {
+  margin: 0;
+}
+
+.client-experience [data-client-status]:not(:empty) {
+  margin-top: 0.75rem;
+  color: var(--client-green);
+  font-weight: 750;
+}
+
+.client-experience form[data-client-pending-active] [aria-disabled="true"] {
+  border-style: dashed;
+  cursor: progress;
+}
+
+.client-experience :where(.client-main, .client-dialog) ul:not([class]) {
+  padding-inline-start: 1.35rem;
+  list-style: disc;
+}
+
+.client-experience .client-footer {
+  padding-block: 1.75rem;
+  border-top: 1px solid var(--client-line);
+  background: var(--client-paper);
+  color: var(--client-muted);
+}
+
+.client-experience .client-footer :where(.client-wrap, .wrap) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+}
+
+.client-experience .client-footer a {
+  color: var(--client-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.23em;
+}
+
+@keyframes client-reveal {
+  from {
+    opacity: 0.76;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 740px) {
+  .client-experience .client-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .client-experience .client-hero-media {
+    border-radius: 0 0 clamp(12px, 2.7vw, 26px) clamp(12px, 2.7vw, 26px);
+  }
+
+  .client-experience .client-hero-media img {
+    min-height: 0;
+    aspect-ratio: 16 / 10;
+  }
+}
+
+@media (max-width: 530px) {
+  .client-experience .client-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .client-experience :where(.client-nav, .client-nav ul, .client-filters) {
+    column-gap: 0.3rem;
+  }
+
+  .client-experience .client-nav a {
+    padding-inline: 0.3rem;
+    font-size: 0.9rem;
+  }
+
+  .client-experience .client-actions .client-button {
+    flex-grow: 1;
+  }
+}
+
+@media print {
+  .client-experience:has(.client-review) :where(.client-header, .client-footer, .client-skip, .client-breadcrumbs, .client-steps, .client-actions) {
+    display: none;
+  }
+
+  .client-experience:has(.client-review) {
+    background: white;
+  }
+
+  .client-experience:has(.client-review) :where(.client-main, .client-review) {
+    padding: 0;
+  }
+
+  .client-experience .client-review {
+    border: 0;
+    box-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:has(.client-experience) {
+    scroll-behavior: auto;
+  }
+
+  .client-experience *,
+  .client-experience *::before,
+  .client-experience *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

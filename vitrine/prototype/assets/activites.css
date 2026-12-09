@@ -1,0 +1,297 @@
+.activites-edition {
+  --edition-ink: #173a2d;
+  --edition-copper: #83462e;
+  --edition-gutter: clamp(1.25rem, 2.45vw, 2.6rem);
+  width: var(--carnet-frame);
+  margin-inline: auto;
+  padding-block: clamp(2rem, 4.7vw, 4.7rem) 1rem;
+  color: var(--edition-ink);
+}
+
+.activites-titre {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(15rem, 24rem);
+  align-items: center;
+  gap: var(--edition-gutter);
+  padding-block-end: clamp(1rem, 2.3vw, 2rem);
+}
+
+.activites-edition .activites-titre h1 {
+  margin: 0;
+  font: 610 clamp(2.5rem, 5.25vw, 5.3rem)/1.02 var(--serif);
+  letter-spacing: -.055em;
+  text-wrap: balance;
+}
+
+.activites-edition .activites-titre h1 em {
+  color: var(--edition-copper);
+}
+
+.activites-titre p {
+  max-inline-size: 41ch;
+  margin: 0;
+  font-size: clamp(1rem, 1.32vw, 1.18rem);
+  line-height: 1.56;
+}
+
+.activites-sommaire {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(16.5rem, .89fr);
+  align-items: start;
+  gap: var(--edition-gutter);
+  margin-block-start: var(--edition-gutter);
+}
+
+.activites-sommaire article {
+  min-width: 0;
+  scroll-margin-block-start: 1rem;
+}
+
+.activites-edition .activites-fiche {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.activites-photo {
+  overflow: hidden;
+  border-radius: var(--client-media-radius);
+  background: #dce5d2;
+}
+
+.activites-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.activites-edition .activites-reportage .activites-fiche {
+  display: grid;
+  grid-template-rows: auto auto;
+}
+
+.activites-reportage .activites-photo {
+  aspect-ratio: 1.65;
+  min-height: 0;
+}
+
+#offre-chimen .activites-photo img { object-position: 55% 43%; }
+#offre-balad .activites-photo img { object-position: 64% 48%; }
+
+.activites-legende {
+  display: grid;
+  gap: .22rem;
+}
+
+.activites-reportage .activites-legende {
+  align-content: start;
+  padding-block-start: 1.1rem;
+}
+
+.activites-public {
+  color: var(--edition-copper);
+  font: 700 .8rem/1.35 var(--sans);
+}
+
+.activites-edition .activites-legende :is(h2, h3) {
+  margin: 0;
+  font: 595 clamp(1.8rem, 2.85vw, 3.2rem)/1.02 var(--serif);
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+
+.activites-legende .activites-description {
+  max-inline-size: 40ch;
+  margin-block-start: .65rem;
+  font-size: .96rem;
+  line-height: 1.6;
+}
+
+.activites-edition .activites-fiche:is(:hover, :focus-visible) :is(h2, h3) {
+  text-decoration-line: underline;
+  text-decoration-color: var(--edition-copper);
+  text-decoration-thickness: 1px;
+  text-underline-offset: .15em;
+}
+
+.activites-ensemble {
+  padding: clamp(1rem, 1.65vw, 1.6rem);
+  border-radius: var(--client-media-radius);
+  background: #e7e9db;
+}
+
+.activites-edition .activites-ensemble > h2 {
+  margin: 0 0 .45rem;
+  font: 510 italic clamp(1.85rem, 2.5vw, 2.8rem)/1.05 var(--serif);
+  letter-spacing: -.04em;
+}
+
+.activites-ensemble > h2 a {
+  display: inline-flex;
+  align-items: center;
+  color: inherit;
+  min-height: 44px;
+  text-decoration: underline;
+  text-decoration-color: var(--edition-copper);
+  text-decoration-thickness: 1px;
+  text-underline-offset: .15em;
+}
+
+.activites-groupe .activites-fiche {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(.55rem, 1.05vw, 1.1rem);
+  align-items: center;
+  padding-block: clamp(.66rem, 1vw, 1rem);
+}
+
+.activites-groupe article:last-child .activites-fiche {
+  padding-block-end: 0;
+}
+
+.activites-groupe .activites-photo {
+  aspect-ratio: 1.85;
+}
+
+.activites-edition .activites-groupe .activites-legende h3 {
+  font-size: clamp(1.16rem, 1.55vw, 1.55rem);
+}
+
+.activites-reperes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .35rem 1rem;
+  margin-block-start: clamp(1.6rem, 3.5vw, 3rem);
+}
+
+.activites-reperes p {
+  color: var(--client-muted);
+  font-size: .8rem;
+}
+
+.activites-reperes a {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+  min-height: 44px;
+  color: var(--edition-ink);
+  font-weight: 700;
+  text-underline-offset: .26em;
+}
+
+@media (min-width: 641px) and (max-width: 900px) {
+  .activites-titre {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .75rem;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1199px) {
+  .activites-sommaire {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .activites-ensemble {
+    grid-column: 1 / -1;
+  }
+
+  .activites-groupe {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--edition-gutter);
+  }
+
+  .activites-groupe .activites-fiche {
+    display: block;
+    padding-block-end: 0;
+  }
+
+  .activites-groupe .activites-photo {
+    aspect-ratio: 2.25;
+    margin-block-end: .6rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .activites-edition .activites-titre h1 {
+    font-size: clamp(2.2rem, 9.1vw, 3.1rem);
+  }
+
+  .activites-titre {
+    display: block;
+  }
+
+  .activites-titre p {
+    margin-block-start: .8rem;
+  }
+
+  .activites-sommaire {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.1rem .7rem;
+    margin-block-start: 1rem;
+  }
+
+  .activites-reportage .activites-photo {
+    aspect-ratio: 1.4;
+  }
+
+  .activites-edition .activites-legende {
+    display: block;
+    align-self: start;
+    padding-block-start: .55rem;
+  }
+
+  .activites-edition .activites-reportage h2 {
+    font-size: clamp(1.38rem, 5.3vw, 2rem);
+  }
+
+  .activites-legende .activites-description {
+    display: none;
+  }
+
+  .activites-public {
+    margin-bottom: .2rem;
+    font-size: .73rem;
+  }
+
+  .activites-ensemble {
+    grid-column: 1 / -1;
+    padding: .8rem;
+  }
+
+  .activites-edition .activites-ensemble > h2 {
+    margin-block-end: .65rem;
+  }
+
+  .activites-groupe {
+    display: block;
+  }
+
+  .activites-groupe .activites-fiche {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: .85rem;
+    padding-block: .65rem;
+  }
+
+  .activites-groupe .activites-photo {
+    aspect-ratio: 1.65;
+  }
+
+  .activites-groupe .activites-legende {
+    align-self: center;
+    padding: 0;
+  }
+
+  .activites-groupe .activites-public {
+    font-size: .8rem;
+  }
+
+  .activites-edition .activites-groupe .activites-legende h3 {
+    font-size: clamp(1.2rem, 4.8vw, 1.6rem);
+  }
+}
