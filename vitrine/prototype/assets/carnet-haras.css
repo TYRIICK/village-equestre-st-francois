@@ -386,8 +386,7 @@
 
 .client-carnet .carnet-pratique-grid > * {
   min-width: 0;
-  padding-block: 1.15rem;
-
+  padding-block: .35rem;
 }
 
 .client-carnet .carnet-fiche {
@@ -412,16 +411,25 @@
   margin-top: 1rem;
 }
 
+.client-carnet .carnet-recits > .carnet-section-head {
+  margin-block-end: 0;
+}
+
+.client-carnet .carnet-recits + .carnet-detail-end {
+  margin-block-start: clamp(2.25rem, 5vw, 4.5rem);
+}
+
 .client-carnet .carnet-recits .carnet-recit {
   display: grid;
   grid-template-columns: minmax(0, 0.87fr) minmax(0, 1.14fr);
   align-items: center;
   gap: var(--carnet-gap);
-  padding-block: clamp(1.5rem, 4vw, 3.4rem);
+  padding-block: clamp(1.25rem, 3.2vw, 2.75rem);
 }
 
 .client-carnet .carnet-recits .carnet-recit:not(:has(.carnet-recit-media)) {
   grid-template-columns: minmax(0, 44rem);
+  justify-content: center;
 }
 
 .client-carnet .carnet-recit-alt .carnet-recit-media {
@@ -439,7 +447,7 @@
 }
 
 .client-carnet .carnet-recit-copy p {
-  max-width: 55ch;
+  max-width: 52ch;
 }
 
 .client-carnet .carnet-recit-media img {
@@ -461,7 +469,11 @@
   }
 }
 
-@media (max-width: 700px) {
+@media (max-width: 760px) {
+  .client-carnet {
+    --carnet-chapter-space: clamp(2.4rem, 7vw, 3.4rem);
+  }
+
   .client-carnet :is(.carnet-hero, .carnet-explorer-layout, .carnet-pause-layout, .carnet-pratique-grid),
   .client-carnet .carnet-recits .carnet-recit {
     grid-template-columns: minmax(0, 1fr);
@@ -508,6 +520,8 @@
 
   .client-carnet .carnet-preview-copy {
     grid-row: 1;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
   }
 
   .client-carnet .carnet-preview-media img,
@@ -681,7 +695,7 @@
 }
 
 .client-carnet .carnet-activities-intro .client-lede {
-  margin: .75rem 0 0;
+  margin-block-start: .75rem;
   max-width: 37ch;
   font-size: clamp(.98rem, 1.3vw, 1.08rem);
   text-wrap: balance;
@@ -816,7 +830,7 @@
 
 .carnet-activities .carnet-preview-copy [data-carnet-description] {
   max-width: 54ch;
-  margin: .6rem 0 0;
+  margin-block-start: .6rem;
   color: #e1e9de;
   font-size: .96rem;
   line-height: 1.5;
@@ -862,7 +876,7 @@
 
 .client-carnet .carnet-arrival-intro p {
   max-width: 32ch;
-  margin: 1rem 0 0;
+  margin-block-start: 1rem;
   color: var(--client-muted);
   font-size: clamp(1rem, 1.4vw, 1.16rem);
   line-height: 1.55;
@@ -986,17 +1000,10 @@
   text-underline-offset: .24em;
 }
 
-@media (min-width: 701px) and (orientation: portrait) {
+@media (min-width: 761px) and (orientation: portrait) {
   .carnet-arrival-feature {
     grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;
-  }
-
-  .client-carnet .carnet-arrival-intro {
-    display: grid;
-    grid-template-columns: 1fr .9fr;
-    align-items: end;
-    column-gap: var(--carnet-gap);
   }
 
   .carnet-plan-window {
@@ -1004,7 +1011,7 @@
   }
 }
 
-@media (max-width: 700px) {
+@media (max-width: 760px) {
   .carnet-arrival-feature {
     grid-template-columns: minmax(0, 1fr);
     gap: 1.25rem;
@@ -1099,7 +1106,7 @@
   }
 
   .client-carnet .carnet-activities .carnet-preview-copy {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: .7rem;
     padding: 1rem 1.15rem;
   }

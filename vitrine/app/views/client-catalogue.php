@@ -59,7 +59,7 @@ $explorer = static function (bool $home) use (
 ?>
   <section class="carnet-explorer <?= $home ? 'carnet-activities' : 'client-wrap' ?>" id="activites" aria-labelledby="titre-exploration" data-carnet-explorer>
     <?php if (!$home): ?>
-      <header class="carnet-section-head">
+      <header class="carnet-section-head intro-centree">
         <h1 id="titre-exploration">Le catalogue <em>du haras.</em></h1>
         <p class="client-lede"><?= $publishedOffers !== [] && $filter === 'toutes'
             ? 'Retrouvez les prestations annoncées et les conditions pour préparer votre venue.'
@@ -68,7 +68,7 @@ $explorer = static function (bool $home) use (
       </header>
       <?php if ($publishedOffers !== [] && $filter === 'toutes'): ?>
         <?php require __DIR__ . '/prestations-publiees.php'; ?>
-        <h2 class="prestations-demo">Fiches de démonstration</h2>
+        <h2 class="prestations-demo titre-centre">Fiches de démonstration</h2>
       <?php endif; ?>
       <nav class="client-filters" aria-label="Filtrer les activités">
         <?php foreach ($audiences as $name => $label): ?>
@@ -79,7 +79,7 @@ $explorer = static function (bool $home) use (
     <?php endif; ?>
     <div class="carnet-explorer-layout<?= $home ? ' client-wrap carnet-activities-spread' : '' ?>">
       <?php if ($home): ?>
-      <header class="carnet-section-head carnet-activities-intro">
+      <header class="carnet-section-head carnet-activities-intro intro-centree">
         <h2 id="titre-exploration">À chacun <em>son échappée.</em></h2>
         <p class="client-lede">Cinq activités à découvrir en famille, à cheval ou en groupe.</p>
       </header>
@@ -136,7 +136,7 @@ $explorer = static function (bool $home) use (
           <figcaption class="client-note">Illustration d’ambiance générée</figcaption>
         </figure>
         <div class="carnet-preview-copy">
-          <div>
+          <div class="intro-centree">
             <p class="client-kicker" data-carnet-meta><?= escape($previewMeta($preview)) ?></p>
             <?php if ($home): ?>
               <h3 id="titre-apercu" data-carnet-title><?= escape($preview['nom']) ?></h3>
@@ -160,7 +160,7 @@ $explorer = static function (bool $home) use (
 if ($mode === 'accueil'): ?>
   <section class="carnet-opening" id="decouvrir" tabindex="-1" data-carnet-opening aria-labelledby="titre-accueil">
     <div class="client-wrap carnet-hero">
-      <div class="carnet-hero-copy">
+      <div class="carnet-hero-copy intro-centree">
         <p class="client-kicker">Saint-François · Guadeloupe</p>
         <h1 id="titre-accueil">L’île, au rythme <em>du cheval.</em></h1>
         <p class="client-lede">Le temps d’une rencontre avec les chevaux. Le plaisir d’être dehors.</p>
@@ -185,7 +185,7 @@ if ($mode === 'accueil'): ?>
 
   <section class="carnet-pause" id="histoire" aria-labelledby="titre-histoire">
     <div class="client-wrap carnet-pause-layout">
-      <header class="carnet-pause-heading">
+      <header class="carnet-pause-heading intro-centree">
         <p class="client-kicker">Chimen a Chouval</p>
         <h2 id="titre-histoire">D’abord, <em>le lien.</em></h2>
       </header>
@@ -195,7 +195,7 @@ if ($mode === 'accueil'): ?>
         </div>
         <figcaption class="client-note">Illustration du pansage · visuel d’ambiance généré</figcaption>
       </figure>
-      <div class="carnet-pause-copy">
+      <div class="carnet-pause-copy intro-centree">
         <p>Avant le tour en main, il y a la rencontre. Le parcours invite à observer les poneys, découvrir les gestes du pansage et se préparer ensemble.</p>
         <a class="client-button action-picto" href="/la-rencontre"><?= clientIcon('horse') ?><span>Suivre le parcours en famille</span></a>
       </div>
@@ -204,7 +204,7 @@ if ($mode === 'accueil'): ?>
 
   <section class="client-wrap carnet-pratique carnet-arrival" id="infos-pratiques" aria-labelledby="titre-infos">
     <div class="carnet-arrival-feature">
-      <header class="carnet-section-head carnet-arrival-intro">
+      <header class="carnet-section-head carnet-arrival-intro intro-centree">
         <h2 id="titre-infos">Préparer <em>votre venue.</em></h2>
         <?php if ($hasAurumVisit): ?>
           <p>Survolez le haras, consultez le plan ou explorez le terrain au sol.</p>
@@ -252,7 +252,7 @@ if ($mode === 'accueil'): ?>
 <?php elseif ($mode === 'catalogue'): ?>
   <?php $explorer(false); ?>
   <section class="client-wrap carnet-pratique" id="parcours" aria-labelledby="titre-parcours">
-    <div class="carnet-section-head"><h2 id="titre-parcours">Préparer <em>votre venue.</em></h2></div>
+    <div class="carnet-section-head intro-centree"><h2 id="titre-parcours">Préparer <em>votre venue.</em></h2></div>
     <div class="carnet-pratique-grid">
       <article>
         <?php if ($audience === 'groupe'): ?>
@@ -304,7 +304,7 @@ if ($mode === 'accueil'): ?>
       <a href="<?= escape($backLink) ?>"><?= escape($backLabel) ?></a>
     </nav>
     <section class="carnet-hero carnet-detail-hero" aria-labelledby="titre-fiche">
-      <div class="carnet-hero-copy">
+      <div class="carnet-hero-copy intro-centree">
         <p class="client-kicker"><?= escape(clientOfferPublicLabel($offer)) ?></p>
         <h1 id="titre-fiche"><?= escape($offer['nom']) ?></h1>
         <p class="client-lede"><?= escape($offer['orientation']) ?></p>
@@ -326,7 +326,7 @@ if ($mode === 'accueil'): ?>
 
   <?php if ($calendar !== null): ?>
     <section class="client-wrap carnet-creneaux" id="creneaux" aria-labelledby="titre-creneaux" tabindex="-1">
-      <header class="carnet-section-head">
+      <header class="carnet-section-head intro-centree">
         <h2 id="titre-creneaux">Choisir un <em>créneau d’essai.</em></h2>
         <p>Exemples fictifs en heure de Guadeloupe.</p>
       </header>
@@ -348,18 +348,18 @@ if ($mode === 'accueil'): ?>
 
   <?php if ($offerCode === 'chimen'): ?>
     <section class="client-wrap carnet-recits" aria-labelledby="titre-recits">
-      <div class="carnet-section-head">
+      <div class="carnet-section-head intro-centree">
         <h2 id="titre-recits">Une visite <em>en trois temps.</em></h2>
         <p class="client-lede">Voici comment le parcours Chimen a Chouval est présenté.</p>
       </div>
       <article class="carnet-recit carnet-recit-premier">
-        <div class="carnet-recit-copy">
+        <div class="carnet-recit-copy intro-centree">
           <h3>Rencontrer.</h3>
           <p>La visite guidée donne d’abord le temps d’observer les poneys et de découvrir le haras.</p>
         </div>
       </article>
       <article class="carnet-recit carnet-recit-alt">
-        <div class="carnet-recit-copy">
+        <div class="carnet-recit-copy intro-centree">
           <h3>Préparer.</h3>
           <p>Le pansage, qui comprend le brossage du poney, fait partie de la préparation présentée pendant la visite.</p>
         </div>
@@ -369,7 +369,7 @@ if ($mode === 'accueil'): ?>
         </figure>
       </article>
       <article class="carnet-recit carnet-recit-dernier">
-        <div class="carnet-recit-copy">
+        <div class="carnet-recit-copy intro-centree">
           <h3>Partager.</h3>
           <p>Pendant le tour en main, le cavalier monte et l’adulte meneur accompagne le poney à pied.</p>
         </div>
@@ -378,7 +378,7 @@ if ($mode === 'accueil'): ?>
   <?php endif; ?>
 
   <section class="client-wrap carnet-pratique carnet-detail-end" aria-labelledby="titre-preparation">
-    <div class="carnet-section-head"><h2 id="titre-preparation">Préparer <em>la sortie.</em></h2></div>
+    <div class="carnet-section-head intro-centree"><h2 id="titre-preparation">Préparer <em>la sortie.</em></h2></div>
     <div class="carnet-pratique-grid">
       <article>
         <h3>Les informations utiles</h3>
@@ -394,7 +394,7 @@ if ($mode === 'accueil'): ?>
             </dl>
           </details>
           <dialog id="participants-famille" class="client-dialog" aria-labelledby="titre-participants-famille">
-            <h2 id="titre-participants-famille" tabindex="-1" data-client-dialog-focus>Les participants à Chimen</h2>
+            <h2 class="titre-centre" id="titre-participants-famille" tabindex="-1" data-client-dialog-focus>Les participants à Chimen</h2>
             <div data-client-dialog-body></div>
             <button type="button" class="client-button client-button-secondary" data-client-dialog-close>Fermer</button>
           </dialog>
@@ -424,7 +424,7 @@ if ($mode === 'accueil'): ?>
     </div>
   </section>
 <?php else: ?>
-  <section class="client-wrap client-section">
+  <section class="client-wrap client-section intro-centree">
     <h1>Activité introuvable</h1>
     <p>Choisissez une activité dans le catalogue pour retrouver sa fiche.</p>
     <a class="client-button" href="/client-vitrine.html">Voir les activités</a>

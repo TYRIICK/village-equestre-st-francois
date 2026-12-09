@@ -1,11 +1,11 @@
 <section class="prestations-publiees" id="prestations" aria-labelledby="titre-prestations" tabindex="-1">
   <div class="prestations-entete">
-    <div>
+    <div class="intro-centree">
       <h2 id="titre-prestations">Durées et <em>tarifs.</em></h2>
       <p>Paiement sur place. Contactez le haras pour les disponibilités.</p>
     </div>
     <?php if ($phone = clientPublicPhone()): ?>
-      <a class="client-button" href="tel:<?= escape($phone['dial']) ?>">Appeler le haras · <?= escape($phone['number']) ?></a>
+      <a class="client-button prestations-appel" href="tel:<?= escape($phone['dial']) ?>"><span>Appeler le haras</span><span><?= escape($phone['number']) ?></span></a>
     <?php endif; ?>
   </div>
   <ul class="prestations-liste">

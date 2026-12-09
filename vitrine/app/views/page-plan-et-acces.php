@@ -1,6 +1,6 @@
 <article class="plan-guide" aria-labelledby="titre-plan">
   <div class="plan-ouverture">
-    <header class="plan-intro">
+    <header class="plan-intro intro-centree">
       <p class="plan-lieu">Saint-François · Guadeloupe</p>
       <h1 id="titre-plan">Plan <em>et accès.</em></h1>
       <p>Repérez la carrière, les bâtiments et les chemins du haras avant votre venue.</p>
@@ -19,7 +19,7 @@
         <figcaption>Maquette du haras · IGN et Data ES</figcaption>
       </figure>
     <?php else: ?>
-      <div class="plan-remplacement">
+      <div class="plan-remplacement intro-centree">
         <h2>Une maquette <em>de démonstration.</em></h2>
         <p>Explorez trois lieux imaginaires inspirés du haras.</p>
         <a class="plan-repere action-picto" href="/visite-village?depuis=pratique"><?= clientIcon('compass') ?><span>Explorer la maquette</span></a>
@@ -28,20 +28,20 @@
   </div>
   <?php if ($hasAurumVisit): ?>
     <section class="plan-modes" aria-label="Vues disponibles dans le plan interactif">
-      <div><h2>En relief</h2><p>Tournez autour de la maquette pour découvrir le terrain et ses volumes.</p></div>
-      <div><h2>Vue en plan</h2><p>Passez à la vue du dessus pour situer les espaces les uns par rapport aux autres.</p></div>
-      <div><h2>Au sol · 360°</h2><p>Regardez autour de vous à hauteur de visiteur dans la maquette.</p></div>
+      <div class="intro-centree"><h2>En relief</h2><p>Tournez autour de la maquette pour découvrir le terrain et ses volumes.</p></div>
+      <div class="intro-centree"><h2>Vue en plan</h2><p>Passez à la vue du dessus pour situer les espaces les uns par rapport aux autres.</p></div>
+      <div class="intro-centree"><h2>Au sol · 360°</h2><p>Regardez autour de vous à hauteur de visiteur dans la maquette.</p></div>
     </section>
   <?php endif; ?>
   <section class="plan-arrivee" id="arrivee" aria-labelledby="titre-arrivee">
-    <h2 id="titre-arrivee">Avant de <em>partir.</em></h2>
-    <div>
+    <h2 class="titre-centre" id="titre-arrivee">Avant de <em>partir.</em></h2>
+    <div class="intro-centree">
       <h3>Situer le haras</h3>
       <p><?= escape($publicAddress ?? 'Saint-François, Guadeloupe') ?></p>
       <p>Code de localisation <strong class="plan-code">7PJF+2P</strong></p>
       <p>Le point de rendez-vous et le stationnement sont à préciser avec l’équipe.</p>
     </div>
-    <div id="contact">
+    <div class="intro-centree" id="contact">
       <h3>Contacter le haras</h3>
       <p><?= $publishedOffers === []
           ? 'Choisissez votre activité pour indiquer la composition de votre groupe et la date souhaitée. L’équipe doit confirmer le créneau et le tarif.'

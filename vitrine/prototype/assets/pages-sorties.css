@@ -180,19 +180,18 @@
 
 .client-editorial .groupes-entete > div {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, .85fr);
-  align-items: center;
-  gap: clamp(1rem, 4vw, 4rem);
+  gap: .75rem;
 }
 
 .client-editorial .groupes-entete p {
-  max-width: 42ch;
+  max-width: 54ch;
   font-size: clamp(1.02rem, 1.4vw, 1.22rem);
 }
 
 .client-editorial .groupes-sommaire {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 0 clamp(1.2rem, 4vw, 4rem);
   margin-block-start: clamp(1rem, 2.5vw, 2rem);
 }
@@ -259,8 +258,7 @@
 @media (max-width: 759px) {
   .client-editorial .rencontre-couverture,
   .client-editorial .rencontre-gestes,
-  .client-editorial .rencontre-preparer,
-  .client-editorial .groupes-entete > div {
+  .client-editorial .rencontre-preparer {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -290,12 +288,12 @@
 
   .client-editorial .rencontre-titre p:not(.sorties-repere) {
     grid-area: intro;
-    margin: .25rem 0 0;
+    margin-block-start: .25rem;
   }
 
   .client-editorial .rencontre-titre .sorties-lien {
     grid-area: lien;
-    justify-self: start;
+    justify-self: center;
     margin: 0;
   }
 
@@ -304,11 +302,15 @@
   }
 }
 
-@media (max-width: 699px) {
+@media (max-width: 25rem) {
   .rencontre-roles > div {
     grid-template-columns: minmax(0, 1fr);
+    gap: .1rem;
+    padding-block: .55rem;
   }
+}
 
+@media (max-width: 759px) {
   .client-editorial .groupes-entete h1 {
     font-size: clamp(2.3rem, 9.1vw, 3.65rem);
     text-wrap: balance;
@@ -342,7 +344,7 @@
   }
 }
 
-@media (min-width: 700px) and (max-width: 959px) {
+@media (min-width: 760px) and (max-width: 959px) {
   .client-editorial .groupes-formule {
     grid-template-areas: "titre titre" "photo presentation" "devis devis";
     grid-template-rows: auto;

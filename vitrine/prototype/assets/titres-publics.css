@@ -33,3 +33,65 @@
   pointer-events: none;
   user-select: none;
 }
+
+.titre-centre,
+.intro-centree {
+  text-align: center;
+  text-wrap: balance;
+}
+
+.intro-centree > p {
+  margin-inline: auto;
+  text-wrap: pretty;
+}
+
+.intro-centree > .client-actions {
+  justify-content: center;
+}
+
+.public-visit .intro {
+  justify-content: center;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.public-visit .intro p {
+  max-width: 45ch;
+  margin-inline: auto;
+}
+
+@media (max-width: 47.5rem), (max-height: 30rem) {
+  .public-visit .intro {
+    padding-block: 1.05rem .85rem;
+  }
+}
+
+@media (max-width: 47.5rem), (pointer: coarse) {
+  .public-visit :is(.view-switch button, .map-controls button) {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+}
+
+@media (max-width: 25rem) {
+  .public-visit .brand {
+    gap: .45rem;
+    font-size: 1.05rem;
+    white-space: nowrap;
+  }
+
+  .public-visit .brand img {
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .public-visit .brand small {
+    font-size: .65rem;
+  }
+
+  .public-visit .masthead .quiet {
+    font-size: .8rem;
+    text-wrap: balance;
+  }
+}

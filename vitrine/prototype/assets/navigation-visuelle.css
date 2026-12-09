@@ -195,15 +195,15 @@
 }
 
 @media (max-width: 40rem) {
-  .client-carnet-home .carnet-opening .client-actions {
+  .client-experience :is(.carnet-hero-copy, .carnet-detail-end, .sim-panel, .parcours-demarche, .carnet-erreur) .client-actions {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
     gap: .55rem;
+    align-items: stretch;
   }
 
-  .client-carnet-home .carnet-opening .action-picto {
+  .client-experience :is(.carnet-hero-copy, .carnet-detail-end, .sim-panel, .parcours-demarche, .carnet-erreur) .client-actions > .client-button {
     min-width: 0;
-    padding-inline: .4rem;
     text-wrap: balance;
   }
 }
@@ -247,10 +247,28 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .carnet-footer-identity {
+    text-align: center;
+  }
+
+  .carnet-footer-identity > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .carnet-footer-identity p {
+    margin-inline: auto;
+  }
+
   .carnet-footer-index {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: .15rem .8rem;
+  }
+
+  .client-experience .carnet-footer-links {
+    justify-content: center;
   }
 
   .carnet-footer-links .carnet-back-top {

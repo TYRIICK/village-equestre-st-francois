@@ -21,6 +21,7 @@ $versions = [
   <title>Maquette de démonstration · Le Haras de Saint-François</title>
   <link rel="icon" href="/assets/embleme-etrier-houle.webp" type="image/webp">
   <link rel="stylesheet" href="/assets/visite-village.css">
+  <link rel="stylesheet" href="/assets/titres-publics.css">
   <style media="(prefers-reduced-motion: no-preference)">@view-transition { navigation: auto; } ::view-transition { pointer-events: none; }</style>
   <script defer src="/js/visite-village.js"></script>
 </head>
@@ -30,8 +31,10 @@ $versions = [
   <a href="<?= escape($visitReturn) ?>"><?= escape($visitReturnLabel) ?></a>
 </header>
 <main id="visite-village" data-visit data-view="plan" data-lieu="prairie" data-version="0">
-  <h1>Maquette de démonstration</h1>
-  <p class="visit-intro">Explorez trois lieux imaginaires du haras et leurs aménagements dans cette maquette de démonstration.</p>
+  <div class="intro-centree">
+    <h1>Maquette de démonstration</h1>
+    <p class="visit-intro">Explorez trois lieux imaginaires du haras et leurs aménagements dans cette maquette de démonstration.</p>
+  </div>
   <div class="visit-layout">
     <section class="visit-map" aria-label="Maquette du village">
       <div class="visit-controls" data-interactive role="group" aria-label="Vue de la maquette">

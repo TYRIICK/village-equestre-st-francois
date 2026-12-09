@@ -1,4 +1,4 @@
-<section class="client-wrap carnet-erreur" aria-labelledby="titre-erreur">
+<section class="client-wrap carnet-erreur intro-centree" aria-labelledby="titre-erreur">
   <p class="client-kicker">Erreur 404</p>
   <h1 id="titre-erreur">Page <em>introuvable.</em></h1>
   <p>Cette adresse ne correspond à aucune page du haras.</p>

@@ -23,12 +23,13 @@ html:has(.client-parcours) {
   gap: .3rem clamp(.35rem, 2vw, 1.5rem);
   margin-block-end: clamp(1.6rem, 4vw, 3.4rem);
   padding-block: .3rem;
+  justify-content: center;
 }
 
 .client-parcours .carnet-explorer .client-filters a {
   padding-inline: .5rem;
   border: 0;
-  border-radius: 0;
+  border-radius: .55rem;
   background: transparent;
   color: var(--client-ink);
 }
@@ -82,8 +83,12 @@ html:has(.client-parcours) {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
   gap: .45rem .8rem;
-  margin: .25rem 0 1rem;
+  width: fit-content;
+  max-width: 100%;
+  margin: .25rem auto 1rem;
   padding-block: .55rem;
+  text-align: start;
+  text-wrap: wrap;
   font: 500 .94rem/1.45 var(--sans);
 }
 
@@ -105,12 +110,20 @@ html:has(.client-parcours) {
 }
 
 .prestations-entete {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: .85rem 1.5rem;
+  display: grid;
+  justify-items: center;
+  gap: .85rem;
   margin-block-end: 1.25rem;
+}
+
+.prestations-entete .prestations-appel {
+  flex-wrap: wrap;
+  gap: .15rem .65rem;
+}
+
+.prestations-appel span:last-child {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .prestations-entete h2 {
@@ -292,20 +305,31 @@ a.catalogue-telephone {
     gap: .3rem;
   }
 
+  .client-parcours .carnet-explorer .client-filters a {
+    background: #e8ebdd;
+    text-align: center;
+  }
+
   .client-parcours .carnet-explorer .client-filters a[aria-current] {
     background: var(--client-ink);
     color: #fff5e3;
     text-decoration: none;
   }
+
+  .client-parcours .carnet-explorer .client-filters a:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .catalogue-comparer {
+    padding-inline: .55rem;
+  }
 }
 
 .client-parcours .carnet-detail-end details.client-details {
-  margin-block: 0;
-  padding-inline: 0;
+  margin-block: .35rem;
+  padding-inline: .75rem;
   border: 0;
-  border-bottom: 1px solid var(--parcours-rule);
-  border-radius: 0;
-  background: transparent;
+  background: #e8ebdd;
 }
 
 .client-parcours .carnet-detail-end details.client-details:last-of-type {
@@ -331,6 +355,7 @@ a.catalogue-telephone {
 }
 
 .client-parcours .parcours-guide .client-actions {
+  justify-content: center;
   gap: .4rem;
 }
 
@@ -368,8 +393,8 @@ a.catalogue-telephone {
   box-shadow: none;
 }
 
-.client-parcours .parcours-demarche :is(.client-panel, .client-review) > h2 {
-  margin: 0;
+.client-parcours .parcours-demarche header > h2 {
+  margin: 0 0 .6rem;
   font-size: clamp(1.8rem, 3.1vw, 2.65rem);
   line-height: 1.08;
 }
@@ -391,19 +416,6 @@ a.catalogue-telephone {
 }
 
 @media (min-width: 54rem) {
-  .client-parcours .carnet-explorer .carnet-section-head {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(15rem, 24rem);
-    align-items: center;
-    gap: var(--carnet-gap);
-    margin-block: 0 clamp(1.5rem, 3vw, 2.7rem);
-  }
-
-  .client-parcours .carnet-explorer .carnet-section-head p {
-    max-width: 34ch;
-    margin: 0 0 .2rem;
-  }
-
   .client-parcours #parcours .carnet-pratique-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }

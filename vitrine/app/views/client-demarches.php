@@ -13,7 +13,7 @@ if ($agendaDemo !== null || (($_GET['simulation'] ?? '') === '1' && !$review)) {
     <a href="<?= escape($offerUrl) ?>"><?= escape($offer['nom']) ?></a>
   </nav>
   <div class="parcours-guide">
-    <header class="client-section-head">
+    <header class="client-section-head intro-centree">
       <h1 id="titre-demarche"><?= escape($title) ?></h1>
       <p><?= escape($offer['nom']) ?></p>
     </header>
@@ -50,8 +50,10 @@ if ($agendaDemo !== null || (($_GET['simulation'] ?? '') === '1' && !$review)) {
 
   <?php if ($review): ?>
     <section class="client-card client-review" aria-labelledby="titre-recapitulatif" data-client-draft-clear="<?= escape($code) ?>">
-      <h2 id="titre-recapitulatif">Détails de votre projet</h2>
-      <p class="client-note client-note-success">Ce récapitulatif est temporaire et reste dans votre session pendant 30 minutes. Il n’a pas été transmis au haras. Aucune réservation, demande de devis ou transaction n’a été effectuée.</p>
+      <header class="intro-centree">
+        <h2 id="titre-recapitulatif">Détails de votre projet</h2>
+        <p class="client-note client-note-success">Ce récapitulatif est temporaire et reste dans votre session pendant 30 minutes. Il n’a pas été transmis au haras. Aucune réservation, demande de devis ou transaction n’a été effectuée.</p>
+      </header>
       <dl class="client-facts">
         <?php foreach ($fields as $key => $field):
             $value = $values[$key] ?? '';
@@ -79,8 +81,10 @@ if ($agendaDemo !== null || (($_GET['simulation'] ?? '') === '1' && !$review)) {
     </section>
   <?php else: ?>
     <div class="client-card client-panel">
-      <h2>Les informations utiles</h2>
-      <p id="aide-demarche">Indiquez vos préférences pour obtenir un récapitulatif. Les informations restent dans cette session et ne sont pas envoyées au haras.</p>
+      <header class="intro-centree">
+        <h2>Les informations utiles</h2>
+        <p id="aide-demarche">Indiquez vos préférences pour obtenir un récapitulatif. Les informations restent dans cette session et ne sont pas envoyées au haras.</p>
+      </header>
       <?php if ($errors !== [] || $formError !== ''): ?>
         <div class="client-error-summary" role="alert" aria-labelledby="titre-erreurs">
           <h3 id="titre-erreurs"><?= $formError === '' ? 'Vérifiez les champs signalés' : 'Récapitulatif déjà préparé' ?></h3>

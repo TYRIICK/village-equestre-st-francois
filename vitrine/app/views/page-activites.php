@@ -13,7 +13,7 @@ $offerLink = static fn(string $code): string =>
     '/client-vitrine.html?activite=' . rawurlencode($code) . '&depuis=activites';
 ?>
 <section class="activites-edition" aria-labelledby="titre-activites" aria-describedby="credit-activites">
-  <header class="activites-titre">
+  <header class="activites-titre intro-centree">
     <?php if ($publishedOffers === []): ?>
       <h1 id="titre-activites">Les cinq <em>expériences.</em></h1>
       <p>Rencontrer les poneys, partir à cheval vers le bord de mer ou se retrouver au haras en groupe.</p>
@@ -25,7 +25,7 @@ $offerLink = static fn(string $code): string =>
 
   <?php if ($publishedOffers !== []): ?>
     <?php require __DIR__ . '/prestations-publiees.php'; ?>
-    <h2 class="prestations-demo">Fiches de démonstration</h2>
+    <h2 class="prestations-demo titre-centre">Fiches de démonstration</h2>
   <?php endif; ?>
 
   <div class="activites-sommaire">
@@ -33,7 +33,7 @@ $offerLink = static fn(string $code): string =>
       <article class="activites-reportage" id="<?= escape('offre-' . $code) ?>">
         <a class="activites-fiche" href="<?= escape($offerLink($code)) ?>" aria-labelledby="<?= escape('nom-' . $code) ?>">
           <div class="activites-photo">
-            <?php $offerImage($offer, '(max-width: 1199px) 45vw, 32vw', $code === 'chimen'); ?>
+            <?php $offerImage($offer, '(max-width: 34rem) calc(100vw - 2rem), (max-width: 1199px) 45vw, 32vw', $code === 'chimen'); ?>
           </div>
           <div class="activites-legende">
             <p class="activites-public"><?= escape(clientOfferPublicLabel($offer)) ?></p>
@@ -45,7 +45,7 @@ $offerLink = static fn(string $code): string =>
     <?php endforeach; ?>
 
     <section class="activites-ensemble" aria-labelledby="titre-ensemble">
-      <h2 id="titre-ensemble"><a href="/groupes" aria-label="Découvrir les sorties en groupe">En groupe</a></h2>
+      <h2 class="titre-centre" id="titre-ensemble"><a href="/groupes" aria-label="Découvrir les sorties en groupe">En groupe</a></h2>
       <div class="activites-groupe">
         <?php foreach (['ti', 'lekol', 'seminaire'] as $code): $offer = $offers[$code]; ?>
           <article id="<?= escape('offre-' . $code) ?>">

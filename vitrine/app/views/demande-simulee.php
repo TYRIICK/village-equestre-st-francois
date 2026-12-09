@@ -18,7 +18,7 @@ $commentLabel = match ($code) {
     <a href="<?= escape($offerUrl) ?>">Revoir la fiche</a>
   </nav>
   <div class="sim-columns">
-    <header>
+    <header class="intro-centree">
       <p class="client-kicker"><?= $agendaDemo === null ? escape($simulationLabel) : 'Agenda d’essai' ?></p>
       <h1 id="titre-simulation"><?= escape($offer['nom']) ?></h1>
       <p><?= $agendaDemo === null
