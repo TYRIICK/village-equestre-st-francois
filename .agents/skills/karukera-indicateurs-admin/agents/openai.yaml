@@ -1,0 +1,3 @@
+interface:
+  display_name: "Indicateurs du haras"
+  short_description: "Relier les indicateurs aux fiches et aux actions"

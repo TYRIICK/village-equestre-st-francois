@@ -1,0 +1,3 @@
+interface:
+  display_name: "Saisie progressive du haras"
+  short_description: "Vérifier une capture et sa reprise dans SQLite"
