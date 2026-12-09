@@ -149,6 +149,7 @@ if ($mode === 'accueil'): ?>
         <p>Saint-François, Guadeloupe</p>
         <p>Code de localisation <strong>7PJF+2P</strong></p>
         <p class="client-note">Demandez le point d’accueil et les indications de stationnement avant de venir.</p>
+        <a class="client-button client-button-secondary" href="/visite-village?depuis=accueil">Explorer le village fictif</a>
       </article>
       <article id="contact">
         <h3>Échanger avec l’équipe</h3>
@@ -172,6 +173,11 @@ if ($mode === 'accueil'): ?>
         <h3>Avant de vous déplacer</h3>
         <p>Retrouvez le code de localisation du haras et les points à préciser avant votre sortie.</p>
         <a class="client-button client-button-secondary" href="/#infos-pratiques">Informations pratiques</a>
+      </article>
+      <article>
+        <h3>Visiter le village équestre</h3>
+        <p>Explorez un domaine fictif en plan et en 3D.</p>
+        <a class="client-button client-button-secondary" href="/visite-village">Découvrir la visite interactive</a>
       </article>
     </div>
   </section>

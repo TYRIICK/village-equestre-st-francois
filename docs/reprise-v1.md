@@ -64,3 +64,13 @@ Les entités, états et résultats attendus sont recensés dans [le modèle V1](
 - [Navigation et parcours de l’administration consolidée](16-consolidation-admin.md)
 - [Expérience client, démarches et états publics](17-experience-client.md)
 - [Carnet du haras, composition et parcours publics](18-carnet-du-haras.md)
+
+## Fusion test 1
+
+Décision du 8 décembre 2026. La [visite du village équestre](19-fusion-test-1.md) est accessible en lecture seule depuis la vitrine. L’entrée depuis la Vue du haras donne également accès au suivi local de la maquette fictive pour le super-administrateur. La maquette et les repères géographiques réels restent disponibles dans la branche AURUM. Les coordonnées du plan de gestion, le registre des montures, les montants et les états métier restent régis par le modèle V1.
+
+Les cinq recettes HTTP du 8 décembre ont réussi sur des bases jetables : Montures, Coordination, Vue du haras, Consolidation et Expérience client. Le prototype historique a passé 399 contrôles Chromium avec zéro erreur JavaScript, 10 empreintes concordantes et 17 entrées d’audit concordantes. Le contrôle navigateur du catalogue a passé ses 66 contrôles à la seconde exécution, après une expiration en attendant l’ouverture du formulaire famille lors de la première. Axe n’a signalé aucune violation sur les neuf états de cette recette.
+
+Lors d’une extraction Windows avec `core.autocrlf=true`, les dix fichiers sources de la mémoire se retrouvaient en CRLF, ce qui invalidait leurs empreintes. La règle ciblée dans `.gitattributes` conserve leurs octets LF lors de l’extraction.
+
+La recette de fusion a vérifié les deux parcours HTTP, les retours vers l’accueil, le catalogue et la zone sélectionnée, les droits du visiteur, du collaborateur et du super-administrateur, ainsi que l’intégrité des données SQLite. Les 26 contrôles Chromium sur la visite et le suivi ont réussi, avec export et réimportation d’une note fictive, héritage du statut et changement de projection. Axe n’a signalé aucune violation sur les deux vues testées. La transition native entre le catalogue et la visite publique a été corrigée au cours de cette recette. Les contrôles navigateur portent sur Chromium de bureau, dont une fenêtre de 390 px de large.

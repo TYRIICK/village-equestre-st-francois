@@ -63,8 +63,24 @@ $monturesRoute = preg_match('~\A/admin/montures(?:/nouvelle|/(?<id>[1-9][0-9]*)(
 $monturesForm = $path === '/admin/montures/nouvelle' || isset($monturesMatch['form']);
 $coordinationRoute = preg_match('~\A/admin/coordination/(aujourd-hui|mon-travail|agenda|equipe|equipements|collaborateur|equipement|signalement|tache|historique)\z~', $path, $coordinationMatch);
 $planRoute = in_array($path, ['/admin/vue-haras', '/admin/vue-haras/fond'], true);
+$visitModules = [
+    '/admin/visite/suivi.js' => 'suivi.js',
+    '/admin/visite/suiviDonnees.js' => 'suiviDonnees.js',
+];
+$adminVisit = $path === '/admin/visite-village' || isset($visitModules[$path]);
 
 try {
+    if ($path === '/visite-village') {
+        if (!in_array($method, ['GET', 'HEAD'], true)) {
+            header('Allow: GET, HEAD');
+            abortRequest(405, 'Méthode interdite.');
+        }
+        header('Content-Type: text/html; charset=UTF-8');
+        $visitAdmin = false;
+        $visitReturn = ($_GET['depuis'] ?? '') === 'accueil' ? '/#infos-pratiques' : '/client-vitrine.html#parcours';
+        require dirname(__DIR__) . '/app/views/visite-village.php';
+        exit;
+    }
     $clientCatalogue = in_array($path, ['/', '/index.html', '/client-vitrine.html'], true);
     $clientDemarche = in_array($path, ['/client-reservation.html', '/client-groupes.html'], true);
     if ($clientCatalogue || $clientDemarche || $organizer) {
@@ -82,7 +98,7 @@ try {
         }
         exit;
     }
-    if ($planRoute || $coordinationRoute || $monturesRoute || $internalModule || in_array($path, ['/admin', '/admin/connexion', '/admin/deconnexion'], true)) {
+    if ($adminVisit || $planRoute || $coordinationRoute || $monturesRoute || $internalModule || in_array($path, ['/admin', '/admin/connexion', '/admin/deconnexion'], true)) {
         $allowed = match (true) {
             $path === '/admin/connexion', $monturesForm => ['GET', 'HEAD', 'POST'],
             $coordinationRoute && in_array($coordinationMatch[1], ['equipe', 'equipements', 'signalement', 'tache'], true) => ['GET', 'HEAD', 'POST'],
@@ -143,6 +159,21 @@ try {
         }
         if ($user['role'] !== LOCAL_ROLE) {
             abortRequest(403, 'Accès réservé à l’administration.');
+        }
+        if ($adminVisit) {
+            if (isset($visitModules[$path])) {
+                header('Content-Type: text/javascript; charset=UTF-8');
+                if ($method === 'GET') {
+                    readfile(dirname(__DIR__) . '/app/visite/' . $visitModules[$path]);
+                }
+                exit;
+            }
+            header('Content-Type: text/html; charset=UTF-8');
+            $visitAdmin = true;
+            $visitReturn = adminReturnUrl($_GET['retour'] ?? null, '/admin/vue-haras');
+            $visitScope = hash('sha256', $user['username']);
+            require dirname(__DIR__) . '/app/views/visite-village.php';
+            exit;
         }
         if ($planRoute) {
             if ($path === '/admin/vue-haras/fond') {
