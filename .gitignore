@@ -1,0 +1,11 @@
+node_modules/
+__pycache__/
+*.pyc
+*.log
+.env
+.env.*
+*.blend[0-9]
+/V0_BLENDER/JALONS/
+/V0_BLENDER/Audit_stockage_V0.md
+/VISITE_INTERACTIVE/sources_business_plan.md
+/SOURCES/

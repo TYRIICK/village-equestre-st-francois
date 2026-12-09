@@ -1,0 +1,100 @@
+{
+  "image": "Orthophoto_IGN.jpg",
+  "dimensions_px": [1840, 2280],
+  "crs": "EPSG:32620",
+  "origine_est_nord": [684270, 1800740],
+  "origine_pixel": [920, 1140],
+  "pixels_par_metre": 4,
+  "convention": "Coordonnées pixel depuis le coin supérieur gauche. X local = (px−920)/4, Y local = (1140−py)/4. Pour une emprise, fermer le dernier segment vers le premier point.",
+  "precision": "Le pas de l’image exportée est de 0,25 m par pixel. Les contours sont interprétés visuellement. Les limites ombragées et les voies peu marquées peuvent s’écarter de quelques mètres. Les données déclarées ne servent pas à redimensionner les contours.",
+  "sources": {
+    "orthophoto": "IGN BD ORTHO via le flux enregistré dans Calage.json",
+    "data_es": "https://equipements.sports.gouv.fr/api/explore/v2.1/catalog/datasets/data-es/records?where=inst_numero%3D%22I971250007%22",
+    "voirie": "IGN BD TOPO, troncon_de_route, référence TRONROUT0000002478483850"
+  },
+  "reperes_a_verifier": [
+    {
+      "id": "raccord_ouest_voie_empierree",
+      "label": "Raccord de la voie empierrée au chemin ouest",
+      "point_px": [694.8,1580.4],
+      "status": "CONFIRMED",
+      "note": "Jonction d’axes BD TOPO. Une bande claire s’écarte de la chaussée sur l’orthophoto, près du bâtiment au toit rouge. Position de portail, pilastres ou chicane à relever."
+    },
+    {
+      "id": "marque_claire_rond_sud_ouest",
+      "label": "Marque claire au bord sud-ouest du rond",
+      "point_px": [1064,1343],
+      "status": "ASSUMED",
+      "note": "Marque visible entre la périphérie du rond et l’aire claire voisine. L’image seule ne permet pas de confirmer une ouverture ni son mode de fermeture."
+    }
+  ],
+  "entites": [
+    {
+      "id": "carriere",
+      "label": "Carrière extérieure en sable",
+      "type": "polygon",
+      "points_px": [[814,1518],[1171,1664],[1107,1836],[756,1701]],
+      "status": "ASSUMED",
+      "note": "Équipement confirmé par Data ES. Le quadrilatère figure le bord du sable clair visible. L’écart entre l’ordre de grandeur calculé sur l’image et la surface déclarée peut tenir aux limites retenues ou à l’état du site. La bande sombre interne est visible sans usage identifié.",
+      "surface_tracee_m2": 4462.84,
+      "data_es": {
+        "id": "E001I971250007",
+        "maj": "2025-03-31",
+        "sol": "Sable",
+        "decouvert": true,
+        "eclaire": true,
+        "longueur_declaree_m": 100,
+        "largeur_declaree_m": 50,
+        "surface_declaree_m2": 5000,
+        "lon_lat": [-61.27552,16.27931],
+        "point_px": [919.8,1664.0]
+      }
+    },
+    {
+      "id": "rond_longe",
+      "label": "Rond de longe",
+      "type": "ring",
+      "points_px": [[1086,1274],[1102,1277],[1115,1286],[1123,1298],[1126,1314],[1122,1329],[1114,1342],[1101,1351],[1086,1354],[1071,1351],[1058,1342],[1050,1329],[1046,1314],[1050,1298],[1058,1285],[1071,1277]],
+      "centre_px": [1086,1314],
+      "rayon_approximatif_m": 10,
+      "status": "ASSUMED",
+      "note": "Contour de la surface ronde visible, rapproché du rond de longe recensé. Son centre est à environ 20 m de la coordonnée déclarée, qui se trouve au sud-ouest. L’épaisseur et la hauteur de la clôture restent à mesurer.",
+      "data_es": {
+        "id": "E002I971250007",
+        "maj": "2025-03-31",
+        "sol": "Sable",
+        "decouvert": true,
+        "eclaire": false,
+        "surface_declaree_m2": 314,
+        "lon_lat": [-61.27528,16.27999],
+        "point_px": [1019.8,1362.1]
+      }
+    },
+    {
+      "id": "voie_ouest_visible",
+      "label": "Voie visible à l’ouest",
+      "type": "line",
+      "points_px": [[660,1473],[672,1517],[688,1575],[708,1656],[727,1740],[741,1810],[758,1892]],
+      "largeur_indicative_m": 3.2,
+      "status": "ASSUMED",
+      "note": "Axe de la bande routière visible en lisière ouest. La largeur est estimée. Le point de franchissement de la limite et les modalités d’accès restent à relever."
+    },
+    {
+      "id": "chemin_central_visible",
+      "label": "Chemin visible entre les équipements",
+      "type": "line",
+      "points_px": [[925,1516],[932,1470],[939,1436],[949,1409],[952,1384],[948,1366],[938,1339],[932,1310],[931,1288],[944,1264],[964,1245]],
+      "largeur_indicative_m": 3,
+      "status": "ASSUMED",
+      "note": "Axe indicatif de la bande claire à l’ouest du rond. Plusieurs portions sont sous l’ombre ou se fondent dans les aires en terre. Vérifier la continuité et la largeur sur place."
+    },
+    {
+      "id": "toiture_entre_carriere_et_rond",
+      "label": "Toiture apparente au nord de la carrière",
+      "type": "building_outline",
+      "points_px": [[930,1531],[997,1558],[987,1583],[920,1556]],
+      "status": "ASSUMED",
+      "note": "Volume rectangulaire clair interprété sur l’orthophoto. Aucune emprise BDTOPO locale ne recouvre ce rectangle. L’orientation est lisible. Le débord, la hauteur, le matériau, les façades et l’usage sont inconnus."
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1010" viewBox="0 0 1440 1010" role="img" aria-labelledby="titre desc">
+  <title id="titre">Village équestre de Saint-François · plan de principe V0</title>
+  <desc id="desc">Schéma métrique dans un repère local. Les emprises, les accès et le relief restent à relever sur place.</desc>
+  <defs>
+    <pattern id="grid" width="70" height="70" patternUnits="userSpaceOnUse"><path d="M70 0H0V70" stroke="#698076" stroke-opacity=".23" fill="none"/></pattern>
+    <pattern id="equine" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 12L12 0" stroke="#837042" opacity=".27"/></pattern>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto-start-reverse"><path d="M0 0L6 3L0 6Z" fill="#08718b"/></marker>
+    <style>
+    text{font-family:Segoe UI,Arial,sans-serif;fill:#172f28}
+    .eyebrow{font-size:14px;letter-spacing:2.5px;font-weight:700}
+    .label{font-size:17px;font-weight:700;paint-order:stroke;stroke:#e7ebd8;stroke-width:3px;stroke-linejoin:round}
+    .small{font-size:15px}
+    .note{fill:#4c6059;font-size:15px}
+    .pill{font-size:14px;font-weight:700}
+    .route{fill:none;stroke:#1887a1;stroke-width:15;stroke-linecap:round;stroke-linejoin:round}
+    .outline{stroke:#6f7a65;stroke-width:1.5}
+    </style>
+  </defs>
+  <rect width="1440" height="1010" fill="#f3f2e9"/>
+  <path d="M0 0H1440V12H0Z" fill="#244b3e"/>
+  <text x="54" y="58" class="eyebrow">GUADELOUPE  /  SAINT-FRANÇOIS</text>
+  <text x="52" y="114" font-size="52" font-weight="700" letter-spacing="-1.7">Village équestre</text>
+  <text x="55" y="149" font-size="21">Plan de principe · scénario pilote et repères de visite</text>
+  <rect x="1139" y="63" width="247" height="62" rx="8" fill="#f0dfb8"/>
+  <text x="1160" y="88" class="pill">V0 · IMPLANTATION INDICATIVE</text>
+  <text x="1160" y="110" class="small">7 décembre 2026</text>
+
+  <!-- Le plan utilise la convention x = 490 + 7X ; y = 520 − 7Y. -->
+  <rect x="70" y="205" width="840" height="630" rx="6" fill="#e7ebd8" stroke="#778170" stroke-dasharray="7 6" stroke-width="2"/>
+  <rect x="70" y="205" width="840" height="630" fill="url(#grid)"/>
+  <text x="89" y="231" class="eyebrow">SUPPORT PLAT · REPÈRE LOCAL</text>
+  <path d="M865 266V228l-7 12m7-12 7 12" fill="none" stroke="#365546" stroke-width="2"/>
+  <text x="822" y="289" class="small">+Y local</text>
+
+  <g id="approximation">
+    <rect x="168" y="247" width="280" height="168" fill="#ded4a9" class="outline" stroke-dasharray="5 4"/>
+    <rect x="168" y="247" width="280" height="168" fill="url(#equine)"/>
+    <rect x="191" y="260" width="62" height="28" fill="#a88345" class="outline"/>
+    <path d="M211 260V288m21-28v28" stroke="#f1e4bb"/>
+    <path d="M70 289H168" stroke="#93723e" stroke-width="14" stroke-dasharray="8 5"/>
+    <text x="186" y="315" class="label">Boxes et paddock</text>
+    <text x="187" y="339" class="small">Implantation à relever</text>
+    <text x="85" y="272" class="small">Service équin</text>
+    <rect x="211" y="478" width="97" height="84" rx="3" fill="#9c6137" stroke="#613b2b" stroke-dasharray="5 3" stroke-width="2"/>
+    <path d="M213 537H307" stroke="#f4d899" stroke-width="3"/>
+    <text x="224" y="515" font-size="19" font-weight="700" style="fill:#fff6e8">Saloon</text>
+    <circle cx="260" cy="554" r="6" fill="#fff2c3" stroke="#6b4022" stroke-width="2"/>
+    <text x="98" y="487" class="label">Façade</text>
+    <text x="98" y="506" class="small">photo source</text>
+    <path d="M177 508L208 540" fill="none" stroke="#754420" stroke-width="1.5"/>
+  </g>
+  <g id="public">
+    <rect x="98" y="667" width="182" height="126" rx="4" fill="#c6d2cb" class="outline"/>
+    <path d="M112 736H263M115 748v35m21-35v35m21-35v35m21-35v35m21-35v35m21-35v35m21-35v35m21-35v35" fill="none" stroke="#82968e"/>
+    <path d="M112 835V794" stroke="#82968e" stroke-width="20"/>
+    <text x="119" y="702" class="label">Parking</text>
+    <text x="119" y="722" class="small">Arrivée véhicules</text>
+    <rect x="392" y="625" width="35" height="28" fill="#a89ac1" stroke="#685389" stroke-width="2"/>
+    <text x="390" y="616" class="small">Sanitaires</text>
+    <rect x="210" y="559" width="98" height="49" rx="3" fill="#9cc8d0"/>
+    <path d="M280 730H343V604H532V527" class="route"/>
+    <path d="M308 604H343 M343 730H359" class="route"/>
+    <path d="M609 527V653L686 709" class="route" stroke-dasharray="12 8"/>
+    <path d="M454 604H481m155 69 21 15" fill="none" stroke="#08718b" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <rect x="359" y="719" width="25" height="22" rx="3" fill="#61aebe"/>
+    <text x="358" y="766" class="label">Accueil / file</text>
+    <text x="459" y="632" class="small">Chemin public proposé</text>
+    <rect x="637" y="681" width="98" height="70" rx="4" fill="#a7cdd3" stroke="#557e8c" stroke-dasharray="5 4" stroke-width="1.5"/>
+    <text x="613" y="777" class="label">Rassemblement</text>
+  </g>
+  <g id="equipement">
+    <rect x="525" y="429" width="168" height="98" rx="5" fill="#b9d1c6" stroke="#517b6f" stroke-width="2"/>
+    <rect x="574" y="380" width="70" height="42" rx="3" fill="#927cb2" stroke="#685389" stroke-width="2"/>
+    <rect x="637" y="552" width="28" height="21" rx="2" fill="#927cb2" stroke="#685389" stroke-width="2"/>
+    <text x="584" y="370" class="label">Scène</text>
+    <text x="547" y="470" class="label">Zone public</text>
+    <text x="548" y="491" class="small">Périmètre pilote</text>
+    <text x="674" y="567" class="small">Régie</text>
+  </g>
+  <g id="secours">
+    <path d="M840 834V380H735" fill="none" stroke="#bf645b" stroke-width="31" stroke-linejoin="round"/>
+    <path d="M840 835V380H735" fill="none" stroke="#f9ddd2" stroke-width="2" stroke-dasharray="8 7"/>
+    <rect x="773.5" y="306.5" width="119" height="105" rx="4" fill="#dfaaa1" stroke="#b65c53" stroke-width="2"/>
+    <path d="M794 354h78m-39-19v38" stroke="#9e4f48" stroke-width="2"/>
+    <rect x="710.5" y="369.5" width="21" height="21" rx="2" fill="#b65c53"/>
+    <text x="763" y="329" class="small">Aire de manœuvre</text>
+    <text x="741" y="453" class="label">Secours</text>
+    <text x="756" y="807" class="small">Portail à relever</text>
+  </g>
+  <g id="pluie">
+    <rect x="371" y="542" width="56" height="43" rx="3" fill="#d0e0cb" stroke="#4b8a78" stroke-dasharray="4 3" stroke-width="2"/>
+    <path d="M343 638H371V576" fill="none" stroke="#4b8a78" stroke-dasharray="3 5" stroke-width="3"/>
+    <text x="351" y="528" class="small">Option pluie</text>
+  </g>
+
+  <g transform="translate(960 205)">
+    <rect width="426" height="630" rx="9" fill="#fbfaf5" stroke="#d6dbcd"/>
+    <text x="24" y="43" class="eyebrow">LÉGENDE &amp; SOURCES</text>
+    <circle cx="33" cy="78" r="7" fill="#fff2c3" stroke="#6b4022" stroke-width="2"/>
+    <text x="55" y="84" font-size="17" font-weight="700">Saloon observé</text>
+    <text x="55" y="105" class="note">Photo WhatsApp du 06.12.2026 · façade</text>
+    <rect x="25" y="125" width="16" height="15" rx="2" fill="#ded4a9" stroke="#93723e" stroke-dasharray="3 3"/>
+    <text x="55" y="138" font-size="17" font-weight="700">Volumes et emprises approximatifs</text>
+    <text x="55" y="159" class="note">Dossier consolidé du 05.12.2026 · p. 6–10</text>
+    <path d="M26 186H41" stroke="#1887a1" stroke-width="6"/><text x="55" y="192" class="small">Accès et sortie public proposés</text>
+    <path d="M26 218H41" stroke="#bf645b" stroke-width="6"/><text x="55" y="224" class="small">Portail et accès secours proposés</text>
+    <rect x="25" y="244" width="16" height="14" rx="2" fill="#927cb2"/><text x="55" y="257" class="small">Équipements du pilote</text>
+    <path d="M25 285H42" stroke="#4b8a78" stroke-width="3" stroke-dasharray="3 3"/><text x="55" y="290" class="small">Itinéraire pluie à tester</text>
+    <path d="M24 317H402" stroke="#d6dbcd"/>
+    <text x="24" y="350" class="eyebrow">CONTRÔLES SUR PLACE</text>
+    <text x="24" y="383" class="small">• Débouchés et accès secours indépendants.</text>
+    <text x="24" y="411" class="small">• Flux public, véhicules et chevaux séparés.</text>
+    <text x="24" y="439" class="small">• Pentes, sol humide, zones basses et repli.</text>
+    <text x="24" y="467" class="small">• Orientation scène, boxes et riverains.</text>
+    <rect x="24" y="496" width="378" height="106" rx="6" fill="#f0dfb8"/>
+    <text x="40" y="525" font-size="16" font-weight="700">Calage géographique à effectuer</text>
+    <text x="40" y="549" class="small">Nord, orthophoto, relief et limites à confirmer.</text>
+    <text x="40" y="574" class="small">Le pointillé extérieur cadre le modèle.</text>
+  </g>
+  <g transform="translate(70 870)">
+    <text class="eyebrow" y="1">ÉCHELLE DU MODÈLE</text>
+    <path d="M0 23h140" stroke="#244b3e" stroke-width="8"/>
+    <path d="M70 23h70" stroke="#8ba08e" stroke-width="8"/>
+    <text y="53" class="small">0</text><text x="64" y="53" class="small">10</text><text x="128" y="53" class="small">20 m</text>
+  </g>
+  <text x="325" y="880" font-size="18" font-weight="700">Les distances dessinées sont des hypothèses de travail.</text>
+  <text x="325" y="910" class="note">Emprise annoncée d’environ 8 ha · surface utile et jauge à déterminer après relevé.</text>
+  <path d="M55 957H1386" stroke="#c6cec0"/>
+  <text x="55" y="982" class="small">V0 · Document de repérage interne</text>
+  <text x="1386" y="982" text-anchor="end" class="small">7 décembre 2026</text>
+</svg>
