@@ -1,0 +1,63 @@
+@font-face {
+  font-family: "Fraunces Carnet";
+  src: url("/assets/fonts/fraunces-carnet-normal.woff2") format("woff2");
+  font-weight: 400 750;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Fraunces Carnet";
+  src: url("/assets/fonts/fraunces-carnet-italique.woff2") format("woff2");
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("/assets/fonts/jakarta.woff") format("woff");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+.public-visit {
+  --page: #f7f4ed;
+  --ink: #143628;
+  --display: "Fraunces Carnet", Georgia, serif;
+  --body: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+.public-visit .masthead {background:#f7f2e7;border-bottom-color:#c9c8b7}
+.public-visit .brand {font:625 1.2rem/1.1 var(--display)}
+.public-visit .brand small {font:600 .72rem/1.35 var(--body)}
+.public-visit .masthead .quiet {text-decoration:underline;text-underline-offset:.25em}
+.public-visit .intro h1 em {color:#83462e}
+.public-visit #map-readings,
+.public-visit .map-status-bar,
+.public-visit #map-status-markers,
+.public-visit .map-heading,
+.public-visit #map-options,
+.public-visit #boundary-toggle,
+.public-visit #map-inspection-link,
+.public-visit #guide,
+.public-visit #reading-inspector {display:none}
+.public-visit .viewer-top {justify-content:flex-end}
+
+@media (max-width:1100px) and (orientation:portrait) {
+  .public-visit .viewer {height:clamp(270px,65svh,720px)}
+}
+
+@media (max-width: 25rem) {
+  .public-visit .masthead-inner {gap:.4rem}
+  .public-visit .masthead .quiet {
+    min-height:44px;
+    padding-inline:.35rem;
+    white-space:normal;
+    text-align:end;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {navigation:auto}
+  :root {view-transition-name:none}
+}

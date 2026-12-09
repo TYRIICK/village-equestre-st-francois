@@ -78,7 +78,8 @@ $placeList = static function (array $places, ?int $selectedId) use ($zoneUrl): v
   <?php require __DIR__ . '/admin-navigation.php'; ?>
   <main id="contenu" class="wrap">
     <h1>Vue du haras</h1>
-    <p><a class="btn outline" href="<?= escape(adminContextUrl('/admin/visite-village', $selectedUrl)) ?>">Ouvrir la visite du village fictif</a></p>
+    <p><a class="btn outline" href="<?= escape(adminContextUrl('/admin/visite-village', $selectedUrl)) ?>">Ouvrir la visite du village fictif</a>
+      <a class="btn outline" href="<?= escape(adminContextUrl('/admin/visite-aurum', $selectedUrl)) ?>">Ouvrir le suivi AURUM en 3D</a></p>
     <p class="plan-location">7PJF+2P Saint-François, Guadeloupe</p>
     <?php if ($returnUrl !== ''): ?>
       <p class="plan-context"><a class="btn outline" href="<?= escape($returnUrl) ?>">Retour</a></p>

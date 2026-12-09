@@ -4,6 +4,7 @@ $newEquideUrl = $registryUrl . '/nouvelle';
 $equideUrl = isset($equide['id']) ? $registryUrl . '/' . (int) $equide['id'] : null;
 $returnUrl = adminReturnUrl($_GET['retour'] ?? null, '');
 $contextUrl = adminReturnUrl($_SERVER['REQUEST_URI'] ?? null, $equideUrl ?? $registryUrl);
+$registryContext = $returnUrl !== '' ? $contextUrl : '';
 $fields = [
     'nom' => 'Nom',
     'type_equide' => 'Type d’équidé',
@@ -25,7 +26,7 @@ $fields = [
   <a class="skip" href="#contenu">Aller au contenu</a>
   <header class="mast">
     <div class="wrap mast-inner">
-      <a class="brand" href="/">
+      <a class="brand" href="/admin" aria-label="Le Haras, tableau de bord">
         <img class="brand-mark" src="/assets/marque.svg" alt="">
         <span><b>Le Haras</b><small>SAINT-FRANÇOIS</small></span>
       </a>
@@ -42,7 +43,7 @@ $fields = [
 
       <?php if ($view === 'list'): ?>
         <div class="actions">
-          <a class="btn solid" href="<?= escape($newEquideUrl) ?>">Ajouter une monture</a>
+          <a class="btn solid" href="<?= escape(adminContextUrl($newEquideUrl, $registryContext)) ?>">Ajouter une monture</a>
         </div>
         <?php if ($equides === []): ?>
           <p class="plain-empty">Aucune monture enregistrée. Ajoutez une monture pour commencer le registre.</p>
@@ -50,7 +51,7 @@ $fields = [
           <ul class="role-grid" aria-label="Liste des montures" style="margin-top: 1rem">
             <?php foreach ($equides as $item): ?>
               <li>
-                <a class="role-card canopy" href="<?= escape($registryUrl . '/' . (int) $item['id']) ?>" style="height: 100%; padding-top: 1rem">
+                <a class="role-card canopy" href="<?= escape(adminContextUrl($registryUrl . '/' . (int) $item['id'], $registryContext)) ?>" style="height: 100%; padding-top: 1rem">
                   <h3><?= escape($item['nom']) ?></h3>
                   <?php if (($item['type_equide'] ?? '') !== ''): ?>
                     <p><?= escape($item['type_equide']) ?></p>
@@ -142,7 +143,7 @@ $fields = [
             <?php endforeach; ?>
           </div>
           <div class="actions">
-            <a class="btn outline" href="<?= escape(adminContextUrl($equideUrl ?? $registryUrl, $returnUrl)) ?>">Annuler</a>
+            <a class="btn outline" href="<?= escape($equideUrl === null ? ($returnUrl ?: $registryUrl) : adminContextUrl($equideUrl, $returnUrl)) ?>">Annuler</a>
             <button type="submit" class="btn solid">Enregistrer la monture</button>
           </div>
         </form>

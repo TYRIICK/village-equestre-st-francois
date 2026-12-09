@@ -1,0 +1,211 @@
+.client-parcours {
+  --serif: "Fraunces Carnet", Fraunces, Georgia, serif;
+  --parcours-rule: #c9c8b7;
+  --parcours-copper: #83462e;
+  background: #f7f2e7;
+}
+
+.client-parcours .client-footer {
+  border-color: var(--parcours-rule);
+  background: #f7f2e7;
+}
+
+html:has(.client-parcours) {
+  scroll-padding-block-start: 4.65rem;
+}
+
+.client-parcours .carnet-explorer .carnet-section-head h1 {
+  max-inline-size: 13ch;
+}
+
+.client-parcours .carnet-explorer .client-filters {
+  gap: .3rem clamp(.35rem, 2vw, 1.5rem);
+  margin-block-end: clamp(1.6rem, 4vw, 3.4rem);
+  padding-block: .3rem;
+  border-block: 1px solid var(--parcours-rule);
+}
+
+.client-parcours .carnet-explorer .client-filters a {
+  padding-inline: .5rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--client-ink);
+}
+
+.client-parcours .carnet-explorer .client-filters a:is([aria-current], :hover) {
+  color: var(--parcours-copper);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: .4em;
+}
+
+.client-parcours .carnet-detail-hero .carnet-hero-copy > .client-note {
+  margin-block: 1.5rem;
+  padding: .12rem 0 .12rem 1rem;
+  border-radius: 0;
+  border-color: var(--parcours-copper);
+  background: transparent;
+  color: var(--client-muted);
+}
+
+.client-parcours .carnet-detail-hero figcaption.client-note {
+  margin-block-start: .5rem;
+}
+
+.client-parcours .carnet-detail-end details.client-details {
+  margin-block: 0;
+  padding-inline: 0;
+  border: 0;
+  border-bottom: 1px solid var(--parcours-rule);
+  border-radius: 0;
+  background: transparent;
+}
+
+.client-parcours .carnet-detail-end details.client-details:last-of-type {
+  margin-block-end: 1rem;
+}
+
+.client-parcours .parcours-demarche {
+  max-width: 76rem;
+}
+
+.client-parcours .parcours-guide .client-section-head h1 {
+  max-inline-size: 14ch;
+  font-size: clamp(2.6rem, 5.2vw, 5rem);
+  font-weight: 625;
+  line-height: .98;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+
+.client-parcours .parcours-guide .client-section-head p {
+  margin-block-start: .7rem;
+  color: var(--parcours-copper);
+  font: italic 500 clamp(1.35rem, 2.2vw, 1.9rem)/1.2 var(--serif);
+}
+
+.client-parcours .parcours-guide .client-actions {
+  gap: .4rem;
+}
+
+.client-parcours .parcours-guide .client-actions a {
+  flex-grow: 0;
+  min-height: 44px;
+  padding: .5rem .85rem;
+  border-radius: 2px;
+  font-size: .89rem;
+}
+
+.client-parcours .parcours-guide .client-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .7rem;
+  margin-block: clamp(1.1rem, 3vw, 2.3rem) 1.4rem;
+  font-size: .87rem;
+  line-height: 1.5;
+}
+
+.client-parcours .parcours-guide .client-steps li {
+  padding-block-start: .6rem;
+  border-top: 2px solid var(--parcours-rule);
+}
+
+.client-parcours .parcours-guide .client-steps [aria-current] {
+  border-color: var(--parcours-copper);
+}
+
+.client-parcours .parcours-demarche :is(.client-panel, .client-review) {
+  padding: clamp(1rem, 3.4vw, 2.5rem);
+  border: 1px solid var(--parcours-rule);
+  border-top: 3px solid var(--client-ink);
+  border-radius: 0;
+  background: #fffcf5;
+  box-shadow: none;
+}
+
+.client-parcours .parcours-demarche :is(.client-panel, .client-review) > h2 {
+  margin: 0;
+  font-size: clamp(1.8rem, 3.1vw, 2.65rem);
+  line-height: 1.08;
+}
+
+.client-parcours .client-form-grid {
+  gap: 1.15rem clamp(.8rem, 2vw, 1.5rem);
+  margin-block: 1.4rem;
+}
+
+.client-parcours .client-review .client-facts > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  align-items: baseline;
+  gap: .1rem 1.2rem;
+}
+
+.client-parcours .client-review .client-facts dd {
+  margin: 0;
+}
+
+@media (min-width: 54rem) {
+  .client-parcours .carnet-explorer .carnet-section-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr);
+    align-items: end;
+    gap: var(--carnet-gap);
+    margin-block: clamp(2rem, 5vw, 4rem);
+  }
+
+  .client-parcours .carnet-explorer .carnet-section-head p {
+    max-width: 34ch;
+    margin: 0 0 .2rem;
+  }
+
+  .client-parcours #parcours .carnet-pratique-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .client-parcours .client-section.parcours-demarche {
+    display: grid;
+    grid-template-columns: minmax(17rem, .78fr) minmax(0, 1.22fr);
+    align-items: start;
+    gap: 1rem clamp(2rem, 5vw, 5rem);
+    max-width: 76rem;
+  }
+
+  .client-parcours .parcours-demarche .client-breadcrumbs {
+    grid-column: 1 / -1;
+    margin-block-end: 0;
+  }
+}
+
+@media (max-width: 48rem) {
+  html:has(.client-parcours) {
+    scroll-padding-block-start: 4rem;
+  }
+}
+
+@media (max-height: 479px) {
+  html:has(.client-parcours) {
+    scroll-padding-block-start: .5rem;
+  }
+}
+
+@media print {
+  .client-parcours:has(.client-review) {
+    background: white;
+  }
+
+  .client-parcours .parcours-guide .client-steps {
+    display: none;
+  }
+
+  .client-parcours .client-section.parcours-demarche:has(.client-review) {
+    display: block;
+  }
+
+  .client-parcours .parcours-demarche .client-review {
+    padding: 0;
+    border: 0;
+    background: white;
+  }
+}

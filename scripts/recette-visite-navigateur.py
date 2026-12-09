@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import runpy
+import shutil
 import subprocess
 import time
 from tempfile import TemporaryDirectory
@@ -17,6 +18,7 @@ def main():
     parser.add_argument("--php", type=Path, default=Path("C:/wamp64/bin/php/php8.4.28/php.exe"))
     parser.add_argument("--chrome", default=os.environ.get("CHROME_EXECUTABLE", "chrome"))
     parser.add_argument("--axe", type=Path)
+    parser.add_argument("--rendu-aurum", type=Path, help="Dossier contenant les deux HTML de la visite compilée à contrôler.")
     options = parser.parse_args()
     helpers = runpy.run_path(str(ROOT / "scripts/recette-montures.py"))
     browser_type = runpy.run_path(str(ROOT / "prototype/controle_qualite.py"))["Browser"]
@@ -27,7 +29,7 @@ def main():
         username, password = helpers["create_test_project"](project, php, env)
         profile = project / "chrome"
         with helpers["serve"](project, php, env) as base, subprocess.Popen([
-            options.chrome, "--headless", "--disable-gpu", "--remote-debugging-port=0",
+            options.chrome, "--headless", "--enable-unsafe-swiftshader" if options.rendu_aurum else "--disable-gpu", "--remote-debugging-port=0",
             f"--user-data-dir={profile}", "about:blank",
         ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as chrome:
             try:
@@ -39,6 +41,12 @@ def main():
                 browser = browser_type("http://127.0.0.1:" + marker.read_text().splitlines()[0], base + "/")
                 try:
                     check_visit(browser, base, username, password, options.axe, project)
+                    if options.rendu_aurum:
+                        destination = project / ".local/aurum"
+                        destination.mkdir()
+                        for name in ("visite.html", "visite-public.html"):
+                            shutil.copyfile(options.rendu_aurum / name, destination / name)
+                        check_compiled(browser, base)
                 finally:
                     browser.ws.close()
             finally:
@@ -48,6 +56,26 @@ def main():
 def navigate(browser, base, path):
     browser.call("Page.navigate", {"url": base + path})
     browser.until("location.href===" + json.dumps(base + path) + " && document.readyState==='complete'")
+
+def check_compiled(browser, base):
+    before = browser.checks
+    for route, back in (("/visite-aurum?depuis=pratique", "/plan-et-acces"), ("/admin/visite-aurum", "/admin/vue-haras")):
+        browser.dims(320, 667)
+        navigate(browser, base, route)
+        browser.until("document.querySelector('#viewer')?.dataset.model==='ready'")
+        browser.check("document.documentElement.scrollWidth <= document.documentElement.clientWidth", "largeur de la maquette")
+        for control, mode in (("#view-3d", "three"), ("#view-ground", "ground"), ("#view-plan", "plan")):
+            browser.click(control)
+            browser.check("document.querySelector('#surface').dataset.perspective===" + json.dumps(mode), "vue sélectionnée")
+        first = browser.js("document.querySelector('#map2d > svg').getAttribute('viewBox')")
+        browser.js("document.querySelector('#map2d > svg').focus()")
+        for kind in ("keyDown", "keyUp"):
+            browser.call("Input.dispatchKeyEvent", {"type": kind, "key": "ArrowRight", "code": "ArrowRight", "windowsVirtualKeyCode": 39})
+        browser.check("document.querySelector('#map2d > svg').getAttribute('viewBox')!==" + json.dumps(first), "déplacement du plan au clavier")
+        browser.click("header a[href=" + json.dumps(back) + "]")
+        browser.until("location.pathname===" + json.dumps(back))
+    assert not browser.errors, browser.errors
+    print(f"{browser.checks - before} contrôles Chromium sur le modèle AURUM compilé.")
 
 
 def check_accessibility(browser, axe):

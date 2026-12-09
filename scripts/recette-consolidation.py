@@ -30,6 +30,8 @@ class Page(HTMLParser):
         self.links = []
         self.selected = set()
         self.navigation = set()
+        self.active_navigation = set()
+        self.brand = None
         self.forms = []
         self.in_navigation = False
         self.form = None
@@ -41,8 +43,12 @@ class Page(HTMLParser):
             self.in_navigation = "admin-navigation" in attrs.get("class", "").split()
         if tag == "a" and "href" in attrs:
             self.links.append(attrs["href"])
+            if "brand" in attrs.get("class", "").split():
+                self.brand = attrs["href"]
             if self.in_navigation:
                 self.navigation.add(attrs["href"])
+                if "aria-current" in attrs:
+                    self.active_navigation.add(attrs["href"])
         if tag == "option" and "selected" in attrs:
             self.selected.add(attrs.get("value"))
         if tag == "form" and attrs.get("method", "").lower() == "post":
@@ -91,6 +97,23 @@ def check_target(actual, path, **fields):
 
 def get(client, path):
     return Page(client.expect(path)[0])
+
+
+def check_contextual_navigation(admin, horse, equipment):
+    dashboard = get(admin, "/admin")
+    assert dashboard.brand == "/admin" and "#contenu" in dashboard.links
+    today = get(admin, url(TODAY, retour="/admin"))
+    today.link(TODAY, decision="blocages", retour="/admin")
+
+    registry = url(MOUNTS, retour=PLAN)
+    listing = get(admin, registry)
+    horse_file = listing.link(f"{MOUNTS}/{horse}", retour=registry)
+    horse_detail = get(admin, horse_file)
+    assert horse_detail.brand == "/admin" and horse_detail.active_navigation == {MOUNTS}
+    horse_detail.link(MOUNTS, retour=PLAN)
+    listing.link(f"{MOUNTS}/nouvelle", retour=registry)
+    for resource, section in [(f"equide:{horse}", MOUNTS), (f"equipement:{equipment}", EQUIPMENT)]:
+        assert get(admin, url(HISTORY, ressource=resource)).active_navigation == {section}
 
 
 def submit(client, page, action, status=303, **fields):
@@ -216,6 +239,7 @@ def check_consolidation(project, php, env, credentials):
         admin.login(*credentials)
         assignee, replacement = coordination["create_people"](admin, project)
         horse, equipment = support["create_resources"](admin, project)
+        check_contextual_navigation(admin, horse, equipment)
         worker = coordination["login_colleague"](base, "manon.recette")
         other = coordination["login_colleague"](base, "theo.recette")
         anonymous = Client(base)

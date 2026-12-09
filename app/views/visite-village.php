@@ -29,7 +29,7 @@ $versions = [
 <body>
 <header class="visit-header">
   <span>Karukera Horses</span>
-  <a href="<?= escape($visitReturn) ?>">← <?= $visitAdmin ? 'Retour à l’administration' : 'Retour au carnet' ?></a>
+  <a href="<?= escape($visitReturn) ?>">← <?= $visitAdmin ? 'Retour à l’administration' : escape($visitReturnLabel) ?></a>
 </header>
 <main id="visite-village" data-visit data-view="plan" data-lieu="prairie" data-version="0">
   <h1>Visite du village</h1>

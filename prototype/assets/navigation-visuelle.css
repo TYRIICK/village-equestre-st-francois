@@ -1,0 +1,222 @@
+.client-experience .haras-picto {
+  display: block;
+  flex: none;
+  width: 1.65rem;
+  height: 1.65rem;
+  color: currentColor;
+  pointer-events: none;
+}
+
+.carnet-nav-sign {
+  display: grid;
+  grid-template-rows: 3fr 2fr;
+  align-items: center;
+  justify-items: center;
+  min-height: 3.15rem;
+  white-space: nowrap;
+}
+
+.carnet-navigation .carnet-nav-sign .haras-picto {
+  width: 1.8rem;
+  height: 1.8rem;
+  color: #dec99e;
+}
+
+.carnet-nav-sign > span {
+  font: 680 .86rem/1.2 var(--sans);
+}
+
+.carnet-navigation .client-nav a:is([aria-current], :hover) {
+  color: #fff6e2;
+  text-decoration: none;
+}
+
+.carnet-navigation .client-nav a:is([aria-current], :hover) .carnet-nav-sign > span {
+  text-decoration: underline;
+  text-decoration-color: #e8c897;
+  text-decoration-thickness: 2px;
+  text-underline-offset: .25em;
+}
+
+.carnet-menu[data-layout="bar"] .client-nav a {
+  justify-content: center;
+  padding-inline: clamp(.55rem, 1.2vw, 1.4rem);
+}
+
+.carnet-menu:not([data-layout="bar"]) .client-nav {
+  gap: 0;
+  padding: .3rem .8rem;
+}
+
+.carnet-menu:not([data-layout="bar"]) .client-nav a {
+  grid-template-columns: minmax(5.8rem, .85fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: .8rem;
+  padding: .35rem .15rem;
+  border-block-start: 1px solid #e8d9ae38;
+}
+
+.carnet-menu:not([data-layout="bar"]) .client-nav a:first-child {
+  border-block-start: 0;
+}
+
+.carnet-menu:not([data-layout="bar"]) .client-nav a::after {
+  content: none;
+}
+
+.carnet-menu:not([data-layout="bar"]) .client-nav a:is(:hover, [aria-current]) > .carnet-nav-sign {
+  text-decoration: none;
+}
+
+.carnet-localisation {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .55rem;
+  width: var(--carnet-frame, min(100% - 2rem, 76rem));
+  margin: 0 auto;
+  color: var(--client-muted);
+  font: 600 .78rem/1.4 var(--sans);
+}
+
+.carnet-localisation a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  text-underline-offset: .23em;
+}
+
+.carnet-localisation [aria-current] {
+  color: var(--client-ink);
+}
+
+.client-experience .client-button.action-picto {
+  display: inline-grid;
+  grid-template-rows: 3fr 2fr;
+  align-items: center;
+  justify-items: center;
+  align-content: center;
+  gap: .12rem;
+  min-height: 3.65rem;
+  padding: .35rem 1rem;
+  text-align: center;
+  white-space: normal;
+}
+
+.client-button.action-picto > :last-child {
+  line-height: 1.25;
+}
+
+.client-experience .action-picto .haras-picto {
+  width: 1.65rem;
+  height: 1.65rem;
+}
+
+.client-experience .action-picto:not(.client-button) {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+}
+
+.parcours-guide .demarche-photo {
+  margin: 0 0 1.25rem;
+}
+
+.demarche-photo img {
+  display: block;
+  width: 100%;
+  max-height: 14rem;
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+  object-position: center 45%;
+}
+
+.demarche-photo figcaption {
+  margin-top: .3rem;
+  color: var(--client-muted);
+  font-size: .73rem;
+}
+
+@media print {
+  .demarche-photo,
+  .carnet-localisation {
+    display: none;
+  }
+}
+
+.client-experience .client-footer > .client-wrap {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) minmax(0, 2fr);
+  align-items: center;
+  gap: 1rem 2rem;
+}
+
+.carnet-footer-identity > a {
+  color: var(--client-ink);
+  text-decoration: none;
+}
+
+.carnet-footer-index {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: .45rem clamp(.8rem, 2vw, 2rem);
+}
+
+.carnet-footer-index a {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 44px;
+  color: var(--client-ink);
+  font: 680 .86rem/1.3 var(--sans);
+  text-decoration: none;
+}
+
+.carnet-footer-index .haras-picto {
+  width: 1.25rem;
+  height: 1.25rem;
+  color: #82452e;
+}
+
+.carnet-footer-index a:is(:hover, [aria-current]),
+.carnet-footer-identity a:hover {
+  text-decoration: underline;
+  text-underline-offset: .26em;
+}
+
+.client-experience .carnet-footer-links {
+  grid-column: 1 / -1;
+  justify-content: space-between;
+  padding-top: .5rem;
+  border-top: 1px solid var(--client-line);
+}
+
+.carnet-erreur {
+  padding-block: clamp(2.5rem, 7vw, 6rem);
+}
+
+.carnet-erreur h1 em {
+  color: #83462e;
+}
+
+body:has(.activites-edition) .carnet-localisation {
+  width: min(calc(100% - clamp(2rem, 7vw, 7rem)), 83rem);
+}
+
+body:has(.sorties-format) .carnet-localisation {
+  width: min(calc(100% - clamp(2rem, 7vw, 7rem)), 78rem);
+}
+
+@media (max-width: 48rem) {
+  .client-experience .client-footer > .client-wrap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .carnet-footer-index {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .15rem .8rem;
+  }
+}

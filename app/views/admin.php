@@ -9,16 +9,18 @@
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body class="bg-sable text-canopee font-sans">
+  <a class="skip" href="#contenu">Aller au contenu</a>
   <header class="mast">
     <div class="wrap mast-inner">
-      <a class="brand" href="/">
+      <a class="brand" href="<?= $view === 'dashboard' ? '/admin' : '/' ?>"
+         aria-label="<?= $view === 'dashboard' ? 'Le Haras, tableau de bord' : 'Le Haras, accueil du site public' ?>">
         <img class="brand-mark" src="/assets/marque.svg" alt="">
         <span><b>Le Haras</b><small>SAINT-FRANÇOIS</small></span>
       </a>
     </div>
   </header>
   <?php if ($view === 'dashboard') require __DIR__ . '/admin-navigation.php'; ?>
-  <main class="wrap admin-content">
+  <main id="contenu" tabindex="-1" class="wrap admin-content">
     <section class="paper-panel" style="margin-block: 2rem">
       <div class="eyebrow"><i></i>Développement local</div>
       <h1><?= escape($title) ?></h1>

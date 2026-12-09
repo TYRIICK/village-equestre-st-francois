@@ -1,0 +1,132 @@
+.annual-comparison {
+  --annual-ink: #31503e;
+  --annual-axis: 35px;
+  --annual-gap: 5px;
+  --annual-plot-height: 82px;
+  margin-block: 12px 0;
+  color: var(--annual-ink);
+  font: 400 11px/1.2 var(--body, "DM Sans", system-ui, sans-serif);
+}
+
+.annual-comparison__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px clamp(8px, 3vw, 15px);
+  margin-bottom: 10px;
+  padding-inline-start: calc(var(--annual-axis) + var(--annual-gap));
+}
+
+.annual-comparison__key {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.annual-comparison [data-series="revenue"] { --series-color: #32674d; }
+.annual-comparison [data-series="cost"] { --series-color: #9c5730; }
+.annual-comparison [data-series="balance"] { --series-color: #4e687a; }
+
+.annual-comparison__swatch {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--series-color);
+}
+
+.annual-comparison__plot {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--annual-axis) repeat(3, minmax(0, 1fr));
+  gap: var(--annual-gap);
+}
+
+.annual-comparison__grid,
+.annual-comparison__scale {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: var(--annual-plot-height);
+}
+
+.annual-comparison__grid {
+  position: absolute;
+  inset: 0 0 auto calc(var(--annual-axis) + var(--annual-gap));
+  pointer-events: none;
+}
+
+.annual-comparison__line {
+  display: block;
+  border-top: 1px solid #c7d5ca;
+}
+
+.annual-comparison__line:last-child { border-color: #8ba499; }
+
+.annual-comparison__scale {
+  align-items: flex-end;
+  color: #536b5e;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.annual-comparison__tick {
+  height: 0;
+  line-height: 0;
+  white-space: nowrap;
+}
+
+.annual-comparison__year {
+  position: relative;
+  display: grid;
+  grid-template-rows: var(--annual-plot-height) 23px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.annual-comparison__year:hover,
+.annual-comparison__year[aria-pressed="true"] { background: #dce9deaa; }
+
+.annual-comparison__year:focus-visible {
+  outline: 2px solid #28543d;
+  outline-offset: 1px;
+}
+
+.annual-comparison__bars {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  height: 100%;
+  padding-inline: 5px;
+}
+
+.annual-comparison__bar {
+  flex: 0 1 14px;
+  height: var(--bar-height);
+  border-radius: 3px 3px 0 0;
+  background: var(--series-color);
+  transform-origin: center bottom;
+}
+
+.annual-comparison__date {
+  align-self: center;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.annual-comparison__year[aria-pressed="true"] .annual-comparison__date {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (forced-colors: active) {
+  .annual-comparison__swatch,
+  .annual-comparison__bar { border: 1px solid CanvasText; }
+  .annual-comparison__year[aria-pressed="true"] { outline: 1px solid Highlight; }
+}

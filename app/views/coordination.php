@@ -180,7 +180,7 @@ $title = $pages[$page];
         <?php foreach (['' => ['Tout afficher', null], 'signalements' => ['Signalements à traiter', $pending], ...$sections] as $filter => [$label, $items]): ?>
           <a class="btn <?= $decision === $filter ? 'solid' : 'outline' ?>"
             <?= $decision === $filter ? 'aria-current="page"' : '' ?>
-            href="<?= escape($url('aujourd-hui', $filter === '' ? [] : ['decision' => $filter])) ?>"><?= escape($label) ?><?= $items === null ? '' : ' · ' . count($items) ?></a>
+            href="<?= escape($postUrl($url('aujourd-hui', $filter === '' ? [] : ['decision' => $filter]))) ?>"><?= escape($label) ?><?= $items === null ? '' : ' · ' . count($items) ?></a>
         <?php endforeach; ?>
       </nav>
       <?php if ($decision === '' || $decision === 'signalements'): ?>
@@ -220,8 +220,8 @@ $title = $pages[$page];
               </ul>
             <?php endif; ?>
             <div class="actions">
-              <a class="btn outline" href="<?= escape($url('equipe')) ?>">Voir l’équipe</a>
-              <a class="btn outline" href="<?= escape($url('agenda')) ?>">Voir les prochaines échéances</a>
+              <a class="btn outline" href="<?= escape(adminContextUrl($url('equipe'), $contextUrl)) ?>">Voir l’équipe</a>
+              <a class="btn outline" href="<?= escape(adminContextUrl($url('agenda'), $contextUrl)) ?>">Voir les prochaines échéances</a>
             </div>
           </section>
         <?php endif; ?>

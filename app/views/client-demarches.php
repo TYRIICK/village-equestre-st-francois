@@ -1,36 +1,48 @@
 <?php
 $offer = $offers[$code];
-$offerUrl = '/client-vitrine.html?activite=' . rawurlencode($code) . $filterQuery;
-$catalogUrl = '/client-vitrine.html' . ($filterQuery === '' ? '' : '?' . substr($filterQuery, 1));
+$offerUrl = '/client-vitrine.html?activite=' . rawurlencode($code) . $filterQuery . $originQuery;
+[$backUrl, $backLabel] = clientOfferReturn($code, $filterQuery === '' ? '' : $offer['public'], $originPage);
 ?>
-<section class="client-wrap client-section" aria-labelledby="titre-demarche">
+<section class="client-wrap client-section parcours-demarche" aria-labelledby="titre-demarche">
   <nav class="client-breadcrumbs" aria-label="Fil d’Ariane">
-    <a href="<?= escape($catalogUrl) ?>">Expériences</a>
+    <a href="<?= escape($backUrl) ?>"><?= escape($backLabel) ?></a>
     <a href="<?= escape($offerUrl) ?>"><?= escape($offer['nom']) ?></a>
   </nav>
-  <header class="client-section-head">
-    <h1 id="titre-demarche"><?= escape($title) ?></h1>
-    <p><?= escape($offer['nom']) ?></p>
-  </header>
+  <div class="parcours-guide">
+    <header class="client-section-head">
+      <h1 id="titre-demarche"><?= escape($title) ?></h1>
+      <p><?= escape($offer['nom']) ?></p>
+    </header>
 
-  <?php if (!$review): ?>
-    <nav class="client-actions" aria-label="<?= $isGroup ? 'Choisir une démarche de groupe' : 'Choisir une sortie' ?>">
-      <?php foreach ($codes as $choice): ?>
-        <a class="client-button<?= $choice === $code ? '' : ' client-button-secondary' ?>"
-           <?= $choice === $code ? 'aria-current="page"' : '' ?>
-           href="<?= escape($path . '?produit=' . rawurlencode($choice) . ($choice === $code ? $filterQuery : '')) ?>"><?= escape($offers[$choice]['nom']) ?></a>
-      <?php endforeach; ?>
-    </nav>
-  <?php endif; ?>
+    <?php if (!$review): ?>
+      <figure class="demarche-photo">
+        <img src="<?= escape(clientAsset($offer['image'])) ?>"
+             srcset="<?= escape(clientAsset(substr($offer['image'], 0, -5) . '-600.webp')) ?> 600w, <?= escape(clientAsset($offer['image'])) ?> 1000w"
+             sizes="(min-width: 760px) 25rem, calc(100vw - 2rem)"
+             width="1000" height="<?= (int) $offer['hauteur'] ?>" alt="<?= escape($offer['alt']) ?>" decoding="async">
+        <figcaption>Illustration d’ambiance générée.</figcaption>
+      </figure>
+      <nav class="client-actions" aria-label="<?= $isGroup ? 'Choisir une démarche de groupe' : 'Choisir une sortie' ?>">
+        <?php foreach ($codes as $choice):
+            [, $choiceOrigin] = clientOfferOrigin($source, $choice, $offers[$choice]);
+            $choiceFilter = $filterQuery === '' ? '' : '&public=' . rawurlencode($offers[$choice]['public']);
+            ?>
+          <a class="client-button<?= $choice === $code ? '' : ' client-button-secondary' ?>"
+             <?= $choice === $code ? 'aria-current="page"' : '' ?>
+             href="<?= escape($path . '?produit=' . rawurlencode($choice) . $choiceFilter . $choiceOrigin) ?>"><?= escape($offers[$choice]['nom']) ?></a>
+        <?php endforeach; ?>
+      </nav>
+    <?php endif; ?>
 
-  <ol class="client-steps" aria-label="Étapes de la démarche">
-    <li <?= !$review ? 'aria-current="step"' : '' ?>>Renseigner votre projet</li>
-    <li <?= $review ? 'aria-current="step"' : '' ?>>Relire le récapitulatif</li>
-  </ol>
+    <ol class="client-steps" aria-label="Étapes de la démarche">
+      <li <?= !$review ? 'aria-current="step"' : '' ?>>Renseigner votre projet</li>
+      <li <?= $review ? 'aria-current="step"' : '' ?>>Relire le récapitulatif</li>
+    </ol>
 
-  <?php if ($notice !== ''): ?>
-    <p class="client-note" role="status"><?= escape($notice) ?></p>
-  <?php endif; ?>
+    <?php if ($notice !== ''): ?>
+      <p class="client-note" role="status"><?= escape($notice) ?></p>
+    <?php endif; ?>
+  </div>
 
   <?php if ($review): ?>
     <section class="client-card client-review" aria-labelledby="titre-recapitulatif" data-client-draft-clear="<?= escape($code) ?>">
@@ -55,9 +67,9 @@ $catalogUrl = '/client-vitrine.html' . ($filterQuery === '' ? '' : '?' . substr(
         <?php endforeach; ?>
       </dl>
       <div class="client-actions">
-        <a class="client-button" href="<?= escape($previousUrl . '&modifier=1') ?>">Modifier les informations</a>
-        <button type="button" class="client-button client-button-secondary" data-client-print hidden>Imprimer</button>
-        <a class="client-button client-button-secondary" href="<?= escape($offerUrl) ?>">Revoir l’expérience</a>
+        <a class="client-button action-picto" href="<?= escape($previousUrl . '&modifier=1') ?>"><?= clientIcon('pen') ?><span>Modifier les informations</span></a>
+        <button type="button" class="client-button client-button-secondary action-picto" data-client-print hidden><?= clientIcon('printer') ?><span>Imprimer</span></button>
+        <a class="client-button client-button-secondary action-picto" href="<?= escape($offerUrl) ?>"><?= clientIcon('book') ?><span>Revoir l’expérience</span></a>
       </div>
       <p class="client-help">Vous pouvez aussi imprimer ce récapitulatif depuis le menu de votre navigateur.</p>
     </section>
@@ -122,9 +134,9 @@ $catalogUrl = '/client-vitrine.html' . ($filterQuery === '' ? '' : '?' . substr(
           <?php endforeach; ?>
         </div>
         <div class="client-actions">
-          <button type="submit" class="client-button">Voir le récapitulatif</button>
+          <button type="submit" class="client-button action-picto"><?= clientIcon('check') ?><span>Voir le récapitulatif</span></button>
           <?php if ($previousUrl !== ''): ?>
-            <a class="client-button client-button-secondary" href="<?= escape($previousUrl) ?>">Revenir au récapitulatif</a>
+            <a class="client-button client-button-secondary action-picto" href="<?= escape($previousUrl) ?>"><?= clientIcon('back') ?><span>Revenir au récapitulatif</span></a>
           <?php endif; ?>
         </div>
         <p class="client-pending" data-client-status role="status" hidden></p>

@@ -96,7 +96,8 @@ function startAdminSession(): void
 {
     $directory = localDirectory() . '/admin-sessions';
     session_save_path($directory);
-    session_name('KARUKERA_DEV_ADMIN');
+    session_name(getenv('KARUKERA_AURUM_LOCAL_DEMO') === '1'
+        ? 'KARUKERA_AURUM_DEV_ADMIN' : 'KARUKERA_DEV_ADMIN');
     $started = session_start([
         'use_strict_mode' => 1,
         'use_only_cookies' => 1,

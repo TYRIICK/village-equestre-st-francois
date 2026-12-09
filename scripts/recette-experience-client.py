@@ -19,6 +19,7 @@ CATALOGUE = "/client-vitrine.html"
 FAMILY = "/client-reservation.html?produit=chimen&public=famille"
 GROUP = "/client-groupes.html?produit=lekol&public=groupe"
 GROUP_ALIAS = "/admin-guichet-groupes.html?profil=organisateur&produit=lekol"
+MENU_ROUTES = {"/activites", "/la-rencontre", "/plan-et-acces", CATALOGUE, "/groupes"}
 
 
 class ProjectForm(HTMLParser):
@@ -29,6 +30,7 @@ class ProjectForm(HTMLParser):
         self.options = {}
         self.active = False
         self.select = None
+        self.textarea = None
         self.feed(html)
         assert self.action and self.inputs, "Le formulaire de préparation est manquant."
 
@@ -45,6 +47,9 @@ class ProjectForm(HTMLParser):
             self.inputs[name] = attributes.get("value", "")
         elif tag == "select" and name:
             self.select = name
+        elif tag == "textarea" and name:
+            self.textarea = name
+            self.inputs[name] = ""
         elif tag == "option" and self.select is not None and "selected" in attributes:
             self.options[self.select] = attributes["value"]
 
@@ -53,6 +58,12 @@ class ProjectForm(HTMLParser):
             self.active = False
         elif tag == "select":
             self.select = None
+        elif tag == "textarea":
+            self.textarea = None
+
+    def handle_data(self, data):
+        if self.textarea:
+            self.inputs[self.textarea] += data
 
     def credentials(self):
         token = self.inputs["csrf"]
@@ -102,6 +113,124 @@ class CataloguePreview(HTMLParser):
         assert image["height"] == expected["data-height"] and image["srcset"] == expected["data-srcset"]
 
 
+class PublicLinks(HTMLParser):
+    def __init__(self, html):
+        super().__init__()
+        self.ids = set()
+        self.hrefs = set()
+        self.menu = []
+        self.breadcrumbs = []
+        self.nav = None
+        self.feed(html)
+
+    def handle_starttag(self, tag, attrs):
+        attributes = dict(attrs)
+        if "id" in attributes:
+            self.ids.add(attributes["id"])
+        if tag == "nav":
+            if attributes.get("id") == "navigation-haras":
+                self.nav = "menu"
+            elif "client-breadcrumbs" in attributes.get("class", "").split():
+                self.nav = "breadcrumbs"
+        elif tag == "a" and "href" in attributes:
+            href = attributes["href"]
+            if self.nav == "menu":
+                self.menu.append((href, attributes.get("aria-current")))
+            else:
+                self.hrefs.add(href)
+                if self.nav == "breadcrumbs":
+                    self.breadcrumbs.append(href)
+
+    def handle_endtag(self, tag):
+        if tag == "nav":
+            self.nav = None
+
+    def assert_menu(self, current=None, kind="page"):
+        assert len(self.menu) == len(MENU_ROUTES) and {href for href, _ in self.menu} == MENU_ROUTES
+        active = [(href, state) for href, state in self.menu if state not in (None, "", "false")]
+        assert active == ([(current, kind)] if current else []), (current, active)
+
+
+def assert_public_navigation(client):
+    PublicLinks(client.expect("/")[0]).assert_menu()
+    pages = {}
+    for path in sorted(MENU_ROUTES):
+        pages[path] = PublicLinks(client.expect(path)[0])
+        pages[path].assert_menu(path)
+
+    for origin, area, codes in (
+        ("/activites", "activites", ("chimen", "balad", "ti", "lekol", "seminaire")),
+        ("/groupes", "groupes", ("ti", "lekol", "seminaire")),
+        ("/la-rencontre", "rencontre", ("chimen",)),
+    ):
+        offers = {}
+        for href in pages[origin].hrefs:
+            target = urlsplit(href)
+            query = parse_qs(target.query)
+            if not target.netloc and target.path == CATALOGUE and query.get("depuis") == [area]:
+                assert len(query.get("activite", [])) == 1, href
+                offers[query["activite"][0]] = href
+        assert set(offers) == set(codes), (origin, offers)
+        for code in codes:
+            offer_url = offers[code]
+            offer = PublicLinks(client.expect(offer_url)[0])
+            offer.assert_menu(origin, "location")
+            anchor = "preparer-la-visite" if area == "rencontre" else f"offre-{code}"
+            expected_back = f"{origin}#{anchor}"
+            assert offer.breadcrumbs == [expected_back], (offer_url, offer.breadcrumbs)
+            returned = PublicLinks(client.expect(offer.breadcrumbs[0])[0])
+            returned.assert_menu(origin)
+            assert anchor in returned.ids, expected_back
+            if len(codes) > 1:
+                following = codes[(codes.index(code) + 1) % len(codes)]
+                assert offers[following] in offer.hrefs, (origin, code, following)
+            else:
+                assert "/activites" in offer.hrefs
+            public_form = "/client-groupes.html" if code in {"ti", "lekol", "seminaire"} else "/client-reservation.html"
+            request_url = f"{public_form}?produit={code}&depuis={area}"
+            assert request_url in offer.hrefs, offer_url
+            if area in {"rencontre", "groupes"}:
+                assert request_url in pages[origin].hrefs, origin
+            form_html, _ = client.expect(request_url)
+            form_links = PublicLinks(form_html)
+            form_links.assert_menu(origin, "location")
+            assert form_links.breadcrumbs == [expected_back, offer_url]
+            assert ProjectForm(form_html).action == request_url
+
+    group_filter = f"{CATALOGUE}?public=groupe&apercu=lekol"
+    filtered_html, _ = client.expect(group_filter)
+    PublicLinks(filtered_html).assert_menu(CATALOGUE)
+    preview = CataloguePreview(filtered_html)
+    assert set(preview.choices) == {"ti", "lekol", "seminaire"}
+    filtered_offer = PublicLinks(client.expect(preview.destinations[0])[0])
+    filtered_offer.assert_menu(CATALOGUE, "location")
+    assert filtered_offer.breadcrumbs == [group_filter + "#activite-lekol"]
+    group_form = PublicLinks(client.expect(GROUP)[0])
+    group_form.assert_menu(CATALOGUE, "location")
+    for code in ("ti", "lekol", "seminaire"):
+        switched = f"/client-groupes.html?produit={code}&public=groupe"
+        assert switched in group_form.hrefs
+        current = PublicLinks(client.expect(switched)[0])
+        assert current.breadcrumbs == [
+            f"{CATALOGUE}?public=groupe&apercu={code}#activite-{code}", f"{CATALOGUE}?activite={code}&public=groupe"
+        ]
+    assert "/groupes" in PublicLinks(filtered_html).hrefs
+    for code in ("chimen", "balad"):
+        switched = f"/client-reservation.html?produit={code}&depuis=rencontre"
+        previous = "chimen" if code == "balad" else "balad"
+        assert switched in PublicLinks(client.expect(f"/client-reservation.html?produit={previous}&depuis=rencontre")[0]).hrefs
+        assert PublicLinks(client.expect(switched)[0]).breadcrumbs[0] == "/la-rencontre#preparer-la-visite"
+    assert ProjectForm(client.expect("/client-reservation.html?produit=balad&public=groupe")[0]).action == "/client-reservation.html?produit=balad"
+
+    plan = "/plan-et-acces"
+    fallback = "/visite-village?depuis=pratique"
+    assert fallback in pages[plan].hrefs
+    assert not any(urlsplit(href).path == "/visite-aurum" for href in pages[plan].hrefs)
+    visit = PublicLinks(client.expect(fallback)[0])
+    assert plan in visit.hrefs
+    PublicLinks(client.expect(plan)[0]).assert_menu(plan)
+
+
 def assert_offer_presentation(client):
     home, _ = client.expect("/")
     assert "Le Haras de Saint-François" in home and "7PJF+2P" in home
@@ -125,7 +254,14 @@ def assert_offer_presentation(client):
         home_page, _ = client.expect(home_selection)
         preview = CataloguePreview(home_page)
         assert set(preview.choices) == set(destinations), "Les cinq activités doivent rester accessibles sur l’accueil."
-        preview.assert_selection(code, f"{CATALOGUE}?activite={code}", home_selection)
+        home_offer = f"{CATALOGUE}?activite={code}&depuis=accueil"
+        preview.assert_selection(code, home_offer, home_selection)
+        home_detail = PublicLinks(client.expect(home_offer)[0])
+        assert home_detail.breadcrumbs == [home_selection + f"#activite-{code}"]
+        home_detail.assert_menu()
+        home_form = target.split("&public=")[0] + "&depuis=accueil"
+        assert home_form in home_detail.hrefs
+        assert PublicLinks(client.expect(home_form)[0]).breadcrumbs == home_detail.breadcrumbs + [home_offer]
 
         catalogue_selection = f"{CATALOGUE}?public={audience}&apercu={code}"
         catalogue_page, _ = client.expect(catalogue_selection)
@@ -170,14 +306,15 @@ def assert_assets(client):
             assert response.read(), f"Fichier vide sur {resource}."
 
 
-def assert_draft_location(url, path, product, audience):
+def assert_draft_location(url, route):
     assert url is not None
     parsed = urlsplit(url)
     query = parse_qs(parsed.query, strict_parsing=True)
-    assert not parsed.netloc and not parsed.fragment and parsed.path == path
-    assert set(query) == {"produit", "public", "brouillon"}, "Une donnée de formulaire est exposée dans l’URL."
-    assert query["produit"] == [product] and query["public"] == [audience]
-    assert len(query["brouillon"]) == 1 and re.fullmatch(r"[a-f0-9]{32}", query["brouillon"][0])
+    form = urlsplit(route)
+    assert not parsed.netloc and not parsed.fragment and parsed.path == form.path
+    reference = query.pop("brouillon")
+    assert query == parse_qs(form.query), "Le récapitulatif a perdu son origine ou expose une valeur de formulaire."
+    assert len(reference) == 1 and re.fullmatch(r"[a-f0-9]{32}", reference[0])
 
 
 def assert_separated_access(visitor):
@@ -209,8 +346,7 @@ def assert_flow(client, route, values, field_to_correct, invalid_value, recap_te
 
     payload = error_form.credentials() | values
     _, review = client.expect(route, 303, payload)
-    form_parameters = parse_qs(urlsplit(route).query)
-    assert_draft_location(review, urlsplit(route).path, form_parameters["produit"][0], form_parameters["public"][0])
+    assert_draft_location(review, route)
     client.expect(route, 303, payload, review)
     client.expect(route, 409, payload | {field_to_correct: edit_value})
     first, _ = client.expect(review)
@@ -231,7 +367,7 @@ def assert_flow(client, route, values, field_to_correct, invalid_value, recap_te
         assert (edited.inputs | edited.options).get(field) == value, f"Ce champ n’a pas été repris à la modification : {field}."
     edit_payload = edited.credentials() | values | {field_to_correct: edit_value}
     _, revised_review = client.expect(edited.action, 303, edit_payload)
-    assert_draft_location(revised_review, urlsplit(route).path, form_parameters["produit"][0], form_parameters["public"][0])
+    assert_draft_location(revised_review, route)
     assert revised_review != review
     client.expect(edited.action, 303, edit_payload, revised_review)
     edited_page, _ = client.expect(revised_review + "&modifier=1")
@@ -244,6 +380,7 @@ def check_public_project(base, project, admin_credentials):
     database = project / ".local/admin-auth.sqlite"
     initial_database = database.read_bytes()
     visitor = Client(base)
+    assert_public_navigation(visitor)
     assert_offer_presentation(visitor)
     assert_assets(visitor)
     assert_separated_access(visitor)
@@ -253,12 +390,29 @@ def check_public_project(base, project, admin_credentials):
 
     day = datetime.now(timezone(timedelta(hours=-4))).date() + timedelta(days=30)
     family = {"date": day.isoformat(), "cavaliers": "2", "meneurs": "1", "visiteurs": "3"}
+    from_family_page = "/client-reservation.html?produit=chimen&depuis=rencontre"
+    form = ProjectForm(visitor.expect(from_family_page)[0])
+    _, review = visitor.expect(form.action, 303, form.credentials() | family)
+    assert parse_qs(urlsplit(review).query)["depuis"] == ["rencontre"]
+    review_links = PublicLinks(visitor.expect(review)[0])
+    review_links.assert_menu("/la-rencontre", "location")
+    assert review_links.breadcrumbs == ["/la-rencontre#preparer-la-visite", CATALOGUE + "?activite=chimen&depuis=rencontre"]
     group = {"date": day.isoformat(), "type_groupe": "maternelle", "enfants": "12",
              "accompagnateurs": "2", "moment": "matin"}
     assert_flow(visitor, FAMILY, family, "cavaliers", "-1",
                 ("Cavaliers", "Adultes meneurs", "Autres visiteurs", day.strftime("%d/%m/%Y")), "4")
     assert_flow(visitor, GROUP, group, "enfants", "0",
                 ("École maternelle", "Enfants", "Accompagnateurs de l’établissement", "Matin"), "14")
+    assert_flow(visitor, "/client-reservation.html?produit=balad&depuis=accueil",
+                {"date": day.isoformat(), "cavaliers": "3", "moment": "fin-journee", "aisance": "au-pas"},
+                "cavaliers", "0", ("Fin d’après-midi", "Les cavaliers sont à l’aise au pas"), "5")
+    assert_flow(visitor, "/client-groupes.html?produit=ti&depuis=activites",
+                {"date": day.isoformat(), "enfants": "7", "tranche_age": "4-12"},
+                "enfants", "0", ("De 4 à 12 ans", ">7</dd>"), "9")
+    assert_flow(visitor, "/client-groupes.html?produit=seminaire&depuis=groupes",
+                {"date": day.isoformat(), "type_organisation": "association", "participants": "10",
+                 "non_montants": "3", "objectifs": "Atelier fictif en équipe."},
+                "non_montants", "11", ("Association", "Atelier fictif en équipe.", ">3</dd>"), "4")
     assert_separated_access(visitor)
     assert database.read_bytes() == initial_database, "Une démarche publique a écrit dans SQLite."
 
@@ -280,7 +434,7 @@ def main():
         admin_credentials = helpers["create_test_project"](project, php, env)
         with helpers["serve"](project, php, env) as base:
             check_public_project(base, project, admin_credentials)
-    print("Recette HTTP réussie : catalogue, démarches famille et groupe, reprises, rejouabilité, séparation et médias.")
+    print("Recette HTTP réussie : cinq démarches fictives, reprises et modification de chaque récapitulatif, navigation contextuelle, séparation des sessions et médias.")
 
 
 if __name__ == "__main__":

@@ -17,6 +17,8 @@ get = navigation["get"]
 Client = helpers["Client"]
 PUBLIC = "/visite-village"
 INTERNAL = "/admin/visite-village"
+AURUM = "/visite-aurum"
+INTERNAL_AURUM = "/admin/visite-aurum"
 PLAN = "/admin/vue-haras"
 MODULES = ("/admin/visite/suivi.js", "/admin/visite/suiviDonnees.js")
 
@@ -39,7 +41,7 @@ def check_head(client, path, content_type, private=False):
 def check_visit(project, base, credentials):
     visitor = Client(base)
     before_public = snapshot(project)
-    for path, target in (("/", "/#infos-pratiques"), ("/client-vitrine.html", "/client-vitrine.html#parcours")):
+    for path, target in (("/", "/#infos-pratiques"), ("/client-vitrine.html", "/client-vitrine.html#parcours"), ("/plan-et-acces", "/plan-et-acces")):
         entry = get(visitor, path).link(PUBLIC)
         visit = get(visitor, entry)
         assert target in visit.links and "fictif" in visit.html.lower()
@@ -50,21 +52,37 @@ def check_visit(project, base, credentials):
         check_head(visitor, path, content_type)
         assert visitor.expect(path)[0].strip(), path
     visitor.expect(PUBLIC, 405, {"version": "2"})
+    visitor.expect(AURUM, 405, {"version": "2"})
+    for query, back in (("?depuis=pratique", "/plan-et-acces"), ("?depuis=accueil", "/#infos-pratiques"), ("", "/client-vitrine.html#parcours")):
+        body, _ = visitor.expect(AURUM + query, 503)
+        diagnostic = navigation["Page"](body)
+        assert back in diagnostic.links and PUBLIC + query in diagnostic.links
+        assert "reconstruit" in body
     assert snapshot(project) == before_public, "La visite publique a modifié la base."
-    for path in (INTERNAL, *MODULES):
+    for path in (INTERNAL, INTERNAL_AURUM, *MODULES):
         visitor.expect(path, 303, location=helpers["LOGIN"])
 
     admin = Client(base)
     admin.login(*credentials)
     coordination["create_people"](admin, project)
     colleague = coordination["login_colleague"](base, "manon.recette")
-    for path in (INTERNAL, *MODULES):
+    for path in (INTERNAL, INTERNAL_AURUM, *MODULES):
         colleague.expect(path, 403)
 
     before_admin = snapshot(project)
     zone_id = coordination["rows"](project, "SELECT min(id) FROM zone_plan")[0][0]
     origin = PLAN + "?zone=" + str(zone_id)
     entry = get(admin, origin).link(INTERNAL, retour=origin)
+    aurum_entry = get(admin, origin).link(INTERNAL_AURUM, retour=origin)
+    diagnostic = navigation["Page"](admin.expect(aurum_entry, 503)[0])
+    assert entry in diagnostic.links and origin in diagnostic.links
+    built = project / ".local/aurum"
+    built.mkdir()
+    for name in ("visite.html", "visite-public.html"):
+        (built / name).write_text("<html>{{KARUKERA_NONCE}}{{KARUKERA_RETURN}}", encoding="utf-8")
+    for client, route, fallback in ((visitor, AURUM, PUBLIC), (admin, aurum_entry, entry)):
+        body, _ = client.expect(route, 503)
+        assert "incomplet" in body and fallback in navigation["Page"](body).links
     page = get(admin, entry)
     assert origin in page.links and MODULES[0] in page.html, entry
     assert 'id="visite-suivi"' in page.html and "fictif" in page.html.lower()
@@ -73,13 +91,13 @@ def check_visit(project, base, credentials):
         check_head(admin, module, "text/javascript", private=True)
         source, _ = admin.expect(module)
         assert source.strip() and "<?php" not in source, module
-    for path in (INTERNAL, *MODULES):
+    for path in (INTERNAL, INTERNAL_AURUM, *MODULES):
         admin.expect(path, 405, {"action": "enregistrer"})
     assert snapshot(project) == before_admin, "Le suivi fictif a modifié la base métier."
 
     dashboard = get(admin, "/admin")
     admin.expect(helpers["LOGOUT"], 303, {"csrf": helpers["csrf"](dashboard.html)}, helpers["LOGIN"])
-    for path in (INTERNAL, *MODULES):
+    for path in (INTERNAL, INTERNAL_AURUM, *MODULES):
         admin.expect(path, 303, location=helpers["LOGIN"])
 
 

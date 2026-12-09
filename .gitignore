@@ -1,3 +1,5 @@
 /.local/
+/app/aurum/V0_BLENDER/REFERENCE_IGN/
+/app/aurum/VISITE_INTERACTIVE/node_modules/
 /php-local.stdout.log
 /php-local.stderr.log
