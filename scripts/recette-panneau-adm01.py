@@ -33,6 +33,31 @@ def contacts(client, db):
     client.expect(path, 409, correction | {"cle": "a" * 32})
     client.expect(path, 303, form | {"action": "archiver"}, path)
     assert path not in client.expect("/admin/contacts")[0] and path in client.expect("/admin/contacts?archives=1")[0]
+    retry = requests["Fields"](client.expect(new)[0]).payload | {
+        "action": "enregistrer", "nom": "Essai de rejeu", "courriel": "courriel-incomplet"}
+    _, target = client.expect(new, 303, retry)
+    for attempt in range(2):
+        rendered = client.expect(target)[0]
+        assert "Courriel à vérifier" in rendered and 'value="courriel-incomplet"' in rendered, attempt
+        if attempt == 0:
+            client.expect(new, 303, retry, target)
+    assert db.execute("SELECT COUNT(*),COUNT(courriel) FROM contact_version WHERE nom=?", (retry["nom"],)).fetchone() == (1, 0)
+    different = requests["Fields"](rendered).payload | {"action": "enregistrer", "telephone": "00000"}
+    del different["courriel"]
+    client.expect(target, 303, different, target)
+    client.expect(new, 303, retry, target)
+    rendered = client.expect(target)[0]
+    assert 'value="courriel-incomplet"' in rendered and 'value="00000"' in rendered
+    repaired = requests["Fields"](rendered).payload | {"action": "enregistrer", "courriel": "contact@example.test"}
+    client.expect(target, 303, repaired, target)
+    client.expect(new, 303, retry, target)
+    result = client.expect(target)[0]
+    assert 'value="contact@example.test"' in result and "Courriel à vérifier" not in result, "Correction légitime masquée par un ancien envoi"
+    assert db.execute("SELECT COUNT(*),COUNT(courriel) FROM contact_version WHERE nom=?", (retry["nom"],)).fetchone() == (3, 1)
+    client.expect(target, 303, requests["Fields"](result).payload | {"action": "archiver"}, target)
+    client.expect(new, 303, retry, target)
+    archived = client.expect(target)[0]
+    assert 'value="contact@example.test"' in archived and 'Courriel à vérifier' not in archived and 'Archivé' in archived
     print("Contacts HTTP/SQLite · capture sans nom, réessai, correction partielle, conflit et archives.")
 
 

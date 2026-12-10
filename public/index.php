@@ -94,6 +94,21 @@ try {
             'accueil' => ['/#infos-pratiques', 'Retour à l’accueil'],
             default => ['/client-vitrine.html#parcours', 'Retour aux activités'],
         };
+        $visitQuery = [];
+        if (($_GET['depuis'] ?? '') === 'catalogue') {
+            require_once dirname(__DIR__) . '/app/client-catalogue.php';
+            $offers = clientOffers();
+            $audience = $_GET['public'] ?? '';
+            $preview = $_GET['apercu'] ?? null;
+            if (in_array($audience, array_column($offers, 'public'), true)) {
+                $visitQuery['public'] = $audience;
+            }
+            if (is_string($preview) && isset($offers[$preview])
+                && (!isset($visitQuery['public']) || $offers[$preview]['public'] === $audience)) {
+                $visitQuery['apercu'] = $preview;
+            }
+            $visitReturn = '/client-vitrine.html' . ($visitQuery ? '?' . http_build_query($visitQuery) : '') . '#parcours';
+        }
         if ($path === '/visite-aurum' && aurumStudyEnabled()) {
             require dirname(__DIR__) . '/app/views/visite-aurum.php';
             exit;

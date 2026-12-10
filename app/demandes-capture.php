@@ -86,10 +86,14 @@ function demandeManquesCapture(array $fiche): array
         $manques['participants'] = 'Cavaliers à renseigner (nom, âge, poids, taille et niveau)';
     }
     foreach ($fiche['participants'] as $i => $row) {
+        $personne = $row['id'] ?? "bloc_$i";
         foreach (['nom'=>'Nom', 'age'=>'Âge', 'poids'=>'Poids', 'taille'=>'Taille', 'niveau'=>'Niveau'] as $champ => $label) {
             if ($row[$champ] === null) {
-                $manques["participants.{$row['id']}.$champ"] = $label . ' du cavalier ' . ($i + 1);
+                $manques["participants.$personne.$champ"] = $label . ' du cavalier ' . ($i + 1);
             }
+        }
+        if ($fiche['activite'] === 'balade_main' && empty($row['meneur_ref'])) {
+            $manques["participants.$personne.meneur_ref"] = 'Adulte meneur à désigner pour le cavalier ' . ($i + 1);
         }
     }
     return $manques;
@@ -135,7 +139,7 @@ function demandeFusionnerParticipantsCapture(array $actuels, mixed $patch, bool 
             $vus[$id] = true;
             foreach ($row as $champ => $valeur) {
                 if (!$manuel || (string) ($actuels[$index[$id]][$champ] ?? '') !== (is_scalar($valeur) ? (string) $valeur : '')) {
-                    unset($mentions[($adultes ? 'adultes_' : 'participants_') . $index[$id] . '_' . $champ]);
+                    unset($mentions["participation_{$id}_$champ"]);
                 }
             }
             $actuels[$index[$id]] = array_replace($actuels[$index[$id]], $row);
@@ -189,11 +193,13 @@ function demandePreparerCapture(PDO $db, ?array $dossier, array $patch, bool $ma
         unset($form['contact_id'], $form['contact_version_id']);
     }
     demandeAjusterHeuresCapture($form, $patch, $mentions);
+    $declarations = [];
     try {
         $values = demandeValider($form, $ancien['id'] ?? null, true);
     } catch (DemandeInvalide $invalides) {
         // Une déclaration inexploitable reste à vérifier. Les IDs, droits et contraintes de liens restent bloquants.
         foreach (array_keys($invalides->errors) as $champ) {
+            $cleMention = null;
             if (in_array($champ, ['contact_nom','telephone','courriel','activite','date_souhaitee','heure_arrivee','heure_souhaitee'], true)) {
                 if (!isset($form[$champ])) {
                     if ($champ === 'date_souhaitee') {
@@ -207,29 +213,34 @@ function demandePreparerCapture(PDO $db, ?array $dossier, array $patch, bool $ma
             } elseif (preg_match('/\A(participants|adultes)\.(\d+)\.(nom|age|poids|taille|niveau)\z/D', $champ, $m)) {
                 [, $groupe, $i, $attribut] = $m;
                 $brut = $form[$groupe][$i][$attribut];
-                $form[$groupe][$i][$attribut] = $ancien[$groupe][$i][$attribut] ?? null;
-                $cleMention = $groupe . '_' . $i . '_' . $attribut;
+                $personne = $form[$groupe][$i]['id'] ?? null;
+                $inscrits = array_column($ancien[$groupe] ?? [], null, 'id');
+                $form[$groupe][$i][$attribut] = $inscrits[$personne][$attribut] ?? null;
             } else {
                 throw $invalides;
             }
             if (!is_string($brut) && !is_int($brut)) {
                 throw $invalides;
             }
-            if (preg_match('/\A[^\p{Cc}]{1,500}\z/u', (string) $brut)) {
-                $mentions[$cleMention] = (string) $brut;
-            } elseif ($manuel) {
-                $mentions[$cleMention] = 'Valeur à ressaisir. ' . $invalides->errors[$champ];
+            $mention = (string) $brut;
+            if (!preg_match('/\A[^\p{Cc}]{1,500}\z/u', $mention)) {
+                if (!$manuel) throw $invalides;
+                $mention = 'Valeur à ressaisir. ' . $invalides->errors[$champ];
+            }
+            if ($cleMention !== null) {
+                $mentions[$cleMention] = $mention;
             } else {
-                throw $invalides;
+                // La ligne n'a parfois encore aucun ID. L'écriture transactionnelle lui en attribue un.
+                $declarations[$groupe][$i][$attribut] = $mention;
             }
         }
         demandeAjusterHeuresCapture($form, [], $mentions);
-        $values = demandeValider($form, $ancien['id'] ?? null, true);
+        $values = demandeValider($form, $ancien['id'] ?? null, true, $declarations['participants'] ?? []);
     }
     if (!$manuel && array_intersect(['contact_nom','courriel','telephone','contact_id'], array_keys($patch))) {
         demandeResoudreIdentiteCapture($db, $values, $mentions);
     }
-    return [$values, ['mentions' => $mentions, 'effectif_declare' => $effectif]];
+    return [$values, ['mentions' => $mentions, 'declarations' => $declarations, 'effectif_declare' => $effectif]];
 }
 
 /** Une heure sans date reste déclarée avec son rôle, indépendamment de l'agenda. */

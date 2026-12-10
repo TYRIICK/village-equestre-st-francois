@@ -64,7 +64,7 @@ verifierCapture($dossier['execution_status'] === 'created' && $dossier['completi
     && $dossier['contact_id'] === null && isset($dossier['mentions']['contact_identite'])
     && $dossier['courriel'] === null && $dossier['mentions']['courriel'] === 'illisible'
     && $dossier['heure_souhaitee'] === null && $dossier['mentions']['heure_souhaitee_sans_date'] === '09:00'
-    && $dossier['participants'][0]['poids'] === null && $dossier['mentions']['participants_0_poids'] === 'mal compris'
+    && $dossier['participants'][0]['poids'] === null && $dossier['mentions']["participation_{$cavalier}_poids"] === 'mal compris'
     && array_search($id, array_column(demandesSansHoraire($db),'id'), true) !== false, 'Déclarations et agenda');
 
 $modifie = $commande('b', ['date_souhaitee'=>'2026-12-12', 'participants'=>[['id'=>$cavalier,'poids'=>'72']],
@@ -80,6 +80,16 @@ verifierCapture(demandeFiche($db,$id)['participants'][0]['poids'] === '72', 'Con
 $efface = $commande('e', ['courriel'=>null], $id, 2);
 verifierCapture($efface['courriel'] === null && $efface['participants'][0]['poids'] === '72'
     && demandeContact($db, 1)['courriel'] === 'lina1@example.test', 'Effacement ciblé sur la demande');
+
+// Ancienne mention par position : le bloc peut avoir disparu avant la mise à niveau.
+$historique = $commande('2', ['participants' => [['nom' => 'Lina', 'poids' => '26']]]);
+$ancienneMention = ['participants_0_poids' => 'à peser'];
+coordinationQuery($db, 'UPDATE reservation SET mentions_declarees=? WHERE id=?',
+    [json_encode($ancienneMention, JSON_THROW_ON_ERROR), $historique['id']]);
+$relue = $commande('3', ['participants' => [['id' => $historique['participants'][0]['id'], 'poids' => '27']]], $historique['id'], 1);
+verifierCapture($relue['mentions'] === $ancienneMention
+    && str_contains(demandeLibelleMention('participants_0_poids', $relue), 'personne à vérifier'),
+    'Mention historique conservée sans attribution automatique au cavalier visible');
 
 // Panne après les écritures métier mais avant le reçu. Le même ordre peut être repris.
 $nb = $db->query('SELECT COUNT(*) FROM reservation')->fetchColumn();

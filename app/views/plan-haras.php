@@ -251,13 +251,21 @@ $placeList = static function (array $places, ?int $selectedId) use ($zoneUrl): v
 
         <section class="paper-panel plan-panel" aria-labelledby="titre-configurer">
           <h2 id="titre-configurer">Configurer l’installation</h2>
+          <?php if ($zoneConflict): ?>
+            <h3>Version enregistrée <?= (int) $zone['revision'] ?></h3>
+            <p>Nom enregistré · <?= escape($zone['nom']) ?></p>
+            <p>Contour enregistré · <?= escape($zone['contour'] === null ? 'À positionner' : json_encode($zone['contour'], JSON_THROW_ON_ERROR)) ?></p>
+            <p>Ressources enregistrées · <?= escape(implode(', ', array_column(array_merge($resources['equides'], $resources['equipements']), 'nom')) ?: 'Aucune') ?></p>
+            <h3>Votre proposition</h3>
+            <p>Comparez les deux versions puis enregistrez les valeurs à conserver.</p>
+          <?php endif; ?>
           <form method="post" action="<?= escape($selectedUrl) ?>" class="plan-editor form-grid">
             <?php $formFields('modifier_zone'); ?>
             <input type="hidden" name="zone_id" value="<?= $selectedId ?>">
-            <input type="hidden" name="revision" value="<?= (int) $zone['revision'] ?>">
+            <input type="hidden" name="revision" value="<?= $zoneConflict ? (int) $zone['revision'] : (int) $field('modifier_zone', 'revision', (string) $zone['revision']) ?>">
             <label class="span-all">Nom <input name="nom" maxlength="120" value="<?= escape($field('modifier_zone', 'nom', $zone['nom'])) ?>" required></label>
             <label class="span-all">Contour
-              <textarea name="contour" id="plan-points" rows="3" maxlength="4000" spellcheck="false" aria-describedby="plan-aide-contour"><?= escape($field('modifier_zone', 'contour', $zone['contour'] === null ? '' : json_encode($zone['contour'], JSON_THROW_ON_ERROR))) ?></textarea>
+              <textarea name="contour" id="plan-points" rows="3" maxlength="4000" spellcheck="false" aria-describedby="plan-aide-contour" <?= $zoneConflict ? 'data-proposition' : '' ?>><?= escape($field('modifier_zone', 'contour', $zone['contour'] === null ? '' : json_encode($zone['contour'], JSON_THROW_ON_ERROR))) ?></textarea>
             </label>
             <p id="plan-aide-contour" class="small-note span-all">Tracez au moins trois points sur le plan, ou saisissez les couples normalisés de 0 à 1. Un champ vide place la zone dans « À positionner ».</p>
             <?php foreach (['equides' => 'Montures liées', 'equipements' => 'Équipements liés'] as $kind => $label): ?>
@@ -277,7 +285,7 @@ $placeList = static function (array $places, ?int $selectedId) use ($zoneUrl): v
                 <?php endif; ?>
               </fieldset>
             <?php endforeach; ?>
-            <div class="actions span-all"><button type="submit" class="btn solid">Enregistrer l’installation</button></div>
+            <div class="actions span-all"><button type="submit" class="btn solid"><?= $zoneConflict ? 'Enregistrer sur la version ' . (int) $zone['revision'] : 'Enregistrer l’installation' ?></button></div>
           </form>
         </section>
       </div>

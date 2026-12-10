@@ -5,6 +5,7 @@ require_once __DIR__ . '/coordination-data.php';
 
 const SEANCE_CHAMPS = ['titre'=>'Intitulé', 'date_prevue'=>'Date envisagée', 'heure_debut'=>'Heure de début',
     'heure_fin'=>'Heure de fin', 'notes'=>'Notes de préparation'];
+const SEANCE_POINTS_A_REVOIR = SEANCE_CHAMPS + ['chronologie' => 'Chronologie à revoir · la fin doit suivre le début'];
 
 function seanceFiche(PDO $db, int $id): ?array
 {
@@ -13,8 +14,12 @@ function seanceFiche(PDO $db, int $id): ?array
 
 function seanceManques(array $row): array
 {
-    return array_values(array_filter(['titre','date_prevue','heure_debut','heure_fin'],
-        static fn(string $champ): bool => ($row[$champ] ?? '') === ''));
+    $missing = array_filter(['titre','date_prevue','heure_debut','heure_fin'],
+        static fn(string $champ): bool => ($row[$champ] ?? '') === '');
+    if (!empty($row['heure_debut']) && !empty($row['heure_fin']) && $row['heure_fin'] <= $row['heure_debut']) {
+        $missing[] = 'chronologie';
+    }
+    return array_values($missing);
 }
 
 function seanceValiderPatch(array $patch): array

@@ -76,7 +76,7 @@ function dashboardActivity(PDO $db, array $period): array
     return [$range, $series];
 }
 
-function dashboardData(PDO $db, DateTimeImmutable $now, array $period, ?string $detail, int $page): array
+function dashboardData(PDO $db, DateTimeImmutable $now, array $period, ?string $detail, int $page, array $work = []): array
 {
     $today = $now->format('Y-m-d');
     [$range, $series] = dashboardActivity($db, $period);
@@ -129,7 +129,7 @@ function dashboardData(PDO $db, DateTimeImmutable $now, array $period, ?string $
             $parameters)->fetchAll();
         $items = compact('title', 'records', 'count', 'pages', 'page', 'link');
     }
-    $queue = adminTravail($db, $now);
+    $queue = adminTravail($db, $now, $work, false);
     return compact('series', 'kinds', 'staffWork', 'items', 'queue');
 }
 
@@ -150,7 +150,7 @@ function renderDashboard(array $modules): void
     $page = max(1, (int) filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT));
     $db->beginTransaction();
     try {
-        $dashboard = dashboardData($db, $now, $period, $detail, $page);
+        $dashboard = dashboardData($db, $now, $period, $detail, $page, $_GET);
         $db->commit();
     } catch (Throwable $exception) {
         $db->rollBack();

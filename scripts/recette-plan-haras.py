@@ -1,6 +1,8 @@
 """Vérifie la vue du haras sur une copie locale jetable."""
 
 import argparse
+import base64
+from contextlib import closing
 from datetime import datetime, timedelta, timezone
 from html import escape
 import json
@@ -84,7 +86,54 @@ def position_zone(admin, project, detail, zone_id, name, equine, equipment):
     return points
 
 
-def check_plan(project, php, env, admin_credentials):
+def check_browser_conflict(project, base, credentials, admin, detail, zone_id):
+    root = Path(__file__).resolve().parents[1]
+    quality = runpy.run_path(str(root / "prototype/controle_qualite.py"))
+    goto = runpy.run_path(str(root / "scripts/recette-client-chromium.py"))["goto"]
+    with quality["browser_endpoint"](None) as endpoint:
+        b = quality["Browser"](endpoint, base + "/")
+        with closing(b.ws):
+            goto(b, LOGIN)
+            b.set("[name=username]", credentials[0])
+            b.set("[name=password]", credentials[1])
+            b.click("main button[type=submit]")
+            b.until("location.pathname==='/admin'")
+            background = project / ".local/plan-haras/fond-aerien-detail.jpg"
+            background.parent.mkdir(exist_ok=True)
+            jpeg = b.js("document.createElement('canvas').toDataURL('image/jpeg').split(',')[1]")
+            background.write_bytes(base64.b64decode(jpeg))
+            assert 'id="plan-brouillon"' in admin.expect(detail)[0], "Fond fictif absent du plan servi"
+            goto(b, detail)
+            editor = "form:has(input[value=modifier_zone])"
+            b.set(editor + " [name=nom]", "Tracé proposé dans Chrome")
+            contour = "[[0,0],[1,0],[1,1]]"
+            b.set("#plan-points", contour)
+            b.click(editor + " [name='equides[]']")
+            b.click(editor + " [name='equipements[]']")
+            server = {"action": "modifier_zone", "csrf": csrf(admin.expect(detail)[0]), "zone_id": zone_id,
+                      "revision": 4, "nom": "Version concurrente", "contour": "[[0,0],[1,0],[0,1]]"}
+            admin.expect(detail, 303, server, detail)
+            b.click(editor + " button[type=submit]")
+            b.until("!!document.querySelector('#plan-points[data-proposition]') && document.readyState==='complete'")
+            b.check("document.querySelector('#plan-brouillon').getAttribute('points')==='0,0 1600,0 1600,1234'",
+                    "Le calque affiche les trois sommets proposés")
+            b.check("document.querySelector('.plan-zone.is-selected polygon').getAttribute('points').endsWith('0.000,1234.000')",
+                    "Le calque enregistré garde le contour concurrent")
+            b.check("document.querySelector('[name=\"equides[]\"]').checked && !document.querySelector('[name=\"equipements[]\"]').checked",
+                    "Les deux sélections de ressources restent celles proposées")
+            b.check("document.querySelector('#plan-points').value===" + json.dumps(contour),
+                    "Le contour reste saisissable après le conflit")
+            assert rows(project, "SELECT nom,revision FROM zone_plan WHERE id=?", (zone_id,)) == [("Version concurrente", 5)]
+            b.click(editor + " button[type=submit]")
+            b.until("document.querySelector('#titre-zone')?.textContent.includes('Tracé proposé dans Chrome')")
+            assert rows(project, "SELECT nom,contour,revision FROM zone_plan WHERE id=?", (zone_id,)) == [
+                ("Tracé proposé dans Chrome", contour, 6)]
+            assert rows(project, "SELECT COUNT(*) FROM zone_plan_equide WHERE zone_id=?", (zone_id,)) == [(1,)]
+            assert rows(project, "SELECT COUNT(*) FROM zone_plan_equipement WHERE zone_id=?", (zone_id,)) == [(0,)]
+            print("Chrome · conflit de contour, deux calques, choix des ressources, reprise explicite et relecture SQLite.")
+
+
+def check_plan(project, php, env, admin_credentials, browser=False):
     title = "Vérifier la zone de recette"
     report = "Tour de la zone réalisé et consigné"
     day = datetime.now(timezone(timedelta(hours=-4))).date().isoformat()
@@ -156,20 +205,43 @@ def check_plan(project, php, env, admin_credentials):
         zone_page, _ = admin.expect(detail)
         assert "Contour enregistré" in zone_page and report in zone_page and old_title in zone_page
         assert json.loads(rows(project, "SELECT contour FROM zone_plan WHERE id = ?", (zone_id,))[0][0]) == points
+        second = Client(base)
+        second.login(*admin_credentials)
+        second_page = second.expect(detail)[0]
+        assert 'name="revision" value="2"' in second_page
+        proposal = {"action": "modifier_zone", "csrf": csrf(second_page), "zone_id": zone_id, "revision": 2,
+                    "nom": "Deuxième proposition", "contour": "[[0,0],[1,0],[1,1]]", "equipements[]": equipment}
+        admin.expect(detail, 303, proposal | {"csrf": csrf(zone_page), "nom": "Premier nom retenu",
+                                             "contour": json.dumps(points), "equides[]": equine}, detail)
+        conflict = second.expect(detail, 409, proposal)[0]
+        assert 'value="Deuxième proposition"' in conflict and proposal["contour"] in conflict, "Proposition perdue sur 409"
+        assert "Premier nom retenu" in conflict and "Enregistrer sur la version 3" in conflict
+        assert 'name="revision" value="3"' in conflict
+        assert re.search(fr'name="equipements\[\]" value="{equipment}"\s+checked', conflict)
+        assert not re.search(fr'name="equides\[\]" value="{equine}"\s+checked', conflict)
+        assert rows(project, "SELECT nom,revision FROM zone_plan WHERE id=?", (zone_id,)) == [("Premier nom retenu", 3)]
+        second.expect(detail, 303, proposal | {"csrf": csrf(conflict), "revision": 3}, detail)
+        assert rows(project, "SELECT nom,contour,revision FROM zone_plan WHERE id=?", (zone_id,)) == [
+            ("Deuxième proposition", proposal["contour"], 4)]
+        assert not rows(project, "SELECT equide_id FROM zone_plan_equide WHERE zone_id=?", (zone_id,))
         assert rows(project, "PRAGMA foreign_key_check") == []
+        if browser:
+            check_browser_conflict(project, base, admin_credentials, admin, detail, zone_id)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--php", type=Path, default=Path("C:/wamp64/bin/php/php8.4.28/php.exe"))
-    executable = parser.parse_args().php.resolve()
+    parser.add_argument("--navigateur", action="store_true", help="Vérifier le conflit et sa reprise dans Chromium.")
+    args = parser.parse_args()
+    executable = args.php.resolve()
     php = [str(executable), "-n", "-d", f"extension_dir={executable.parent / 'ext'}", "-d", "extension=pdo_sqlite"]
     env = {**os.environ, "KARUKERA_ENV": "local"}
     with TemporaryDirectory(prefix="karukera-plan-") as directory:
         project = Path(directory)
         credentials = helpers["create_test_project"](project, php, env)
         try:
-            check_plan(project, php, env, credentials)
+            check_plan(project, php, env, credentials, args.navigateur)
         except Exception:
             log = project / "php.log"
             if log.is_file():

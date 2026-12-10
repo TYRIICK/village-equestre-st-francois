@@ -94,10 +94,8 @@ function checkCredentials(PDO $db, string $username, string $password): ?array
 
 function localSessionName(string $name): string
 {
-    if (getenv('KARUKERA_AURUM_LOCAL_DEMO') !== '1') {
-        return $name;
-    }
-    return $name . '_AURUM_' . substr(hash('sha256', localDirectory()), 0, 12);
+    $profile = getenv('KARUKERA_AURUM_LOCAL_DEMO') === '1' ? '_AURUM_' : '_';
+    return $name . $profile . substr(hash('sha256', localDirectory()), 0, 12);
 }
 
 function startAdminSession(): void

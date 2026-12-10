@@ -60,6 +60,63 @@ observer(!isset($p['actions'][0]['resultat']['champs']['nom']) && $p['actions'][
     && $p['actions'][0]['resultat']['champs']['passeport_note'] === 'passeport à fournir'
     && (int)$db->query('SELECT count(*) FROM equide_piece')->fetchColumn() === 0,'ADM-T09/T11 — âge sans identité et mention de document');
 $confirmer($preparer('Crée un cheval nommé Tango Exemple.'),[1]);
+foreach (['Modifie la monture Tango Exemple, pardon Tango, elle pèse 450 kilos.',
+    'Modifie la monture n° 1 et la monture n° 2, elle pèse 450 kilos.',
+    'Modifie la monture n° 1, non la n° 2, poids 450 kilos.',
+    'Modifie la séance n° 1 ou la séance n° 2, demain à 12 h.'] as $texte) {
+    $ambigu = $preparer($texte);
+    observer($ambigu['actions'][0]['etat'] === 'indisponible', 'Identités concurrentes dans la dictée');
+    attendreRefus(CoordinationConflit::class, fn() => $confirmer($ambigu,[1]));
+}
+$lot = $preparer('Crée une monture Tango Exemple puis modifie la monture Tango Exemple, poids 400 kg.');
+observer($lot['actions'][1]['etat'] === 'a_preciser', 'Homonymie entre création et registre');
+$ancien = $preparer('Crée une monture Version.');
+coordinationQuery($db, "UPDATE dictee_proposition SET profil=? WHERE id=?", [str_repeat('0',64),$ancien['id']]);
+attendreRefus(CoordinationConflit::class, fn() => $confirmer($ancien,[1]));
+$unique = $confirmer($preparer('Crée une monture Lagune.'),[1])['actions'][0]['resultat']['id'];
+$db->exec("INSERT INTO equide(nom) VALUES('St'),('St. Elmo')");
+$ponctue = (int) $db->lastInsertId();
+$p = $preparer('Modifie la monture St. Elmo, poids 450 kilos.');
+observer($p['actions'][0]['cible'] === $ponctue && $confirmer($p,[1])['actions'][0]['resultat']['id'] === $ponctue,
+    'Point dans le nom composé de la monture');
+observer($db->query("SELECT poids_kg FROM equide WHERE nom='St'")->fetchColumn() === null
+    && $db->query("SELECT poids_kg FROM equide WHERE nom='St. Elmo'")->fetchColumn() == 450, 'Poids relus sur les deux identités');
+$db->exec("INSERT INTO equide(nom) VALUES('Echo'),('Echo, Junior'),('Or'),('Or de type Argent')");
+foreach (['Echo, Junior', 'Or de type Argent'] as $nom) {
+    $p = $preparer("Modifie la monture $nom, poids 450 kilos.");
+    observer(!$p['actions'][0]['cible'], 'Aucune fiche sélectionnée sur désignation susceptible de tronquer un nom');
+    attendreRefus(CoordinationConflit::class, fn() => $confirmer($p,[1]));
+}
+observer($db->query("SELECT COUNT(poids_kg)+COUNT(type_equide) FROM equide WHERE nom IN ('Echo','Echo, Junior','Or','Or de type Argent')")->fetchColumn() === 0,
+    'Deux paires intactes après désignation ambiguë');
+$type = $confirmer($preparer('Modifie la monture Or de type poney.'), [1]);
+observer($type['actions'][0]['resultat']['champs']['type_equide'] === 'poney'
+    && $db->query("SELECT type_equide FROM equide WHERE nom='Or de type Argent'")->fetchColumn() === null,
+    'Attribut explicite accepté en l’absence de nom concurrent dans la désignation');
+$avantAjout = $preparer('Modifie la monture Or de type Bai, poids 452 kilos.');
+$db->exec("INSERT INTO equide(nom) VALUES('Or de type Bai')");
+observer($confirmer($avantAjout,[1])['actions'][0]['etat'] === 'conflit'
+    && $db->query("SELECT COUNT(poids_kg) FROM equide WHERE nom IN ('Or','Or de type Bai')")->fetchColumn() === 0,
+    'Un nom complet apparu pendant la relecture protège les deux fiches');
+foreach (["Modifie la monture n° $unique Tango, poids 450 kg.",
+    'Modifie la monture Lagune, Tango Exemple, poids 450 kg.'] as $texte) {
+    $ambigu = $preparer($texte);
+    observer(!$ambigu['actions'][0]['cible'], 'Seconde désignation sans conjonction');
+    attendreRefus(CoordinationConflit::class, fn() => $confirmer($ambigu,[1]));
+}
+$preview = $preparer('Modifie la monture Lagune, passeport à fournir lundi ou mardi.');
+observer($preview['actions'][0]['cible'] === $unique && $preview['actions'][0]['etat'] === 'prete',
+    'Alternative de date dans une note sur une monture identifiée');
+$homonyme = $confirmer($preparer('Crée une monture Lagune.'),[1])['actions'][0]['resultat']['id'];
+$conflit = $confirmer($preview,[1]);
+observer($conflit['actions'][0]['etat'] === 'conflit' && $db->query("SELECT count(passeport_note) FROM equide WHERE nom='Lagune'")->fetchColumn() === 0,
+    'Homonyme créé pendant la relecture, aucune écriture');
+$choix = $reviser($conflit,1,[]);
+observer($choix['actions'][0]['etat'] === 'a_preciser' && array_column($choix['actions'][0]['choix'],'id') === [$unique,$homonyme],
+    'Actualisation des correspondances à choisir');
+$cible = $reviser($choix,1,[],$homonyme);
+observer($confirmer($cible,[1])['actions'][0]['resultat']['id'] === $homonyme
+    && $db->query("SELECT passeport_note FROM equide WHERE id=$unique")->fetchColumn() === null, 'Choix explicite par identifiant');
 $p = $preparer('Modifie la monture Tango Exemple, poids 420 kg puis ajoute Paul dans l’équipe, sa fonction c’est l’entretien.');
 observer(count($p['actions'][0]['choix']) === 2 && $p['actions'][0]['etat'] === 'a_preciser'
     && $p['actions'][1]['champs'] === ['nom'=>'Paul','fonction'=>'entretien'],'ADM-T17/T20 — homonymes et autre domaine');

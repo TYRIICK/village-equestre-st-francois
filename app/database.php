@@ -35,6 +35,7 @@ function migrateLocalDatabase(PDO $db): void
         21 => '021-propositions-admin.sql',
         22 => '022-precisions-registres.sql',
         23 => '023-seances-preparation.sql',
+        24 => '024-file-demandes.sql',
     ];
     $latest = array_key_last($migrations);
     $installed = (int) $db->query('PRAGMA user_version')->fetchColumn();

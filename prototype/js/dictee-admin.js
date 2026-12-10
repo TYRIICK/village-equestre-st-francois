@@ -128,9 +128,11 @@
       const avant = a.avant?.[cle];
       if ((cle === "participants" || cle === "adultes") && Array.isArray(valeur)) {
         const precedent = Array.isArray(avant) ? avant : [];
+        let dernierRang = precedent.length;
         for (const [index,personne] of valeur.entries()) {
           const position = personne.id == null ? -1 : precedent.findIndex(p => p.id === personne.id);
-          const rang = position < 0 ? index + 1 : position + 1;
+          let rang = index + 1;
+          if (modification) rang = position < 0 ? ++dernierRang : position + 1;
           const titre = (cle === "adultes" ? "Adulte " : "Cavalier ") + rang;
           const champsPersonne = {nom:"Nom",age:"Âge (ans)",poids:"Poids (kg)",taille:"Taille (cm)",niveau:"Niveau"};
           for (const [champ,label] of Object.entries(champsPersonne)) {
@@ -222,7 +224,7 @@
       const badge = element("span", r ? r.statut : a.statut_attendu, element("p", null, article));
       badge.className = "adm-badge";
       if (a.etat === "conflit" || a.etat === "erreur") badge.dataset.tone = "danger";
-      else if (a.etat === "a_preciser" || a.manques?.length || (r?.statut || a.statut_attendu || "").includes("à compléter")) badge.dataset.tone = "warning";
+      else if (a.etat === "a_preciser" || (r ? r.manques : a.manques)?.length || (r?.statut || a.statut_attendu || "").includes("à compléter")) badge.dataset.tone = "warning";
       else if (r) badge.dataset.tone = "success";
       if (a.simulation) champsAffiches(article,a.simulation,a,false);
       champsAffiches(article, r ? r.champs : a.champs, a, !r && a.operation === "modifier");
@@ -235,10 +237,11 @@
         const lien = element("a", "Ouvrir la fiche", actions);
         lien.href = r.url;
         lien.className = "btn outline";
-        bouton(actions,"Compléter maintenant", () => traiter("Lecture de la fiche…", async () => {
+        const incomplete = r.completude === "À compléter";
+        bouton(actions,incomplete ? "Compléter maintenant" : "Modifier la fiche", () => traiter("Lecture de la fiche…", async () => {
           proposition = await appeler("complement",{...ref(),numero:a.id});
           edits.clear(); deselection.clear();
-          afficher(); informer("Complétez la fiche puis vérifiez votre correction.");
+          afficher(); informer(incomplete ? "Complétez la fiche puis vérifiez votre correction." : "Modifiez les champs puis vérifiez votre correction.");
         }));
       } else if (a.etat !== "indisponible") {
         if (a.etat === "prete") {

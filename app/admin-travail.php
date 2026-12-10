@@ -14,8 +14,8 @@ const ADMIN_TRAVAIL_FILTRES = [
 
 const ADMIN_ENTRETIEN_DOMAINES = ['chevaux' => 'Chevaux', 'materiel' => 'Matériel', 'terrain' => 'Terrain'];
 
-/** Un objet figure une fois dans la liste et peut répondre à plusieurs filtres. */
-function adminTravail(PDO $db, DateTimeImmutable $now): array
+/** Les registres internes gardent leurs propres règles de préparation. */
+function adminTravailInterne(PDO $db, DateTimeImmutable $now): array
 {
     $day = $now->format('Y-m-d');
     $queue = [];
@@ -63,22 +63,6 @@ function adminTravail(PDO $db, DateTimeImmutable $now): array
             'filters' => ['signalements', 'attente'], 'status' => 'Signalement',
         ];
     }
-    $activities = demandeActivites();
-    foreach (demandesParPeriode($db, "r.statut = 'demande'", [], null) as $request) {
-        $filters = ['demandes', 'attente'];
-        if (!$request['contact_nom'] || !$request['activite'] || !$request['date_souhaitee']
-            || !$request['heure_souhaitee'] || !$request['nb_participants'] || $request['nb_incomplets']
-            || $request['nb_sans_meneur'] || $request['sans_coordonnees'] || $request['mentions_a_verifier']) {
-            $filters[] = 'completer';
-        }
-        $queue[] = [
-            'title' => 'Demande n° ' . $request['id'] . ($request['contact_nom'] ? ' · ' . $request['contact_nom'] : ''),
-            'detail' => $activities[$request['activite']] ?? 'Activité à préciser',
-            'href' => '/admin/demandes/fiche?id=' . $request['id'], 'action' => 'Ouvrir le dossier',
-            'domain' => 'demandes', 'date' => $request['date_souhaitee'], 'date_label' => 'Date souhaitée',
-            'person' => $request['moniteur_nom'], 'filters' => $filters, 'status' => 'Demande provisoire',
-        ];
-    }
     foreach (['equide' => ['chevaux', 'Monture', '/admin/montures/'],
         'collaborateur' => ['equipe', 'Collaborateur', '/admin/coordination/collaborateur?id=']] as $table => [$domain, $label, $href]) {
         foreach (coordinationQuery($db, "SELECT id, nom FROM $table WHERE archive_le IS NULL AND a_completer = 1 ORDER BY id") as $row) {
@@ -90,22 +74,107 @@ function adminTravail(PDO $db, DateTimeImmutable $now): array
         $missing = seanceManques($seance);
         if (!$missing) continue;
         $queue[] = ['title' => $seance['titre'] ?? 'Séance n° ' . $seance['id'], 'domain' => 'seances',
-            'detail' => implode(', ', array_map(static fn(string $champ): string => SEANCE_CHAMPS[$champ], $missing)),
+            'detail' => implode(', ', array_map(static fn(string $champ): string => SEANCE_POINTS_A_REVOIR[$champ], $missing)),
             'href' => '/admin/seances?id=' . $seance['id'], 'action' => 'Ouvrir la préparation',
             'status' => 'Brouillon de séance', 'filters' => ['completer'], 'date' => $seance['date_prevue'],
             'date_label' => 'Date envisagée'];
     }
-    $order = array_keys(ADMIN_TRAVAIL_FILTRES);
-    $rank = static fn(array $item): int => (int) array_key_first(array_intersect($order, $item['filters']));
-    usort($queue, static fn(array $a, array $b): int => [$rank($a), $a['date'] ?? '9999', $a['href']]
-        <=> [$rank($b), $b['date'] ?? '9999', $b['href']]);
     return $queue;
 }
 
-function adminTravailSelection(array $queue, string $filter, bool $showResults, string $entretien = ''): array
+/** Même prédicat pour les compteurs, le filtre et les badges de chaque ligne. */
+const ADMIN_TRAVAIL_DEMANDES_SQL = "
+    SELECT r.id, r.date_souhaitee, r.activite, r.moniteur_id,
+        CASE WHEN r.capture_progressive = 1 THEN r.contact_nom_declare ELSE v.nom END contact_nom,
+        CASE WHEN
+            coalesce(CASE WHEN r.capture_progressive = 1 THEN r.contact_nom_declare ELSE v.nom END,'') IN ('','0')
+            OR (CASE WHEN r.capture_progressive = 1 THEN coalesce(r.telephone_declare,r.courriel_declare)
+                    ELSE coalesce(v.telephone,v.courriel) END) IS NULL
+            OR coalesce(r.activite,'') IN ('','0') OR coalesce(r.date_souhaitee,'') IN ('','0')
+            OR coalesce(r.heure_souhaitee,'') IN ('','0')
+            OR EXISTS (SELECT 1 FROM json_each(r.mentions_declarees))
+            OR NOT EXISTS (SELECT 1 FROM participation p WHERE p.reservation_id=r.id AND p.role='cavalier')
+            OR EXISTS (SELECT 1 FROM participation p WHERE p.reservation_id=r.id AND p.role='cavalier'
+                AND (p.nom IS NULL OR p.age_ans IS NULL OR p.poids_g IS NULL OR p.taille_milli_cm IS NULL
+                    OR p.niveau IS NULL OR (r.activite='balade_main' AND p.meneur_id IS NULL)))
+            THEN 1 ELSE 0 END incomplet
+    FROM reservation r LEFT JOIN contact_version v ON v.id=r.contact_version_id
+    WHERE r.archivee_le IS NULL AND r.statut='demande'";
+
+function adminTravailDemandesPage(PDO $db, bool $incompleteOnly, int $offset, int $limit): array
 {
-    return array_values(array_filter($queue, static fn(array $item): bool =>
-        ($entretien === '' || ($item['entretien'] ?? null) === $entretien) && ($filter === ''
-        ? ($showResults || !in_array('resultats', $item['filters'], true))
-        : in_array($filter, $item['filters'], true))));
+    $selection = $incompleteOnly ? 'WHERE d.incomplet=1' : '';
+    $requests = coordinationQuery($db, 'SELECT d.*, coalesce(c.nom, \'Collaborateur n° \'||c.id) moniteur_nom
+        FROM (' . ADMIN_TRAVAIL_DEMANDES_SQL . ") d LEFT JOIN collaborateur c ON c.id=d.moniteur_id
+        $selection ORDER BY coalesce(d.date_souhaitee, '9999'), CAST(d.id AS TEXT) LIMIT ? OFFSET ?", [$limit, $offset]);
+    $activities = demandeActivites();
+    $rows = [];
+    foreach ($requests as $request) {
+        $filters = ['demandes', 'attente'];
+        if ($request['incomplet']) $filters[] = 'completer';
+        $rows[] = [
+            'title' => 'Demande n° ' . $request['id'] . ($request['contact_nom'] ? ' · ' . $request['contact_nom'] : ''),
+            'detail' => $activities[$request['activite']] ?? 'Activité à préciser',
+            'href' => '/admin/demandes/fiche?id=' . $request['id'], 'action' => 'Ouvrir le dossier',
+            'domain' => 'demandes', 'date' => $request['date_souhaitee'], 'date_label' => 'Date souhaitée',
+            'person' => $request['moniteur_nom'], 'filters' => $filters, 'status' => 'Demande provisoire',
+        ];
+    }
+    return $rows;
+}
+
+/** Une demande est toujours classée au rang « demandes », entre deux groupes de lignes internes.
+ *  Les trois groupes sont paginés ensemble, y compris si une page chevauche leurs frontières. */
+function adminTravail(PDO $db, DateTimeImmutable $now, array $input, bool $todayView): array
+{
+    $filter = $input['decision'] ?? '';
+    $filter = is_string($filter) && isset(ADMIN_TRAVAIL_FILTRES[$filter]) ? $filter : '';
+    if (!$todayView && $filter === 'resultats') $filter = '';
+    $maintenance = $input['entretien'] ?? '';
+    $maintenance = is_string($maintenance) && isset(ADMIN_ENTRETIEN_DOMAINES[$maintenance]) ? $maintenance : '';
+    $ranks = array_flip(array_keys(ADMIN_TRAVAIL_FILTRES));
+    $counts = array_fill_keys(['', ...array_keys($ranks)], 0);
+    $domains = [];
+    $before = $after = [];
+    foreach (adminTravailInterne($db, $now) as $item) {
+        $states = $item['filters'];
+        $visible = $todayView || !in_array('resultats', $states, true);
+        $selected = $filter === '' ? $visible : in_array($filter, $states, true);
+        $domain = $item['entretien'] ?? null;
+        if ($selected && $domain !== null) $domains[$domain] = ($domains[$domain] ?? 0) + 1;
+        if ($maintenance !== '' && $maintenance !== $domain) continue;
+        if ($visible) $counts['']++;
+        foreach ($states as $state) $counts[$state]++;
+        if (!$selected) continue;
+        $item['rank'] = min(array_map(static fn(string $state): int => $ranks[$state], $states));
+        if ($item['rank'] < $ranks['demandes']) $before[] = $item;
+        else $after[] = $item;
+    }
+    $requestCount = 0;
+    if ($maintenance === '') {
+        $totals = $db->query('SELECT count(*) n, coalesce(sum(incomplet),0) manques FROM ('
+            . ADMIN_TRAVAIL_DEMANDES_SQL . ')')->fetch(PDO::FETCH_ASSOC);
+        foreach (['', 'demandes', 'attente'] as $state) $counts[$state] += (int)$totals['n'];
+        $counts['completer'] += (int)$totals['manques'];
+        $requestCount = match ($filter) {
+            '', 'demandes', 'attente' => (int)$totals['n'],
+            'completer' => (int)$totals['manques'],
+            default => 0,
+        };
+    }
+    $compare = static fn(array $a, array $b): int => [$a['rank'], $a['date'] ?? '9999', $a['href']]
+        <=> [$b['rank'], $b['date'] ?? '9999', $b['href']];
+    usort($before, $compare);
+    usort($after, $compare);
+    $size = $todayView ? 25 : 8;
+    $pages = max(1, (int)ceil($counts[$filter] / $size));
+    $page = min($pages, max(1, (int)filter_var($input['liste'] ?? 1, FILTER_VALIDATE_INT)));
+    $offset = ($page - 1) * $size;
+    $rows = array_slice($before, $offset, $size);
+    $offset = max(0, $offset - count($before));
+    if ($offset < $requestCount && count($rows) < $size) {
+        array_push($rows, ...adminTravailDemandesPage($db, $filter === 'completer', $offset, $size - count($rows)));
+    }
+    array_push($rows, ...array_slice($after, max(0, $offset - $requestCount), $size - count($rows)));
+    return compact('filter', 'maintenance', 'counts', 'domains', 'rows', 'page', 'pages');
 }

@@ -1,15 +1,6 @@
 <?php
-$workFilter = $_GET['decision'] ?? '';
-$workFilter = is_string($workFilter) && isset(ADMIN_TRAVAIL_FILTRES[$workFilter]) ? $workFilter : '';
-if (!$todayView && $workFilter === 'resultats') $workFilter = '';
-$maintenance = $_GET['entretien'] ?? '';
-$maintenance = is_string($maintenance) && isset(ADMIN_ENTRETIEN_DOMAINES[$maintenance]) ? $maintenance : '';
-$selection = adminTravailSelection($queue, $workFilter, $todayView);
-$domainCounts = array_count_values(array_column($selection, 'entretien'));
-$workRows = $maintenance === '' ? $selection : adminTravailSelection($selection, $workFilter, $todayView, $maintenance);
-$workPageSize = $todayView ? 25 : 8;
-$workPages = max(1, (int) ceil(count($workRows) / $workPageSize));
-$workPage = min($workPages, max(1, (int) filter_var($_GET['liste'] ?? 1, FILTER_VALIDATE_INT)));
+['filter' => $workFilter, 'maintenance' => $maintenance, 'domains' => $domainCounts,
+    'rows' => $workRows, 'page' => $workPage, 'pages' => $workPages] = $queue;
 $workLink = static function (string $filter, int $page = 1, ?string $domain = null) use ($workContext, $maintenance): string {
     [$path, $query] = array_pad(explode('?', explode('#', $workContext, 2)[0], 2), 2, '');
     parse_str($query, $fields);
@@ -31,7 +22,7 @@ $workStates = ['urgences' => ['Urgent', 'danger'], 'retards' => ['En retard', 'd
   <nav aria-label="Filtrer les décisions du jour" class="adm-work-filters">
     <?php foreach (['' => 'Tout afficher', ...ADMIN_TRAVAIL_FILTRES] as $filter => $label):
         if (!$todayView && $filter === 'resultats') continue;
-        $count = count(adminTravailSelection($queue, $filter, $todayView, $maintenance));
+        $count = $queue['counts'][$filter];
         if (!$count && $filter !== $workFilter && !$todayView) continue; ?>
       <a href="<?= escape($workLink($filter) . ($todayView ? '' : '#travail')) ?>"
         <?= $workFilter === $filter ? 'aria-current="page"' : '' ?>><?= escape($label) ?> <span><?= $count ?></span></a>
@@ -50,7 +41,7 @@ $workStates = ['urgences' => ['Urgent', 'danger'], 'retards' => ['En retard', 'd
   <?php endif; ?>
   <?php if (!$workRows): ?><p class="plain-empty">Aucun élément dans cette sélection.</p><?php endif; ?>
   <ul class="adm-work-list">
-  <?php foreach (array_slice($workRows, ($workPage - 1) * $workPageSize, $workPageSize) as $item): ?>
+  <?php foreach ($workRows as $item): ?>
     <li class="adm-work-row" data-domain="<?= escape($item['domain']) ?>">
       <div>
         <span class="adm-domain"><?= escape($workDomainLabels[$item['domain']] ?? 'Organisation') ?></span>

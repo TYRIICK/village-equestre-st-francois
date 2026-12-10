@@ -112,7 +112,9 @@ def test_contracts(source, executable):
         request(shared, normal, "/assets/visite-relief.webp", "GET", 404)
         request(shared, study, "/assets/visite-relief.webp", "HEAD")
         names = {cookie.name for cookie in cookies}
-        check("Cookies de session indépendants", len(names) == 4 and {"KARUKERA_DEV_ADMIN", "KARUKERA_VISITE"} <= names)
+        check("Cookies de session indépendants", len(names) == 4 and
+              sum(name.startswith("KARUKERA_DEV_ADMIN_") for name in names) == 2 and
+              sum(name.startswith("KARUKERA_VISITE_") for name in names) == 2)
         check("Répertoires isolés", all((p / ".local" / d).is_dir() for p in projects.values() for d in ("client-sessions", "admin-sessions")))
         check("Cookies HttpOnly", all(cookie.has_nonstandard_attr("HttpOnly") for cookie in cookies))
         check("Cookies SameSite du parcours", all(

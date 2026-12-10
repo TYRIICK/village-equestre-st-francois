@@ -139,7 +139,8 @@ function dicteeProfil(?string $path = null): array
     $etat = dicteeEtatProfil($path ?? dicteeFichierProfil());
     $profil = dicteeVerifierProfil($etat['active']);
     $profil['sha256'] = hash('sha256', $etat['active']);
-    $profil['empreinte'] = hash('sha256', $etat['generation'] . '/' . $profil['sha256']);
+    // Un aperçu antérieur à la résolution des identités par ID doit être préparé à nouveau.
+    $profil['empreinte'] = hash('sha256', 'identites-v2/' . $etat['generation'] . '/' . $profil['sha256']);
     return $profil;
 }
 

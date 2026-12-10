@@ -278,12 +278,14 @@ $title = $pages[$page];
               </div>
               <?php if (!empty($person['responsabilites'])): ?><p class="coordination-text"><?= escape($person['responsabilites']) ?></p><?php endif; ?>
               <p>Accès <?= escape($person['username'] ?? 'Non lié') ?></p>
-              <?php if (!empty($person['actif']) && $person['archive_le'] === null): ?>
-                <form method="post" action="<?= escape($postUrl($url('equipe'))) ?>">
+              <?php if (!empty($person['actif'])): ?>
+                <p><?= $person['saisie_demandes'] ? 'Accueil · lecture et correction de toutes les demandes.' : 'Consultation des demandes attribuées à ce compte.' ?></p>
+              <?php endif; ?>
+              <?php if (!empty($person['actif']) && ($person['archive_le'] === null || $person['saisie_demandes'])): ?>
+                <form method="post" action="<?= escape($postUrl($url('equipe', $person['archive_le'] ? ['archives' => 1] : []))) ?>">
                   <?php $formFields('saisie_demandes'); ?>
                   <input type="hidden" name="collaborateur_id" value="<?= (int) $person['id'] ?>">
                   <input type="hidden" name="autoriser" value="<?= $person['saisie_demandes'] ? '0' : '1' ?>">
-                  <p><?= $person['saisie_demandes'] ? 'Accueil · lecture et correction de toutes les demandes.' : 'Consultation des demandes attribuées à ce compte.' ?></p>
                   <button class="btn outline" type="submit"><?= $person['saisie_demandes'] ? 'Retirer' : 'Accorder' ?> la saisie des demandes<span class="sr-only"> à <?= escape($person['nom']) ?></span></button>
                 </form>
               <?php endif; ?>

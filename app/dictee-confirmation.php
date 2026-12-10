@@ -26,7 +26,8 @@ function dicteePresenterProposition(array &$cycle,array $proposal,?array $select
         if (isset($entry['simulation'])) $op['simulation']=$entry['simulation'];
         if ($entry['etat']==='executee' && $receipt) {
             $op['resultat']=['fiche_id'=>$receipt['id'],'url'=>$receipt['url'],'statut'=>$receipt['statut']];
-            $op['incomplet']=(bool)$receipt['manques'];
+            $op['manques']=$receipt['manques'];
+            $op['incomplet']=isset($receipt['completude']) ? $receipt['completude']==='À compléter' : (bool)$op['manques'];
         }
         $ops[]=$op;
     }
@@ -95,7 +96,8 @@ function dicteeReviserLot(PDO $db,array $user,array &$cycle,array $input): void
             if ($value!==(string)($op['editeur'][$key] ?? $op['champs'][$key] ?? '')) $changes[$key]=$value;
         }
         if ($changes || ($target!=='' && (int)$target!==$op['cible']) || in_array($op['etat'],['erreur','conflit'],true)) {
-            $proposal=dicteeAdminReviser($db,$user,$cycle['confirmation'],$proposal['revision'],$i+1,$changes,$target!=='' ? (int)$target : null);
+            $choixExplicite = $target !== '' && (int) $target !== $op['cible'];
+            $proposal=dicteeAdminReviser($db,$user,$cycle['confirmation'],$proposal['revision'],$i+1,$changes,$choixExplicite ? (int)$target : null);
             if ($target!=='') $selection[$i]=true;
             // Une deuxième correction refusée conserve la première version effectivement acceptée.
             dicteePresenterProposition($cycle,$proposal,$selection);

@@ -89,7 +89,7 @@ def check_accessibility(browser, axe):
 def check_visit(browser, base, username, password, axe, project):
     browser.dims(390, 844)
     navigate(browser, base, "/client-vitrine.html")
-    browser.click("a[href='/visite-village']")
+    browser.click("a[data-catalogue-visite]")
     browser.until("location.pathname==='/visite-village' && document.readyState==='complete'")
     public = "document.querySelectorAll('textarea,input[type=file],script[src^=\"/admin/\"]').length===0"
     browser.check(public, "page publique en lecture seule")

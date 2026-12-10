@@ -70,6 +70,34 @@ def create_people(admin, project):
     return [ids[name] for name, _ in people]
 
 
+def check_archived_access(admin, base, project, person):
+    worker = login_colleague(base, "manon.recette")
+    capture = "/admin/demandes/nouvelle"
+    access = {"action": "saisie_demandes", "collaborateur_id": person, "csrf": csrf(admin.expect(TEAM)[0])}
+    admin.expect(TEAM, 303, access | {"autoriser": "1"}, TEAM)
+    demandes = runpy.run_path(str(Path(__file__).with_name("recette-demandes.py")))
+    open_form = demandes["form"](worker, capture)
+    _, receipt = worker.expect(capture, 303, open_form | {"contact_nom": "Appel fictif sans attribution"})
+    assert "Appel fictif sans attribution" in worker.expect(receipt)[0]
+    open_form = demandes["form"](worker, capture)
+    revision = rows(project, "SELECT revision FROM collaborateur WHERE id=?", (person,))[0][0]
+    admin.expect(TEAM, 303, form(admin, TEAM, "archiver_collaborateur") | {"id": person, "revision": revision})
+    worker.expect(capture)
+    archives = TEAM + "?archives=1"
+    page, _ = admin.expect(archives)
+    assert "Retirer la saisie des demandes" in page, "Commande de retrait absente de la liste archivée"
+    admin.expect(archives, 303, access | {"autoriser": "0"})
+    assert rows(project, "SELECT actif,saisie_demandes FROM equipe_compte WHERE collaborateur_id=?", (person,)) == [(1, 0)]
+    worker.expect(capture, 403)
+    worker.expect(capture, 403, open_form)
+    worker.expect(receipt, 404)
+    assert rows(project, "SELECT COUNT(*) FROM reservation") == [(1,)]
+    worker.expect(WORK)
+    assert "Accorder la saisie des demandes" not in admin.expect(archives)[0]
+    admin.expect(archives, 422, access | {"autoriser": "1"})
+    assert rows(project, "SELECT saisie_demandes FROM equipe_compte WHERE collaborateur_id=?", (person,)) == [(0,)]
+
+
 def check_coordination(project, php, env, admin_credentials):
     day = datetime.now(timezone(timedelta(hours=-4))).date().isoformat()
     title = "Contrôler le licol de recette"
@@ -198,6 +226,7 @@ def check_coordination(project, php, env, admin_credentials):
             ("terminee", 3, response),
         ]
         assert horse_title in login_colleague(base, "theo.recette").expect(WORK)[0]
+        check_archived_access(admin, base, project, assignee)
         assert rows(project, "PRAGMA foreign_key_check") == []
 
 

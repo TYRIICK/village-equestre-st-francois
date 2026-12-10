@@ -16,6 +16,7 @@
         if (!choices.length || !title || !description || !meta || !destination || !media || !image) continue;
 
         const byId = new Map(choices.map((choice) => [choice.dataset.carnetChoice, choice]));
+        const visitLink = document.querySelector('[data-catalogue-visite]');
         const defaultChoice = byId.get(explorer.dataset.carnetDefault) ?? choices[0];
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
         const homeHeader = explorer.classList.contains('carnet-activities')
@@ -90,6 +91,11 @@
             description.textContent = data.description ?? '';
             meta.textContent = data.meta ?? '';
             destination.href = data.destination;
+            if (visitLink) {
+                const url = new URL(visitLink.href);
+                url.searchParams.set('apercu', data.carnetChoice);
+                visitLink.href = url.href;
+            }
             destinationLabel.textContent = data.destinationLabel || `Découvrir ${data.title}`;
             if (status) status.textContent = `Aperçu de ${data.title}.`;
             setImage(choice);

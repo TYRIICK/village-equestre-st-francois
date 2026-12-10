@@ -89,7 +89,7 @@ $searchTerm = $valueOf($values['recherche_contact'] ?? $data['recherche_contact'
       <?php foreach ($record['mentions'] as $champ => $mention): ?>
         <label><input type="checkbox" name="retirer_mentions[]" value="<?= escape($champ) ?>"
           <?= is_array($values['retirer_mentions'] ?? null) && in_array($champ, $values['retirer_mentions'], true) ? 'checked' : '' ?>>
-          Retirer la déclaration · <?= escape(demandeLibelleMention($champ) . ' · ' . $mention) ?></label>
+          Retirer la déclaration · <?= escape(demandeLibelleMention($champ, $record) . ' · ' . $mention) ?></label>
       <?php endforeach; ?>
     </details>
   <?php endif; ?>

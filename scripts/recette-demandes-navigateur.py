@@ -228,6 +228,8 @@ def exercise(browser, credentials, admin, reader_id, axe, captures):
     })
     return_to_week(browser, "p.notice", "focus sur l’explication après report hors de la semaine")
 
+    activate(browser, "[data-admin-menu] > summary")
+    browser.until("document.querySelector('[data-admin-menu]').open")
     activate(browser, "form[action='/admin/deconnexion'] button")
     browser.until("location.pathname==='/admin/connexion' && !!document.querySelector('[name=username]')")
     browser.set("[name=username]", "theo.recette")

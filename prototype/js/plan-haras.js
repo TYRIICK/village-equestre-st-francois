@@ -335,6 +335,7 @@
     }, { capture: true });
 
     if (drawingAvailable) {
+        if (pointsField.hasAttribute('data-proposition')) renderDraft(readPoints());
         pointsField.addEventListener('input', () => renderDraft(readPoints()));
         for (const button of drawingButtons) {
             button.addEventListener('click', () => {

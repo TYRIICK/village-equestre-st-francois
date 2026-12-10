@@ -46,7 +46,9 @@ function registreValider(string $domaine, array $saisie): array
 
 function registreManques(string $domaine, array $ligne): array
 {
-    if ($domaine === 'seance') return seanceManques($ligne);
+    if ($domaine === 'seance') {
+        return array_map(static fn(string $champ): string => SEANCE_POINTS_A_REVOIR[$champ], seanceManques($ligne));
+    }
     $champs = match ($domaine) {
         'equide' => ['nom','type_equide','reference_identification'],
         'collaborateur' => ['nom','fonction'],

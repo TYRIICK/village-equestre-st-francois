@@ -38,7 +38,25 @@ function dicteeAdminDroit(PDO $db, array $user, string $domaine): void
     }
 }
 
-function dicteeAdminChercher(PDO $db, string $domaine, ?string $nom): array
+/** Vérifie le nom entier du registre contre la désignation prononcée avant tout découpage en attributs. */
+function dicteeAdminNomDansDesignation(string $fiche, string $nom, ?string $designation): bool
+{
+    $fiche = trim($fiche);
+    if (preg_match('/\A' . preg_quote($nom, '/') . '\z/iu', $fiche)) return true;
+    return $designation !== null && $fiche !== ''
+        && preg_match('/\A' . preg_quote($nom, '/') . '/iu', $fiche)
+        && preg_match('/\A' . preg_quote($fiche, '/') . '(?=[\s\p{P}]|$)/iu', ltrim($designation, " \t«\""));
+}
+
+function dicteeAdminNomCoupe(array $lignes, string $nom): bool
+{
+    foreach ($lignes as $ligne) {
+        if (!dicteeAdminNomDansDesignation($ligne['nom'] ?? $ligne['titre'] ?? '', $nom, null)) return true;
+    }
+    return false;
+}
+
+function dicteeAdminChercher(PDO $db, string $domaine, ?string $nom, ?string $designation = null): array
 {
     if ($nom === null || $nom === '') {
         return [];
@@ -53,7 +71,7 @@ function dicteeAdminChercher(PDO $db, string $domaine, ?string $nom): array
         $hits = [];
         foreach ($rows as $item) {
             $row = contactFiche($db, (int)$item['id']);
-            if ($row && !$row['archive_le'] && ($id || preg_match('/\A' . preg_quote($nom, '/') . '\z/iu', $row['nom'] ?? ''))) {
+            if ($row && !$row['archive_le'] && ($id || dicteeAdminNomDansDesignation($row['nom'] ?? '', $nom, $designation))) {
                 $hits[] = $row;
             }
         }
@@ -67,7 +85,7 @@ function dicteeAdminChercher(PDO $db, string $domaine, ?string $nom): array
         default=>throw new InvalidArgumentException('Domaine invalide.'),
     };
     $db->sqliteCreateFunction('dictee_egalite',static fn(?string $v,string $n): int =>
-        (int)(preg_match('/\A' . preg_quote($n, '/') . '\z/iu', trim($v ?? '')) === 1), 2);
+        (int) dicteeAdminNomDansDesignation($v ?? '', $n, $designation), 2);
     $condition = $id ? 'id = ?' : "dictee_egalite($champ, ?)";
     return coordinationQuery($db, "SELECT * FROM $table WHERE $filtre AND $condition ORDER BY id", [$id ?? $nom])->fetchAll(PDO::FETCH_ASSOC);
 }
@@ -88,41 +106,54 @@ function dicteeAdminChoisir(array &$action, array $ligne): void
     }
 }
 
-/** Les chemins de correction viennent des lignes actuellement visibles, jamais d'un ID transmis par le navigateur. */
+function dicteeAdminChoix(array $lignes, string $libelle): array
+{
+    return array_map(static fn(array $row): array => ['id' => (int) $row['id'],
+        'libelle' => ($row['nom'] ?? $row['titre'] ?? $libelle) . ' · n° ' . $row['id']], $lignes);
+}
+
+/** Le service de capture reçoit des listes. Les clés des brouillons appartiennent uniquement à l'aperçu. */
+function dicteeAdminChampsDemande(array $champs): array
+{
+    foreach (['participants', 'adultes'] as $groupe) {
+        if (isset($champs[$groupe])) $champs[$groupe] = array_values($champs[$groupe]);
+    }
+    return $champs;
+}
+
+/** Un contrôle visible réfère à une participation SQLite ou à un seul ajout de cet aperçu. */
 function dicteeAdminEditeurDemande(array &$action, ?array $dossier): void
 {
     $action['libelles'] = dicteeAdminOutils()['reservation']['libelles'];
     $action['chemins'] = $action['valeurs_editeur'] = [];
     foreach (['participants'=>'Cavalier','adultes'=>'Adulte'] as $groupe=>$libelle) {
-        $avant = $dossier[$groupe] ?? [];
-        $patch = $action['champs'][$groupe] ?? [];
-        $lignes = $avant;
-        foreach ($patch as $ligne) {
-            $index = isset($ligne['id']) ? array_search($ligne['id'],array_column($avant,'id')) : false;
-            if ($index === false) {
-                $lignes[] = $ligne;
-            } else {
-                $lignes[$index] = array_replace($lignes[$index],$ligne);
-            }
+        $lignes = [];
+        foreach ($dossier[$groupe] ?? [] as $ligne) {
+            $lignes['id_' . $ligne['id']] = $ligne;
+        }
+        foreach ($action['champs'][$groupe] ?? [] as $ref => $ligne) {
+            $lignes[$ref] = array_replace($lignes[$ref] ?? [], $ligne);
         }
         if (!$lignes && $groupe === 'participants') {
-            $lignes[] = [];
+            $lignes['ajout_vide'] = [];
         }
         $champs = $groupe === 'adultes' ? ['nom'=>'Nom'] :
             ['nom'=>'Nom','age'=>'Âge (ans)','poids'=>'Poids (kg)','taille'=>'Taille (cm)','niveau'=>'Niveau'];
-        foreach ($lignes as $index=>$ligne) {
+        $index = 0;
+        foreach ($lignes as $ref => $ligne) {
             foreach ($champs as $champ=>$titre) {
                 $key = $groupe . '_' . $index . '_' . $champ;
                 $action['libelles'][$key] = $libelle . ' ' . ($index+1) . ' · ' . $titre;
                 $action['valeurs_editeur'][$key] = $ligne[$champ] ?? null;
-                $action['chemins'][$key] = [$groupe,$index,$champ,$ligne['id'] ?? null];
+                $action['chemins'][$key] = [$groupe,$ref,$champ,$ligne['id'] ?? null];
             }
+            $index++;
         }
     }
     foreach (array_replace($dossier['mentions'] ?? [],$action['champs']['mentions'] ?? []) as $champ=>$valeur) {
         if (str_ends_with($champ,'_sans_date')) continue;
         $key = 'mention_' . $champ;
-        $action['libelles'][$key] = 'Mention à vérifier · ' . str_replace('_',' ',$champ);
+        $action['libelles'][$key] = 'Mention à vérifier · ' . demandeLibelleMention($champ, $dossier ?? []);
         $action['valeurs_editeur'][$key] = $valeur;
         $action['chemins'][$key] = ['mentions',$champ];
     }
@@ -139,20 +170,9 @@ function dicteeAdminCorrigerChamp(array &$a, string $field, ?string $value): voi
         $a['champs']['mentions'][$chemin[1]] = $value;
         return;
     }
-    [$groupe,$position,$nom,$id] = $chemin;
-    $rows = &$a['champs'][$groupe];
-    $rows ??= [];
-    if ($id === null) {
-        $rows[$position][$nom] = $value;
-    } else {
-        foreach ($rows as $i=>$row) {
-            if (($row['id'] ?? null) == $id) {
-                $rows[$i][$nom] = $value;
-                return;
-            }
-        }
-        $rows[] = ['id'=>(int)$id,$nom=>$value];
-    }
+    [$groupe,$ref,$nom,$id] = $chemin;
+    if ($id !== null) $a['champs'][$groupe][$ref]['id'] = (int) $id;
+    $a['champs'][$groupe][$ref][$nom] = $value;
 }
 
 function dicteeAdminEvaluer(PDO $db, array &$action): void
@@ -162,6 +182,7 @@ function dicteeAdminEvaluer(PDO $db, array &$action): void
     $action['etat'] = 'prete';
     $patch = $action['champs'];
     if ($domaine === 'reservation') {
+        $patch = dicteeAdminChampsDemande($patch);
         $dossier = $action['cible'] ? (dicteeAdminChercher($db,'reservation','#' . $action['cible'])[0] ?? null) : null;
         if ($action['cible'] && (!$dossier || (int)$dossier['revision'] !== $action['version_cible'])) {
             $action['etat'] = 'conflit';
@@ -179,6 +200,14 @@ function dicteeAdminEvaluer(PDO $db, array &$action): void
                 $action['avertissements'][] = 'Heure déclarée sans date · ' . $valeur;
             } else {
                 $action['avertissements'][] = 'À vérifier · ' . $valeur;
+            }
+        }
+        foreach ($capture['declarations'] as $groupe => $lignes) {
+            foreach ($lignes as $i => $champs) {
+                foreach ($champs as $champ => $valeur) {
+                    $action['avertissements'][] = ($groupe === 'adultes' ? 'Adulte ' : 'Cavalier ')
+                        . ($i + 1) . ' · ' . $champ . ' à vérifier · ' . $valeur;
+                }
             }
         }
         $participants = $v['participants'];
@@ -258,23 +287,38 @@ function dicteeAdminAction(PDO $db, array $user, string $texte, DateTimeImmutabl
     $base['libelle'] = $outil['libelle'];
     $base['libelles'] = $outil['libelles'];
     $base['champs'] = $commande['champs'];
-    if ($base['operation'] === 'modifier') {
-        $rows = dicteeAdminChercher($db,$domaine,$commande['recherche']);
-        foreach ($rows as $row) {
-            $base['choix'][] = ['id'=>(int)$row['id'],'libelle'=>($row['nom'] ?? $row['titre'] ?? $outil['libelle']) . ' · n° ' . $row['id']];
-        }
-        if (count($rows) === 1) {
-            dicteeAdminChoisir($base, $rows[0]);
-        } elseif (!$rows && $commande['recherche'] !== null) {
-            $name = $commande['recherche'];
-            $candidates = array_filter($precedentes, static fn(array $a): bool =>
-                $a['domaine'] === $domaine && $a['operation'] === 'creer' && $a['etat'] === 'prete'
-                && preg_match('/\A' . preg_quote($name, '/') . '\z/iu', $a['champs']['nom'] ?? $a['champs']['titre'] ?? '') === 1);
-            if (count($candidates) === 1) {
-                $parent = reset($candidates);
-                $base['dependances'] = [$parent['id']];
-                $base['avant'] = $parent['champs'];
+    if ($domaine === 'reservation') {
+        foreach (['participants', 'adultes'] as $groupe) {
+            if (!isset($commande['champs'][$groupe])) continue;
+            $base['champs'][$groupe] = [];
+            foreach ($commande['champs'][$groupe] as $ligne) {
+                $ref = isset($ligne['id']) ? 'id_' . $ligne['id'] : 'ajout_' . bin2hex(random_bytes(8));
+                $base['champs'][$groupe][$ref] = $ligne;
             }
+        }
+    }
+    if ($base['operation'] === 'modifier') {
+        $name = $commande['recherche'];
+        $designation = $commande['designation'] ?? null;
+        $rows = dicteeAdminChercher($db,$domaine,$name,$designation);
+        $candidates = $name === null ? [] : array_filter($precedentes, static fn(array $a): bool =>
+            $a['domaine'] === $domaine && $a['operation'] === 'creer' && $a['etat'] === 'prete'
+            && dicteeAdminNomDansDesignation($a['champs']['nom'] ?? $a['champs']['titre'] ?? '', $name, $designation));
+        if ($designation !== null && $name !== null && !str_starts_with($name,'#')) {
+            if (dicteeAdminNomCoupe($rows, $name) || dicteeAdminNomCoupe(array_column($candidates,'champs'), $name)) {
+                $base['avertissements'][] = 'La désignation contient le nom complet d’une autre fiche possible. Reformulez avec le numéro de fiche.';
+                return $base;
+            }
+            $base['designation_lue'] = [$name, $designation];
+        }
+        $base['choix'] = dicteeAdminChoix($rows, $outil['libelle']);
+        if (count($rows) === 1 && !$candidates) {
+            dicteeAdminChoisir($base, $rows[0]);
+            if (!str_starts_with($name, '#')) $base['nom_cible_auto'] = $name;
+        } elseif (!$rows && count($candidates) === 1) {
+            $parent = reset($candidates);
+            $base['dependances'] = [$parent['id']];
+            $base['avant'] = $parent['champs'];
         }
     }
     if ($domaine === 'tache' && $base['operation'] === 'creer'
@@ -298,6 +342,16 @@ function dicteeAdminAppliquer(PDO $db, array $user, array $action, string $cle, 
     dicteeAdminDroit($db,$user,$domaine);
     $id = $action['cible'];
     $version = $action['version_cible'] ?? null;
+    if (isset($action['designation_lue'])) {
+        [$nom, $designation] = $action['designation_lue'];
+        $correspondances = dicteeAdminChercher($db, $domaine, $nom, $designation);
+        if (dicteeAdminNomCoupe($correspondances, $nom)) {
+            throw new CoordinationConflit('La désignation correspond maintenant à un autre nom complet. Reformulez avec le numéro de fiche.');
+        }
+        if (isset($action['nom_cible_auto']) && (count($correspondances) !== 1 || (int) $correspondances[0]['id'] !== $id)) {
+            throw new CoordinationConflit('La correspondance du nom a changé. Vérifiez la cible avant de confirmer.');
+        }
+    }
     $responsable = null;
     if ($parent) {
         if ($action['operation'] === 'modifier') {
@@ -312,6 +366,7 @@ function dicteeAdminAppliquer(PDO $db, array $user, array $action, string $cle, 
     }
     $patch = $action['champs'];
     if ($domaine === 'reservation') {
+        $patch = dicteeAdminChampsDemande($patch);
         $dossier = $id === null ? null : (dicteeAdminChercher($db,'reservation','#' . $id)[0] ?? null);
         if ($id !== null && (!$dossier || (int)$dossier['revision'] !== $version)) {
             throw new CoordinationConflit('La demande a changé ou a été archivée. Vérifiez sa version actuelle.');

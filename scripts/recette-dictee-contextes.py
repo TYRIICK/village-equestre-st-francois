@@ -106,6 +106,28 @@ def run(base, project, credentials):
     assert ROWS(project,"SELECT poids_g FROM participation WHERE reservation_id=?", (rid,))==[(72000,)]
     assert ROWS(project,"SELECT courriel_declare FROM reservation WHERE id=?", (rid,))==[("lina@example.test",)]
     print("Rendez-vous incomplet, lecture écriture séparées, même participation après modification concurrente et relecture.")
+    lina = ROWS(project, "SELECT id FROM participation WHERE reservation_id=?", (rid,))[0][0]
+    hugo = prepare(clerk, "Cavalier Hugo Exemple, 42 kg.", path)
+    hugo = submit(clerk, hugo, "reviser", {"choix[0]": "1", "champs[0][participants_1_poids]": "44"}, path)
+    submit(clerk, hugo, "confirmer", path=path)
+    submit(clerk, hugo, "confirmer", path=path)
+    riders = ROWS(project, "SELECT id,nom,poids_g FROM participation WHERE reservation_id=? ORDER BY id", (rid,))
+    assert len(riders) == 2 and riders[0] == (lina, "Lina Exemple", 72000) and riders[1][1:] == ("Hugo Exemple", 44000)
+    print("Révision de l’ajout d’Hugo, seconde confirmation, identité et poids de Lina relus en SQLite.")
+    for horse in ("Étoile", "Étoile de la Plaine"):
+        submit(client, prepare(client, f"Crée une monture nommée {horse} de type poney."), "confirmer")
+    names = "SELECT id,nom,poids_kg,type_equide FROM equide WHERE nom LIKE 'Étoile%' ORDER BY id"
+    horses = ROWS(project, names)
+    assert [row[1:] for row in horses] == [("Étoile", None, "poney"), ("Étoile de la Plaine", None, "poney")]
+    target = prepare(client, "Modifie la monture Étoile de la Plaine, elle pèse 450 kilos.")
+    assert f"Fiche n° {horses[1][0]}" in target and ROWS(project, names) == horses
+    submit(client, target, "confirmer")
+    assert ROWS(project, names) == [horses[0], (horses[1][0], "Étoile de la Plaine", 450, "poney")]
+    unknown = prepare(client, "Modifie la monture Étoile de la Forêt, elle pèse 355 kilos.")
+    assert not any(f["fields"].get("action") == "confirmer" for f in FORM(unknown).forms)
+    alternate = prepare(client, "Modifie la monture Étoile, ou Étoile de la Plaine, elle pèse 355 kilos.")
+    assert not any(f["fields"].get("action") == "confirmer" for f in FORM(alternate).forms)
+    print("Monture au nom composé, attribut de type, poids distincts, nom inconnu et cibles alternatives.")
     popup = api(client,csrf,"ouvrir")
     proposal = api(client,csrf,"preparer",{"cycle":popup["cycle"],"texte":"Ajoute une monture Tango."})
     row = proposal["actions"][0]

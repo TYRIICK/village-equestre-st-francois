@@ -118,6 +118,25 @@ def check_manual_capture(admin, clerk, rows):
     assert resumed["heure_souhaitee"] == "18:00" and resumed["participants[0][poids]"] == "69"
     clerk.expect(edit, 303, resumed | {"reprendre_revision": "3"}, receipt)
     assert form(admin, edit)["telephone"] == "000-DEMO-CORRECTION"
+    # Un bloc entièrement vide peut précéder deux vrais cavaliers, dont le premier n'a qu'une déclaration.
+    initial = form(admin, NEW) | participant(1, poids="à peser") | participant(2, nom="Lina", poids="26")
+    _, receipt = admin.expect(NEW, 303, initial)
+    number = int(parse_qs(urlsplit(receipt).query)["id"][0])
+    edit = receipt.replace("/fiche?", "/modifier?")
+    saved = form(clerk, edit)
+    first, second = (int(saved[f"participants[{i}][id]"]) for i in (0, 1))
+    people = "SELECT id,nom,poids_g FROM participation WHERE reservation_id=? ORDER BY ordre_bloc"
+    assert rows(people, (number,)) == [(first, None, None), (second, "Lina", 26000)]
+    assert "Cavalier 1 · poids · à peser" in clerk.expect(receipt)[0]
+    assert rows("SELECT json_extract(mentions_declarees, ?) FROM reservation WHERE id=?",
+                (f"$.participation_{first}_poids", number)) == [("à peser",)]
+    # Le second cavalier arrive en premier dans le POST d'un autre poste.
+    clerk.expect(edit, 303, {k: v for k, v in saved.items() if not k.startswith("participants[")}
+                 | participant(0, id=str(second), nom="Lina", poids="26")
+                 | participant(1, id=str(first), poids="24"), receipt)
+    assert rows(people, (number,)) == [(first, None, 24000), (second, "Lina", 26000)]
+    assert "à peser" not in admin.expect(receipt)[0]
+    print("Déclaration sans poids numérique, deux identités relues et correction sur l’ID après inversion du formulaire.")
     print("ADM-01 · demande manuelle vide, heure sans date, champs à revoir, correction partielle et réessais après modification.")
 
 

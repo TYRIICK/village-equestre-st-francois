@@ -28,7 +28,7 @@
       <?php if ($fiche): ?>
         <p>Séance n° <?= (int)$id ?> · <span class="adm-badge" data-tone="neutral"><?= $fiche['archive_le'] ? 'Archivée' : 'Brouillon' ?></span></p>
         <?php $missing = seanceManques($fiche); if ($missing && !$fiche['archive_le']): ?>
-          <p>À compléter · <?= escape(implode(', ', array_map(static fn($field) => SEANCE_CHAMPS[$field], $missing))) ?></p>
+          <p>À compléter · <?= escape(implode(', ', array_map(static fn($field) => SEANCE_POINTS_A_REVOIR[$field], $missing))) ?></p>
         <?php endif; ?>
       <?php endif; ?>
       <p>Les horaires envisagés sont exprimés en heure de Guadeloupe. La fiche reste en préparation.</p>

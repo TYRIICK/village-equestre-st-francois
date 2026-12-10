@@ -182,11 +182,12 @@ function coordinationPost(PDO $db, string $page, array $user, array $input, arra
             }
             $updated = coordinationQuery($db, 'UPDATE equipe_compte SET saisie_demandes = ?
                 WHERE collaborateur_id = ? AND actif = 1
-                AND collaborateur_id IN (SELECT id FROM collaborateur WHERE archive_le IS NULL)', [(int) $access, $id]);
+                AND (? = \'0\' OR collaborateur_id IN (SELECT id FROM collaborateur WHERE archive_le IS NULL))',
+                [(int) $access, $id, $access]);
             if ($updated->rowCount() === 0) {
                 throw new InvalidArgumentException('Compte actif introuvable.');
             }
-            return COORDINATION_URL . 'equipe';
+            return COORDINATION_URL . 'equipe' . (($_GET['archives'] ?? '') === '1' ? '?archives=1' : '');
 
         case 'equipement':
             createCoordinationEquipement($db, [
@@ -265,15 +266,22 @@ function coordinationRead(PDO $db, string $page, array $user): array
 
     switch ($page) {
         case 'aujourd-hui':
-            require_once __DIR__ . '/demandes-data.php';
-            $data['demandes_jour'] = demandesJour($db, $date, null);
-            $data['taches_archivees'] = coordinationQuery($db, "SELECT id, titre FROM tache
-                WHERE preparation = 'archivee' ORDER BY id DESC")->fetchAll();
             require_once __DIR__ . '/admin-travail.php';
-            $data['travail'] = adminTravail($db, $today);
-            $decision = $_GET['decision'] ?? '';
-            $data['decision'] = is_string($decision) && isset(ADMIN_TRAVAIL_FILTRES[$decision]) ? $decision : '';
-            $data['collaborateurs'] = coordinationCollaborateurs($db);
+            $db->beginTransaction();
+            try {
+                $data['travail'] = adminTravail($db, $today, $_GET, true);
+                $data['decision'] = $data['travail']['filter'];
+                if ($data['decision'] === '') {
+                    $data['demandes_jour'] = demandesJour($db, $date, null);
+                    $data['taches_archivees'] = coordinationQuery($db, "SELECT id, titre FROM tache
+                        WHERE preparation = 'archivee' ORDER BY id DESC")->fetchAll();
+                    $data['collaborateurs'] = coordinationCollaborateurs($db);
+                }
+                $db->commit();
+            } catch (Throwable $exception) {
+                $db->rollBack();
+                throw $exception;
+            }
             break;
         case 'mon-travail':
             $data['taches'] = $teamId === null ? [] : array_map('coordinationRowWithResource', coordinationTaches($db, $teamId));

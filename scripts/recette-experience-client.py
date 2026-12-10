@@ -199,6 +199,8 @@ def assert_public_navigation(client):
 
     group_filter = f"{CATALOGUE}?public=groupe&apercu=lekol"
     filtered_html, _ = client.expect(group_filter)
+    visit_url = next(href for href in PublicLinks(filtered_html).hrefs if href.startswith('/visite-village?'))
+    assert group_filter + "#parcours" in PublicLinks(client.expect(visit_url)[0]).hrefs
     PublicLinks(filtered_html).assert_menu(CATALOGUE)
     preview = CataloguePreview(filtered_html)
     assert set(preview.choices) == {"ti", "lekol", "seminaire"}
@@ -333,7 +335,7 @@ def assert_flow(client, route, values, field_to_correct, invalid_value, recap_te
     assert all(f'name="{field}"' not in html for field in ("email", "telephone", "password", "nom"))
     assert "ne sont pas envoyées au haras" in html
     assert not re.search(r"\d\s*€", html)
-    assert "KARUKERA_VISITE" in {cookie.name for cookie in client.cookies}
+    assert any(cookie.name.startswith("KARUKERA_VISITE_") for cookie in client.cookies)
 
     payload = state.credentials() | values
     client.expect(route, 403, payload | {"csrf": "invalide"})
@@ -376,6 +378,39 @@ def assert_flow(client, route, values, field_to_correct, invalid_value, recap_te
     assert ProjectForm(original_page).inputs[field_to_correct] == values[field_to_correct]
 
 
+def check_instance_isolation(base, second, credentials, other_credentials):
+    profile = Client(base)
+    profile.login(*credentials)
+    original = ProjectForm(profile.expect(FAMILY)[0])
+    profile.base = second
+    profile.expect("/admin", 303, location=LOGIN)
+    profile.login(*other_credentials)
+    other = ProjectForm(profile.expect(FAMILY)[0])
+    assert original.inputs["csrf"] != other.inputs["csrf"]
+    profile.base = base
+    profile.expect("/admin")
+    assert ProjectForm(profile.expect(FAMILY)[0]).inputs["csrf"] == original.inputs["csrf"]
+    profile.base = second
+    profile.expect("/admin")
+    assert ProjectForm(profile.expect(FAMILY)[0]).inputs["csrf"] == other.inputs["csrf"]
+
+
+def check_retention(base, values):
+    visitor = Client(base)
+    receipts = []
+    for i in range(11):
+        body, _ = visitor.expect(FAMILY)
+        assert "10 derniers récapitulatifs" in body and "30 minutes" in body
+        form = ProjectForm(body)
+        _, url = visitor.expect(FAMILY, 303, form.credentials() | values | {"visiteurs": str(i)})
+        receipts.append(url)
+    assert len(set(receipts)) == 11
+    assert "indisponible dans cette session" in visitor.expect(receipts[0])[0]
+    for url in receipts[1:]:
+        receipt, _ = visitor.expect(url)
+        assert "Détails de votre projet" in receipt and "efface le plus ancien" in receipt
+
+
 def check_public_project(base, project, admin_credentials):
     database = project / ".local/admin-auth.sqlite"
     initial_database = database.read_bytes()
@@ -390,6 +425,7 @@ def check_public_project(base, project, admin_credentials):
 
     day = datetime.now(timezone(timedelta(hours=-4))).date() + timedelta(days=30)
     family = {"date": day.isoformat(), "cavaliers": "2", "meneurs": "1", "visiteurs": "3"}
+    check_retention(base, family)
     from_family_page = "/client-reservation.html?produit=chimen&depuis=rencontre"
     form = ProjectForm(visitor.expect(from_family_page)[0])
     _, review = visitor.expect(form.action, 303, form.credentials() | family)
@@ -434,6 +470,11 @@ def main():
         admin_credentials = helpers["create_test_project"](project, php, env)
         with helpers["serve"](project, php, env) as base:
             check_public_project(base, project, admin_credentials)
+            with TemporaryDirectory(prefix="kh-autre-instance-") as directory_b:
+                second = Path(directory_b)
+                other_credentials = helpers["create_test_project"](second, php, env)
+                with helpers["serve"](second, php, env) as base_b:
+                    check_instance_isolation(base, base_b, admin_credentials, other_credentials)
     print("Recette HTTP réussie : cinq démarches fictives, reprises et modification de chaque récapitulatif, navigation contextuelle, séparation des sessions et médias.")
 
 

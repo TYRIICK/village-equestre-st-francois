@@ -78,7 +78,7 @@ function demandeMesureAffichee(?int $milli): ?string
     return (string) intdiv($milli, 1000) . ($fraction === '' ? '' : '.' . $fraction);
 }
 
-function demandeValider(array $input, ?int $id, bool $captureExplicite = false): array
+function demandeValider(array $input, ?int $id, bool $captureExplicite = false, array $declarationsCavaliers = []): array
 {
     $errors = [];
     if (($input['fin_formulaire'] ?? '') !== '1') {
@@ -163,7 +163,7 @@ function demandeValider(array $input, ?int $id, bool $captureExplicite = false):
             }
             $existingIds[$participant['id']] = true;
         }
-        if (count(array_filter($participant, static fn ($field) => $field !== null)) > 0) {
+        if (isset($declarationsCavaliers[$index]) || array_filter($participant, static fn ($field) => $field !== null)) {
             $values['participants'][$index] = $participant;
         }
     }
@@ -336,7 +336,7 @@ function demandeEnregistrer(PDO $db, array $input, string $auteur, string $cle, 
             $patch['mentions'][$champ] = null;
         }
         [$values, $capture] = demandePreparerCapture($db, $dossier, $patch, true);
-        $progressive = !empty($dossier['capture_progressive']) || $capture['mentions'] || !array_filter($values);
+        $progressive = !empty($dossier['capture_progressive']) || $capture['mentions'] || $capture['declarations'] || !array_filter($values);
         // Une correction d’une dictée conserve son contact déclaré. Un appel manuel peut
         // créer ou versionner son contact dans le répertoire comme dans le parcours S01.
         $repertoire = empty($dossier['capture_progressive']) || ($dossier['canal'] ?? '') === 'telephone';
@@ -353,11 +353,21 @@ function demandeValeursFormulaire(array $dossier): array
     return $dossier;
 }
 
-function demandeLibelleMention(string $champ): string
+function demandeLibelleMention(string $champ, array $fiche): string
 {
+    if (preg_match('/\Aparticipation_(\d+)_(nom|age|poids|taille|niveau)\z/', $champ, $m)) {
+        foreach (['participants' => 'Cavalier', 'adultes' => 'Adulte'] as $groupe => $label) {
+            foreach ($fiche[$groupe] ?? [] as $i => $personne) {
+                if ((int) $personne['id'] === (int) $m[1]) {
+                    return $label . ' ' . ($i + 1) . ' · ' . ($m[2] === 'age' ? 'âge' : $m[2]);
+                }
+            }
+        }
+        return 'Participation n° ' . $m[1] . ' à vérifier · ' . $m[2];
+    }
     if (preg_match('/\A(participants|adultes)_(\d+)_(nom|age|poids|taille|niveau)\z/', $champ, $m)) {
-        $label = $m[1] === 'adultes' ? 'Adulte' : 'Cavalier';
-        return $label . ' ' . ((int) $m[2] + 1) . ' · ' . ($m[3] === 'age' ? 'âge' : $m[3]);
+        $label = $m[1] === 'adultes' ? 'adulte' : 'cavalier';
+        return 'Ancien bloc ' . $label . ' ' . ((int) $m[2] + 1) . ' · personne à vérifier · ' . $m[3];
     }
     return match ($champ) {
         'heure_arrivee_sans_date' => 'Arrivée déclarée', 'heure_souhaitee_sans_date' => 'Départ souhaité',
@@ -438,12 +448,6 @@ function demandeEcrireVersion(PDO $db, ?int $id, string $auteur, string $cle, ar
             heure_souhaitee = ?, heure_arrivee = ?, moniteur_id = ?, modifie_par = ?, modifie_le = ?, revision = ? WHERE id = ?',
             [...$fields, $revision, $id]);
     }
-    if ($capture !== null) {
-        coordinationQuery($db, 'UPDATE reservation SET capture_progressive = 1, contact_nom_declare = ?,
-            telephone_declare = ?, courriel_declare = ?, effectif_declare = ?, mentions_declarees = ? WHERE id = ?',
-            [$values['contact_nom'], $values['telephone'], $values['courriel'], $capture['effectif_declare'],
-             json_encode((object) $capture['mentions'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE), $id]);
-    }
     $adultes = demandeInscrireAdultes($db, $id, $values['adultes'] ?? []);
     // Libérer les liens pendant la transaction autorise l'échange de deux meneurs.
     coordinationQuery($db, 'UPDATE participation SET meneur_id = NULL WHERE reservation_id = ? AND meneur_id IS NOT NULL', [$id]);
@@ -456,6 +460,7 @@ function demandeEcrireVersion(PDO $db, ?int $id, string $auteur, string $cle, ar
             coordinationQuery($db, 'INSERT INTO participation
                 (role, ordre_bloc, nom, age_ans, poids_g, taille_milli_cm, niveau, meneur_id, reservation_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
                 ['cavalier', ...$fields, $id]);
+            $row['id'] = (int) $db->lastInsertId();
         } elseif (isset($remaining[$row['id']])) {
             coordinationQuery($db, 'UPDATE participation SET ordre_bloc = ?, nom = ?, age_ans = ?, poids_g = ?,
                 taille_milli_cm = ?, niveau = ?, meneur_id = ? WHERE id = ? AND reservation_id = ?', [...$fields, $row['id'], $id]);
@@ -463,9 +468,24 @@ function demandeEcrireVersion(PDO $db, ?int $id, string $auteur, string $cle, ar
         } else {
             throw new DemandeInvalide(["participants.$index.id" => 'Ce participant ne figure pas sur ce dossier.']);
         }
+        foreach ($capture['declarations']['participants'][$index] ?? [] as $champ => $mention) {
+            $capture['mentions']['participation_' . $row['id'] . '_' . $champ] = $mention;
+        }
     }
     if ($remaining) {
         throw new DemandeInvalide(['participants' => 'Un participant enregistré manque dans la saisie. Rouvrez le dossier pour conserver tous les participants.']);
+    }
+    if ($capture !== null) {
+        foreach ($capture['declarations']['adultes'] ?? [] as $index => $declarations) {
+            $adulteId = $adultes[$values['adultes'][$index]['ref']];
+            foreach ($declarations as $champ => $mention) {
+                $capture['mentions']["participation_{$adulteId}_$champ"] = $mention;
+            }
+        }
+        coordinationQuery($db, 'UPDATE reservation SET capture_progressive = 1, contact_nom_declare = ?,
+            telephone_declare = ?, courriel_declare = ?, effectif_declare = ?, mentions_declarees = ? WHERE id = ?',
+            [$values['contact_nom'], $values['telephone'], $values['courriel'], $capture['effectif_declare'],
+             json_encode((object) $capture['mentions'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE), $id]);
     }
     coordinationQuery($db, 'INSERT INTO reservation_ecriture
         (auteur, cle_requete, empreinte_requete, reservation_id, revision, cree_le, commande_capture, empreinte_instruction)

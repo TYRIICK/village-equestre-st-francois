@@ -66,9 +66,10 @@ $pending=$data['texte_en_attente'] ?? $d['texte'];
         <?php if ($op['url']): ?><a href="<?= escape($op['url']) ?>">Ouvrir le planning</a><?php endif; ?></div>
       <?php elseif (isset($op['resultat'])): $oid=(int)$op['resultat']['fiche_id']; ?>
         <div data-record-id="<?= $oid ?>" data-objet="<?= escape($kind) ?>"><h3><?= escape($catalogue[$kind]['libelle']) ?> n° <?= $oid ?></h3>
-          <p><?= $op['action']==='creer' ? 'Création enregistrée.' : 'Modification enregistrée.' ?> <?= $op['incomplet'] ? 'À compléter.' : '' ?></p>
+          <p><?= $op['action']==='creer' ? 'Création enregistrée.' : 'Modification enregistrée.' ?> <?= $op['incomplet'] ? 'À compléter.' : 'Renseignée.' ?></p>
+          <?php if ($op['manques']): ?><p>Informations à compléter · <?= escape(implode(', ', $op['manques'])) ?></p><?php endif; ?>
           <a href="<?= escape(dicteeFicheUrl($kind,$oid)) ?>">Consulter la fiche</a> ·
-          <a data-completer-manuel href="<?= escape(dicteeFicheUrl($kind,$oid,true)) ?>">Compléter maintenant</a>
+          <a data-completer-manuel href="<?= escape(dicteeFicheUrl($kind,$oid,true)) ?>"><?= $op['incomplet'] ? 'Compléter maintenant' : 'Modifier la fiche' ?></a>
         </div>
       <?php else: $editable=true; $fields=dicteeChampsApercu($op); ?>
         <fieldset><legend><?= escape(($op['action']==='creer' ? 'Créer' : 'Modifier').' · '.$catalogue[$kind]['libelle']) ?></legend>

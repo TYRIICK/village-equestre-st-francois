@@ -65,7 +65,7 @@ function dicteeAdminSeance(string $reste,bool $creation,DateTimeImmutable $refer
     if ($aPreciser) $champs['notes']='À préciser · '.$suite;
     elseif ($notes=dicteeAdminValeur($suite,'\bnotes?\s*:\s*([^;!]+)')) $champs['notes']=$notes;
     $id=dicteeAdminValeur($suite,'^(?:#|n[°º]\s*)(\d+)\b');
-    return ['champs'=>$champs,'recherche'=>$creation ? null : ($id ? '#'.$id : $nom)];
+    return ['champs'=>$champs,'recherche'=>$creation ? null : ($id ? '#'.$id : $nom),'designation'=>$suite];
 }
 
 /** Identité et attributs déclarés sont séparés avant toute recherche de référence. */
@@ -77,10 +77,31 @@ function dicteeAdminRegistreLangue(string $domaine, string $reste, bool $creatio
         'tache'=>'tâche(?: d[’\']entretien)?','contact'=>'contact'];
     $suffixe = '\s*(?:(?:nommé[e]?|appelé[e]?|intitulé[e]?|qui s[’\']appelle|au nom de|du nom de)\s+)?';
     $suite = preg_replace('~^' . $preambule . '(?:' . $objets[$domaine] . ')\b' . $suffixe . '~iu', '', $reste);
+    $designation = $suite;
     $suite = preg_replace('/\s+(?:dans|à)\s+l[’\']équipe\b/iu', ',', $suite);
-    $limiteNom = '(?=\s*(?:[,;.!:]|$)|\s+(?:avec|pour|qui|de type|de\b|type\b|âgé|âgée|environ|\d+\s*(?:ans?|kg)|fonction|sa fonction|son rôle|son âge|elle a|il a|pèse|poids|identifi\pL*|référence|téléphone|courriel|email|priorité|échéance|demain|aujourd[’\']hui)\b)';
-    $name = dicteeAdminValeur($suite, '^([^,;.!\n]+?)' . $limiteNom);
-    if ($name !== null && preg_match('/^(?:sans (?:nom|titre)|(?:à|a) compléter|dont|avec|de\b|qui\b|âgé[e]?\b|pèse\b|environ\b|il\b|elle\b|passeport\b|poids\b|âge\b|identification\b|référence\b|nom inconnu|type\b|fonction\b|n[°º]\s*\d|#\d|\d+\s*(?:kg|ans?)\b)/iu', $name)) {
+    $limiteNom = '(?=\s*(?:[,;!:]|$)|\s+(?:avec|pour|qui|de type|type\b|âgé|âgée|environ|(?:de\s+)?\d+\s*(?:ans?|kg)|fonction|sa fonction|son rôle|son âge|elle a|il a|pèse|poids|identifi\pL*|référence|téléphone|courriel|email|priorité|échéance|demain|aujourd[’\']hui)\b)';
+    if ($domaine === 'equide') {
+        $mesure = '(?:(?:de|environ)\s+)?\d+(?:[.,]\d+)?\s*(?:ans?|kg|kilos?|kilogrammes?)';
+        $attribut = '(?:de\s+)?type|(?:âgé[e]?|né[e]?)\s+(?:de|le)|(?:elle|il|qui)\s+(?:a|pèse)|pèse|poids|identifi\pL*|référence|passeport|palmarès';
+        $marqueur = '(?:avec\s+(?:une?\s+)?)?(?:' . $attribut . '|' . $mesure . '|renomm\pL*|nouveau nom|nom devient)\b';
+        $limiteNom = '(?=\s*(?:[,;]|$)|(?:[.!:]\s*|\s+)(?:et\s+)?(?:son\s+|sa\s+)?' . $marqueur . ')';
+        if (!$creation) {
+            // Une deuxième désignation isolée ou un nom accolé à un numéro exige une reformulation.
+            $parties = preg_split('/\s*(?:;|(?<!\d),|,(?!\d))\s*/u', $suite);
+            $identite = array_shift($parties);
+            if (preg_match('/^(?:n[°º]\s*|#)\d+\b(.+)$/iu', $identite, $resteNumero)) {
+                $parties[] = ltrim($resteNumero[1], " .!:\t");
+            }
+            foreach ($parties as $partie) {
+                if ($partie !== '' && !preg_match('~^(?:et\s+)?(?:son\s+|sa\s+)?' . $marqueur . '~iu', $partie)) {
+                    return ['champs'=>[], 'recherche'=>null];
+                }
+            }
+        }
+    }
+    // Un point interne, y compris devant une espace (« St. Elmo »), appartient à l'identité.
+    $name = preg_match('~^([^,;\n]+?)' . $limiteNom . '~iu', $suite, $nomLu) ? trim($nomLu[1], " \t\r\n«»\"") : null;
+    if ($name !== null && preg_match('/^(?:sans (?:nom|titre)|(?:à|a) compléter|dont|avec|de(?:$|\s+(?:type\b|\d))|qui\b|âgé[e]?\b|pèse\b|environ\b|il\b|elle\b|passeport\b|poids\b|âge\b|identification\b|référence\b|nom inconnu|type\b|fonction\b|n[°º]\s*\d|#\d|\d+\s*(?:kg|ans?)\b)/iu', $name)) {
         $name = null;
     }
     $id = dicteeAdminValeur($suite, '^(?:n[°º]\s*|#)(\d+)\b');
@@ -139,7 +160,16 @@ function dicteeAdminRegistreLangue(string $domaine, string $reste, bool $creatio
     if (!$creation && ($nom = dicteeAdminValeur($reste, '(?:\brenomme[rz]? (?:en\s+)?|\b(?:nouveau nom|nouveau titre|nom devient)\s*[:=]?\s*)([^,;.!\n]+)')) !== null) {
         $champs[$domaine === 'tache' ? 'titre' : 'nom'] = $nom;
     }
-    return ['champs'=>$champs,'recherche'=>$creation ? null : ($id === null ? $name : '#' . $id)];
+    return ['champs'=>$champs,'recherche'=>$creation ? null : ($id === null ? $name : '#' . $id),'designation'=>$designation];
+}
+
+function dicteeAdminCibleAmbigue(string $texte): bool
+{
+    $identifiants = preg_match_all('/(?:n[°º]\s*|#)\d+\b/iu', $texte);
+    $identite = preg_split('/[,;.!:]|\b(?:passeport|palmarès|notes?)\b/iu', $texte, 2)[0];
+    return $identifiants > 1 || preg_match('/\bou\b/iu', $identite)
+        || preg_match('/\b(?:pardon|plutôt|rectification|je voulais dire|je corrige)\b|,\s*(?:non|ou)\b/iu', $texte)
+        || preg_match('/(?:,|\bet)\s+(?:(?:le|la|une?|cette|ce)\s+|l[’\'])?(?:monture|cheval|poney|jument|équidé|séance|contact|collaborat(?:eur|rice)|tâche|dossier|demande)\b/iu', $texte);
 }
 
 function dicteeAdminAnalyser(string $texte, DateTimeImmutable $reference, array $contexte=[]): array
@@ -164,6 +194,12 @@ function dicteeAdminAnalyser(string $texte, DateTimeImmutable $reference, array 
         $contextuel=dicteeInterpreter($texte,$reference,$contexte)['commande'] ?? null;
         if ($contextuel) {
             $miseAJour=$contextuel['intent']==='reservation.complete';
+            if ($miseAJour && (dicteeAdminCibleAmbigue($texte)
+                || (preg_match('/\b(?:dossier|demande|réservation)\s*(?:n[°º]\s*|#)(\d+)/iu', $texte, $m)
+                    && (int) $m[1] !== (int) $contexte['dossier']))) {
+                $indisponible['message'] = 'Précisez une seule personne et le dossier concerné.';
+                return $indisponible;
+            }
             return ['domaine'=>'reservation','operation'=>$miseAJour ? 'modifier' : 'creer',
                 'champs'=>$contextuel['valeurs'],'recherche'=>$miseAJour ? '#'.$contexte['dossier'] : null];
         }
@@ -182,6 +218,10 @@ function dicteeAdminAnalyser(string $texte, DateTimeImmutable $reference, array 
         return $indisponible;
     }
     $creation = !preg_match('/^(?:modifi|corrig|compl)/iu', $m[1]);
+    if (!$creation && dicteeAdminCibleAmbigue($m[2])) {
+        $indisponible['message'] = 'Précisez une seule fiche à modifier.';
+        return $indisponible;
+    }
     $reste = trim($m[2], " \t\r\n.!;");
     if (!$creation && preg_match('/^(?:le poids|l[’\']âge)\s+(?:du|de la)\s+((?:cheval|monture|poney|jument) .+?)\s+(?:à|en|pour)\s+(\d+(?:[.,]\d+)?\s*(?:ans?|kg|kilos?))$/iu',$reste,$cible)) {
         $reste = $cible[1] . ', ' . $cible[2];

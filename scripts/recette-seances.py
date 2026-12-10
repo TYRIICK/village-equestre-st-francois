@@ -70,6 +70,39 @@ def check_http(project, base, credentials):
           "liste commune, archivage et conservation du brouillon n° 1 vérifiés.")
 
 
+def check_chronology(project, base, credentials):
+    admin = helpers["Client"](base)
+    admin.login(*credentials)
+    title = "Brouillon horaires fictifs"
+    fields = hidden_form(admin, NEW) | {"action": "enregistrer", "titre": title, "date_prevue": "2027-02-28",
+                                        "heure_debut": "16:00", "heure_fin": "14:00"}
+    _, path = admin.expect(NEW, 303, fields)
+    queue = "/admin?decision=completer"
+    for start, end in [("16:00", "14:00"), ("16:00", "16:00"), ("16:00", "17:00"), ("18:00", "17:00")]:
+        if (start, end) != ("16:00", "14:00"):
+            patch = {"heure_debut": start} if start == "18:00" else {"heure_fin": end}
+            admin.expect(path, 303, hidden_form(admin, path) | {"action": "enregistrer"} | patch, path)
+        assert support["rows"](project, "SELECT heure_debut,heure_fin,statut FROM seance WHERE titre=?", (title,)) == [
+            (start, end, "brouillon")]
+        assert ("Chronologie à revoir" in admin.expect(path)[0]) == (start >= end), (start, end)
+        assert (title in admin.expect(queue)[0]) == (start >= end), (start, end)
+    print("Séances HTTP/SQLite · fin antérieure, égale et postérieure, corrections partielles et file À compléter.")
+    voice = runpy.run_path(str(ROOT / "scripts/recette-dictee-contextes.py"))
+    preview = voice["prepare"](admin, "Crée une séance Rotation demain de 16 h à 14 h.")
+    assert "Chronologie à revoir" in preview
+    receipt = voice["submit"](admin, preview, "confirmer")
+    assert "Chronologie à revoir" in receipt and "À compléter" in receipt
+    [(identifier,)] = support["rows"](project, "SELECT id FROM seance WHERE titre='Rotation' AND heure_fin='14:00'")
+    assert "Rotation" in admin.expect(queue)[0]
+    preview = voice["prepare"](admin, f"Modifie la séance n° {identifier}, fin à 18 h.")
+    assert "Chronologie à revoir" not in preview
+    receipt = voice["submit"](admin, preview, "confirmer")
+    assert "Renseignée" in receipt and "Rotation" not in admin.expect(queue)[0]
+    assert support["rows"](project, "SELECT heure_debut,heure_fin,statut FROM seance WHERE id=?", (identifier,)) == [
+        ("16:00", "18:00", "brouillon")]
+    print("Séance dictée · chronologie sur aperçu et reçu, correction par ID, SQLite et file relus.")
+
+
 def check_browser(base, credentials, axe):
     ui = runpy.run_path(str(ROOT / "scripts/recette-demandes-navigateur.py"))
     quality, cli = ui["quality"], ui["client"]
@@ -118,6 +151,7 @@ def main():
             check_http(project, base, credentials)
             if args.axe:
                 check_browser(base, credentials, args.axe)
+            check_chronology(project, base, credentials)
 
 
 if __name__ == "__main__":

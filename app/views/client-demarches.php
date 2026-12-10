@@ -47,7 +47,7 @@ $offerUrl = '/client-vitrine.html?activite=' . rawurlencode($code) . $filterQuer
   <?php if ($review): ?>
     <section class="client-card client-review" aria-labelledby="titre-recapitulatif" data-client-draft-clear="<?= escape($code) ?>">
       <h2 id="titre-recapitulatif">Détails de votre projet</h2>
-      <p class="client-note client-note-success">Ce récapitulatif est temporaire et reste dans votre session pendant 30 minutes. Il n’a pas été transmis au haras. Aucune réservation, demande de devis ou transaction n’a été effectuée.</p>
+      <p class="client-note client-note-success">Ce récapitulatif reste dans votre session. Il n’a pas été transmis au haras. Aucune réservation, demande de devis ou transaction n’a été effectuée. Votre session conserve les <?= CLIENT_RECAP_LIMITE ?> derniers récapitulatifs pendant <?= CLIENT_RECAP_MINUTES ?> minutes au maximum. Si vous en avez déjà <?= CLIENT_RECAP_LIMITE ?>, en créer un nouveau efface le plus ancien.</p>
       <dl class="client-facts">
         <?php foreach ($fields as $key => $field):
             $value = $values[$key] ?? '';
@@ -76,7 +76,7 @@ $offerUrl = '/client-vitrine.html?activite=' . rawurlencode($code) . $filterQuer
   <?php else: ?>
     <div class="client-card client-panel">
       <h2>Les informations utiles</h2>
-      <p id="aide-demarche">Indiquez vos préférences pour obtenir un récapitulatif. Les informations restent dans cette session et ne sont pas envoyées au haras.</p>
+      <p id="aide-demarche">Indiquez vos préférences pour obtenir un récapitulatif. Les informations restent dans cette session et ne sont pas envoyées au haras. Les <?= CLIENT_RECAP_LIMITE ?> derniers récapitulatifs sont consultables pendant <?= CLIENT_RECAP_MINUTES ?> minutes au maximum. Le suivant remplace le plus ancien.</p>
       <?php if ($errors !== [] || $formError !== ''): ?>
         <div class="client-error-summary" role="alert" aria-labelledby="titre-erreurs">
           <h3 id="titre-erreurs"><?= $formError === '' ? 'Vérifiez les champs signalés' : 'Récapitulatif déjà préparé' ?></h3>

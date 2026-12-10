@@ -41,7 +41,7 @@ def check_head(client, path, content_type, private=False):
 def check_visit(project, base, credentials):
     visitor = Client(base)
     before_public = snapshot(project)
-    for path, target in (("/", "/#infos-pratiques"), ("/client-vitrine.html", "/client-vitrine.html#parcours"), ("/plan-et-acces", "/plan-et-acces")):
+    for path, target in (("/", "/#infos-pratiques"), ("/client-vitrine.html", "/client-vitrine.html?apercu=chimen#parcours"), ("/plan-et-acces", "/plan-et-acces")):
         entry = get(visitor, path).link(PUBLIC)
         visit = get(visitor, entry)
         assert target in visit.links and "fictif" in visit.html.lower()

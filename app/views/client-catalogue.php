@@ -248,12 +248,13 @@ if ($mode === 'accueil'): ?>
       </article>
       <article>
         <h3>Visiter le village équestre</h3>
+        <?php $visitQuery = http_build_query(['depuis' => 'catalogue', 'public' => $audience, 'apercu' => $previewCode]); ?>
         <?php if ($hasAurumVisit): ?>
           <p>Explorez le terrain en plan, en 3D et au sol.</p>
-          <a class="client-button client-button-secondary action-picto" href="/visite-aurum"><?= clientIcon('compass') ?><span>Découvrir le plan 3D</span></a>
+          <a class="client-button client-button-secondary action-picto" data-catalogue-visite href="/visite-aurum?<?= escape($visitQuery) ?>"><?= clientIcon('compass') ?><span>Découvrir le plan 3D</span></a>
         <?php else: ?>
           <p>Explorez un domaine fictif en plan et en 3D.</p>
-          <a class="client-button client-button-secondary action-picto" href="/visite-village"><?= clientIcon('compass') ?><span>Découvrir la visite interactive</span></a>
+          <a class="client-button client-button-secondary action-picto" data-catalogue-visite href="/visite-village?<?= escape($visitQuery) ?>"><?= clientIcon('compass') ?><span>Découvrir la visite interactive</span></a>
         <?php endif; ?>
       </article>
     </div>

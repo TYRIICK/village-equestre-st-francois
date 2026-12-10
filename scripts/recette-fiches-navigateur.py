@@ -5,6 +5,7 @@ from contextlib import closing
 import os
 from pathlib import Path
 import runpy
+import sqlite3
 from tempfile import TemporaryDirectory
 from time import perf_counter
 
@@ -26,6 +27,43 @@ def contraste(browser, selector):
     ratio = navigation["field_contrast"](browser, selector)
     assert ratio >= 4.5, (selector, ratio)
     print(f"{selector} · contraste du texte {ratio:.2f}:1.")
+
+
+def verifier_identites(browser, project):
+    with closing(sqlite3.connect(project / ".local/admin-auth.sqlite")) as db, db:
+        db.executemany("INSERT INTO equide(nom) VALUES(?)", [("Étoile",), ("Étoile de la Plaine",)])
+        db.commit()
+        cible = db.execute("SELECT id FROM equide WHERE nom='Étoile de la Plaine'").fetchone()[0]
+        goto(browser, "/admin/dictee")
+        browser.until("document.querySelector('[data-statut]').textContent.includes('Prêt')")
+        browser.set("#adm-dictee textarea", "Modifie la monture Étoile de la Plaine, elle pèse 450 kilos.")
+        browser.click("[data-form-texte] button")
+        browser.until("!!document.querySelector('[data-confirmer]')")
+        browser.check(f"document.querySelector('[data-apercu] article').textContent.includes('Monture n° {cible}')",
+                      "numéro de la monture au nom composé")
+        browser.click("[data-confirmer]")
+        browser.until("document.querySelector('[data-statut]').textContent.includes('Enregistrement vérifié')")
+        assert db.execute("SELECT poids_kg FROM equide WHERE nom LIKE 'Étoile%' ORDER BY id").fetchall() == [(None,), (450,)]
+        goto(browser, "/admin/demandes/nouvelle")
+        browser.set("[name='participants[0][poids]']", "à peser")
+        browser.click("[value=ajouter_participant]")
+        browser.until("!!document.querySelector(\"[name='participants[1][poids]']\")")
+        browser.set("[name='participants[1][nom]']", "Lina")
+        browser.set("[name='participants[1][poids]']", "26")
+        browser.click("[value=enregistrer]")
+        browser.until("location.pathname==='/admin/demandes/fiche' && document.readyState==='complete'")
+        browser.check("document.querySelector('main').textContent.includes('Cavalier 1 · poids · à peser')",
+                      "mention du premier cavalier dans la fiche")
+        rid = browser.js("new URLSearchParams(location.search).get('id')")
+        sql = "SELECT id,nom,poids_g FROM participation WHERE reservation_id=? ORDER BY ordre_bloc"
+        p1, p2 = db.execute(sql, (rid,)).fetchall()
+        assert p1[1:] == (None, None) and p2[1:] == ("Lina", 26000)
+        goto(browser, f"/admin/demandes/modifier?id={rid}")
+        browser.set("[name='participants[0][poids]']", "24")
+        browser.click("[value=enregistrer]")
+        browser.until("location.pathname==='/admin/demandes/fiche' && document.readyState==='complete'")
+        assert db.execute(sql, (rid,)).fetchall() == [(p1[0], None, 24000), p2]
+    print("Chromium et SQLite · cible composée, déclaration sans mesure et correction des deux identités après réouverture.")
 
 
 def exercise(browser, client, credentials, project, axe):
@@ -101,6 +139,7 @@ def exercise(browser, client, credentials, project, axe):
     for name, result in report.items():
         print(f"{name} : {result['passes']} règles axe réussies, à examiner {result['incomplete']}, violations {result['violations']}.")
         assert not result["violations"], result
+    verifier_identites(browser, project)
     expected_http_errors = ("409", "422")
     assert not [error for error in browser.errors if not any(code in error for code in expected_http_errors)], browser.errors
     print(f"{browser.checks} contrôles Chromium. Champs repliés, reprise sur conflit, fichier rejeté puis remplacé, personnel et absence de rechargement.")

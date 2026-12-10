@@ -126,6 +126,7 @@ function handlePlan(string $method, array $user): void
     $allResources = ['equides' => listEquides($db), 'equipements' => coordinationEquipements($db)];
     $error = '';
     $values = [];
+    $zoneConflict = false;
     $notice = '';
     if ($method === 'POST') {
         if (!validCsrf()) {
@@ -180,6 +181,11 @@ function handlePlan(string $method, array $user): void
         } catch (CoordinationConflit $exception) {
             http_response_code(409);
             $error = $exception->getMessage();
+            if ($action === 'modifier_zone') {
+                $zone = planZone($db, $id);
+                $zoneConflict = true;
+                $values = $_POST;
+            }
         }
     } elseif (isset($_SESSION['plan_notice'])) {
         $notice = $_SESSION['plan_notice'];

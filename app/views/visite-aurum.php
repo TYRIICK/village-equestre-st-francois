@@ -9,7 +9,7 @@ $document = $available ? file_get_contents($artifact) : false;
 $demoUrl = $internal ? adminContextUrl('/admin/visite-village', $visitReturn) : match ($visitReturn) {
     '/plan-et-acces' => '/visite-village?depuis=pratique',
     '/#infos-pratiques' => '/visite-village?depuis=accueil',
-    default => '/visite-village',
+    default => '/visite-village' . (empty($visitQuery) ? '' : '?' . http_build_query(['depuis' => 'catalogue'] + $visitQuery)),
 };
 if ($document === false
     || !str_ends_with(rtrim(substr($document, -64)), '</html>')

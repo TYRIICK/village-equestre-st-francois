@@ -84,14 +84,22 @@ function traiterContacts(string $method, array $user): void
     }
     $form = $fiche || isset($_GET['nouveau']);
     $brouillon = $fiche ?? [];
-    if ($fiche && isset($_SESSION['contacts_a_revoir'][$id])) {
-        $brouillon = $_SESSION['contacts_a_revoir'][$id] + $brouillon;
-        unset($_SESSION['contacts_a_revoir'][$id]);
-    }
     $error = '';
     $conflit = $dejaRecu = null;
     $notice = $_SESSION['contact_notice'] ?? '';
     unset($_SESSION['contact_notice']);
+    if ($fiche && isset($_SESSION['contacts_a_revoir'][$id])) {
+        $reprise = $_SESSION['contacts_a_revoir'][$id];
+        unset($_SESSION['contacts_a_revoir'][$id]);
+        if (!$fiche['archive_le'] && ($reprise['revision'] ?? null) === $fiche['revision']) {
+            $brouillon = $reprise['champs'] + $brouillon;
+        } elseif (!$fiche['archive_le'] && !isset($reprise['revision'])) {
+            // Ancien message en session, sans révision : préserver toute coordonnée déjà renseignée.
+            $brouillon = array_intersect_key($reprise, array_filter($fiche, static fn($v): bool => $v === null)) + $brouillon;
+        } else {
+            $notice = 'La fiche a changé depuis cet envoi. Les coordonnées enregistrées sont affichées.';
+        }
+    }
     $cle = bin2hex(random_bytes(16));
     if ($method === 'POST') {
         if (!validCsrf()) {
@@ -116,7 +124,19 @@ function traiterContacts(string $method, array $user): void
                     if ($recu['empreinte'] !== $empreinte) {
                         throw new CoordinationConflit('Cette opération a déjà enregistré une autre saisie.');
                     }
-                    return ['id' => $recu['contact_id'], 'avertissements' => []];
+                    [, $erreurs] = $action === 'enregistrer' ? contactValiderPatch($patch) : [[], []];
+                    $actuelle = contactFiche($db, (int) $recu['contact_id']);
+                    if ($actuelle['archive_le']) $erreurs = [];
+                    if ($erreurs) {
+                        // L'écriture initiale a ajouté la première version suivant la révision du formulaire.
+                        $enregistree = coordinationQuery($db, 'SELECT nom,telephone,courriel FROM contact_version
+                            WHERE contact_id=? AND id>? ORDER BY id LIMIT 1', [$recu['contact_id'], $id ? $revision : 0])->fetch();
+                        $erreurs = array_filter($erreurs, static fn(string $champ): bool =>
+                            $enregistree && $enregistree[$champ] === $actuelle[$champ], ARRAY_FILTER_USE_KEY);
+                    }
+                    return ['id' => $recu['contact_id'], 'revision' => $actuelle['revision'], 'rejoue' => true,
+                        'avertissements' => array_values($erreurs),
+                        'a_revoir' => array_filter(array_intersect_key($patch, $erreurs), 'is_string')];
                 }
                 if ($action === 'archiver') {
                     $source = $id ? contactFiche($db, $id) : null;
@@ -132,10 +152,13 @@ function traiterContacts(string $method, array $user): void
                     [$user['username'], $cle, $empreinte, $saved['id']]);
                 return $saved;
             });
-            $_SESSION['contact_notice'] = ($action === 'archiver' ? 'Contact archivé.' : 'Contact enregistré.')
+            $_SESSION['contact_notice'] = (!empty($resultat['rejoue']) ? 'Cet envoi a déjà été pris en compte.'
+                : ($action === 'archiver' ? 'Contact archivé.' : 'Contact enregistré.'))
                 . ' ' . implode(' ', $resultat['avertissements']);
             if (!empty($resultat['a_revoir'])) {
-                $_SESSION['contacts_a_revoir'][$resultat['id']] = $resultat['a_revoir'];
+                $_SESSION['contacts_a_revoir'][$resultat['id']] = ['revision' => $resultat['revision'], 'champs' => $resultat['a_revoir']];
+            } else {
+                unset($_SESSION['contacts_a_revoir'][$resultat['id']]);
             }
             redirect('/admin/contacts?id=' . (int) $resultat['id']);
         } catch (CoordinationConflit $e) {

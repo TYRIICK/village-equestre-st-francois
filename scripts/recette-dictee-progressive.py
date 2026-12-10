@@ -98,6 +98,19 @@ def exercise(project, php, env, keep):
         alice = accueil.confirmer(accueil.proposer("Prends rendez-vous pour Alice Exemple demain."), 1)
         assert ROWS(project, "SELECT contact_version_id FROM reservation WHERE id=?", (alice["actions"][0]["resultat"]["id"],)) == [(None,)]
 
+        balade = accueil.proposer("Crée une réservation pour Elio Exemple demain, c’est lui qui monte.")
+        balade = accueil.corriger(balade, {"activite": "balade_main", "telephone": "000-DEMO",
+            "heure_souhaitee": "10:00", "participants_0_age": "6", "participants_0_poids": "26",
+            "participants_0_taille": "115", "participants_0_niveau": "Débutant"})
+        manque = ["Adulte meneur à désigner pour le cavalier 1"]
+        assert balade["actions"][0]["manques"] == manque
+        recu = accueil.confirmer(balade, 1)["actions"][0]["resultat"]
+        assert recu["completude"] == "À compléter" and recu["manques"] == manque
+        assert f"/admin/demandes/fiche?id={recu['id']}" in admin.expect("/admin?decision=completer")[0]
+        assert ROWS(project, "SELECT statut,meneur_id FROM reservation JOIN participation "
+                    "ON reservation.id=participation.reservation_id WHERE reservation.id=?", (recu["id"],)) == [("demande", None)]
+        print("Balade en main · même meneur manquant sur l’aperçu et le reçu, dossier provisoire présent dans la file.")
+
         # La réponse perdue se réconcilie aussi avec les mêmes identifiants après reconnexion.
         before = R["totals"](project)
         panne = accueil.proposer("Crée une réservation pour Elsa Exemple samedi, c’est elle qui monte.")

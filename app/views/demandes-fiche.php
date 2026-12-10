@@ -76,7 +76,7 @@ if ($incompleteRiders) {
     <?php if (!empty($record['mentions'])): ?>
       <h3>Déclarations à préciser</h3>
       <ul><?php foreach ($record['mentions'] as $champ => $mention): ?>
-        <li><?= escape(demandeLibelleMention($champ) . ' · ' . $mention) ?></li>
+        <li><?= escape(demandeLibelleMention($champ, $record) . ' · ' . $mention) ?></li>
       <?php endforeach; ?></ul>
     <?php endif; ?>
   <?php endif; ?>

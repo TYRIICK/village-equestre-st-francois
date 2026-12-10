@@ -1,6 +1,9 @@
 <?php
 declare(strict_types=1);
 
+const CLIENT_RECAP_MINUTES = 30;
+const CLIENT_RECAP_LIMITE = 10;
+
 function clientDemarcheFields(string $code): array
 {
     $count = static fn (string $label, int $min = 0, string $help = ''): array => [
@@ -180,8 +183,8 @@ function handleClientDemarche(string $path, string $method): void
                 $reference = bin2hex(random_bytes(16));
                 $formError = 'Ce formulaire a déjà produit un récapitulatif. Relisez vos informations et validez pour en créer un nouveau.';
             } else {
-                $drafts[$reference] ??= ['produit' => $code, 'valeurs' => $values, 'expire' => $now + 1800];
-                $_SESSION['client_brouillons'] = array_slice($drafts, -10, null, true);
+                $drafts[$reference] ??= ['produit' => $code, 'valeurs' => $values, 'expire' => $now + CLIENT_RECAP_MINUTES * 60];
+                $_SESSION['client_brouillons'] = array_slice($drafts, -CLIENT_RECAP_LIMITE, null, true);
                 redirect($formUrl . '&brouillon=' . $reference);
             }
         }

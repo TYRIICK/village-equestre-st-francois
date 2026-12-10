@@ -165,7 +165,12 @@ def carnet_navigation(browser, project, report, axe_source):
     point(browser, ".client-filters a[href*='public=groupe']", touch=True)
     browser.until("location.search==='?public=groupe' && !!document.querySelector('[data-carnet-choice=ti]')")
     browser.check("document.querySelectorAll('[data-carnet-choice]').length===3", "navigation tactile vers le catalogue groupe")
-    goto(browser, FILTERED)
+    point(browser, "[data-carnet-choice=lekol]", touch=True)
+    point(browser, "[data-catalogue-visite]", touch=True)
+    browser.until("location.pathname==='/visite-village' && !!document.querySelector('.visit-header a')")
+    point(browser, ".visit-header a", touch=True)
+    browser.until("location.hash==='#parcours' && document.querySelector('[data-carnet-choice=lekol]')?.getAttribute('aria-current')==='true'")
+    browser.check("location.search.includes('public=groupe') && !!document.querySelector('#parcours:target')", "retour à la section de départ avec filtre et aperçu")
     selection_matches(browser, "lekol")
     axe_check(browser, axe_source, report, "catalogue sélection filtrée")
 

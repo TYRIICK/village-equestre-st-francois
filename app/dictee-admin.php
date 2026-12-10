@@ -26,6 +26,9 @@ function dicteeAdminPublic(array $proposition): array
 {
     unset($proposition['profil']);
     foreach ($proposition['actions'] as &$action) {
+        if ($action['domaine'] === 'reservation') {
+            $action['champs'] = dicteeAdminChampsDemande($action['champs']);
+        }
         $action['options'] = match ($action['domaine']) {
             'equide'=>['disponibilite'=>REGISTRE_DISPONIBILITES,'age_precision'=>['declare'=>'Déclaré','estime'=>'Estimé']],
             'tache'=>['domaine'=>REGISTRE_DOMAINES_TACHE],
@@ -33,7 +36,7 @@ function dicteeAdminPublic(array $proposition): array
             default=>isset($action['simulation']) ? ['activite'=>demandeActivites()] : [],
         };
         unset($action['version_cible'],$action['champs_valides'],$action['lien_contact'],$action['liaison_inconnue'],
-            $action['chemins'],$action['completude_manuelle']);
+            $action['chemins'],$action['completude_manuelle'],$action['nom_cible_auto'],$action['designation_lue']);
     }
     unset($action);
     return $proposition;
@@ -156,12 +159,19 @@ function dicteeAdminReviser(PDO $db,array $user,string $proposal,int $revision,i
                 throw new CoordinationConflit('Cette fiche a été archivée ou a changé de statut.');
             }
             dicteeAdminChoisir($a,$rows[0]);
+            unset($a['nom_cible_auto']);
         } elseif ($a['etat'] === 'conflit' && $a['cible']) {
-            $rows = dicteeAdminChercher($db,$a['domaine'],'#' . $a['cible']);
-            if (!$rows) {
+            $rows = dicteeAdminChercher($db,$a['domaine'],$a['nom_cible_auto'] ?? '#' . $a['cible']);
+            if (isset($a['nom_cible_auto']) && (count($rows) !== 1 || (int) $rows[0]['id'] !== $a['cible'])) {
+                $a['choix'] = dicteeAdminChoix($rows, $a['libelle']);
+                $a['avant'] = [];
+                $a['cible'] = null;
+                unset($a['nom_cible_auto'], $a['version_cible'], $a['completude_manuelle']);
+            } elseif (!$rows) {
                 throw new CoordinationConflit('Cette fiche a été archivée ou a changé de statut.');
+            } else {
+                dicteeAdminChoisir($a,$rows[0]);
             }
-            dicteeAdminChoisir($a,$rows[0]);
         }
         dicteeAdminEvaluer($db,$a);
         unset($a);
