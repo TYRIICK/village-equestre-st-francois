@@ -1,5 +1,9 @@
 # Reprise technique V1
 
+## Revue transversale · 9 décembre 2026
+
+La [revue du projet avec le catalogue Smoon](27-revue-transversale-smoon.md) porte sur `main` à `9578c01`. Avant le pilote avec de vrais dossiers, traiter en priorité la sélection d’une monture au nom composé dans la dictée, l’identité d’un cavalier dont le poids reste à préciser et le retrait du droit de saisie d’un compte associé à une fiche archivée. Le rapport donne les cas fictifs, les critères de correction et les contrôles rejoués.
+
 ## Fusion test 2 · 9 décembre 2026
 
 Le [dossier de fusion AURUM × DK](fusion-test-2/00-EXECUTIVE-SUMMARY.md) relie le commit artistique `c7f7dd7` au socle métier local `2a4daee`. La [décision de livraison](fusion-test-2/12-RELEASE-DECISION.md) décrit les profils disponibles, la protection des données de travail et les limites de recette. Les constats ci-dessous retracent les sprints qui précèdent cette intégration.
