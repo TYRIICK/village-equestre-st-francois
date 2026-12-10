@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/dictee-admin.php';
 require_once __DIR__ . '/dictee-service.php';
+require_once __DIR__ . '/dictee-voix.php';
 
 function dicteeHttpListe(string $champ): array
 {
@@ -45,6 +46,7 @@ function traiterDicteeAdmin(string $method, array $user): void
         }
         $autorises = match ($action) {
             'ouvrir' => [], 'demarrer_micro','transcrire' => ['cycle'], 'preparer' => ['cycle','texte'],
+            'capturer' => ['cycle','commande','texte'], 'recu_capture'=>['commande','cycle'],
             'reviser' => ['proposition','revision','numero','champs','cible'],
             'confirmer' => ['proposition','revision','selection'],
             'annuler' => ['proposition','revision'], 'resultat' => ['proposition'],
@@ -62,16 +64,53 @@ function traiterDicteeAdmin(string $method, array $user): void
         if ($action === 'ouvrir') {
             $cycle = bin2hex(random_bytes(16));
             $cycles = array_filter($_SESSION['adm_cycles'] ?? [], static fn ($entry) => is_array($entry) && $entry['ouvert'] + 1800 > time());
-            $cycles[$cycle] = ['ouvert'=>time()];
+            $cycles[$cycle] = ['ouvert'=>time(),'voix'=>voixOuvrir('neutral')];
             $_SESSION['adm_cycles'] = array_slice($cycles, -32, null, true);
-            $resultat = ['cycle' => $cycle];
-        } elseif (in_array($action, ['demarrer_micro','transcrire','preparer'], true)) {
+            $resultat = ['cycle' => $cycle, 'commande'=>$cycles[$cycle]['voix']['commande']];
+        } elseif ($action === 'recu_capture') {
+            $cle=$_POST['commande'] ?? null;
+            if (!is_string($cle) || !preg_match('/\A[a-f0-9]{32}\z/D',$cle)) throw new InvalidArgumentException('Référence de commande invalide.');
+            $resultat=voixRecu($db,$user,$cle) ?? ['execution_status'=>'pending_reconciliation','canonical_id'=>null];
+            $id=$_POST['cycle'] ?? null;
+            if (is_string($id) && isset($_SESSION['adm_cycles'][$id]['voix']) && $_SESSION['adm_cycles'][$id]['ouvert']+1800>=time()) {
+                $flux=&$_SESSION['adm_cycles'][$id]['voix'];
+                if (($flux['lecture']['cle'] ?? null)===$cle) {
+                    $resultat=$flux['lecture']['reponse'] + ['cycle'=>$id,'next_command'=>$flux['commande']];
+                }
+                if ($resultat['canonical_id'] && $flux['commande']===$cle) {
+                    $flux['dossier']=$resultat['canonical_id']; $flux['revision']=$resultat['operation_revision'];
+                    $flux['ecran']='reservation'; $flux['commande']=bin2hex(random_bytes(16));
+                    $flux['instant']=$flux['ambigu']=null; unset($flux['empreinte']);
+                }
+                if (($flux['commande']===$cle && !$resultat['canonical_id']) || ($resultat['canonical_id'] && $flux['dossier']===$resultat['canonical_id'])) {
+                    $resultat['cycle']=$id;
+                    $resultat['next_command']=$flux['commande'];
+                }
+            }
+            if ($resultat['execution_status']==='pending_reconciliation' && !$id) {
+                foreach ($_SESSION['dictees_adm01'] ?? [] as $cyclePage) {
+                    $lecture=$cyclePage['voix']['lecture'] ?? null;
+                    if (($lecture['cle'] ?? null)===$cle && $cyclePage['scope']===coordinationFingerprint(
+                        ['karukera',$user['username'],$user['role'],$user['collaborateur_id'] ?? null])) {
+                        $resultat=$lecture['reponse'];
+                        break;
+                    }
+                }
+            }
+        } elseif (in_array($action, ['demarrer_micro','transcrire','preparer','capturer'], true)) {
             $cycle = $_POST['cycle'] ?? null;
             $entry = is_string($cycle) ? ($_SESSION['adm_cycles'][$cycle] ?? null) : null;
             if (!is_array($entry) || $entry['ouvert'] + 1800 < time()) {
                 throw new CoordinationConflit('La dictée a expiré. Rouvrez le panneau pour reprendre la saisie.');
             }
-            if ($action === 'demarrer_micro') {
+            if ($action === 'capturer') {
+                $cle=$_POST['commande'] ?? null;
+                $texte=$_POST['texte'] ?? null;
+                if (!is_string($cle) || !is_string($texte) || !isset($entry['voix'])) throw new InvalidArgumentException('La commande est illisible.');
+                $reference=isset($entry['transcription'],$entry['capture']) ? (new DateTimeImmutable('@'.$entry['capture']))->setTimezone($zone)->format(DATE_ATOM) : null;
+                $resultat=voixEnvoyer($db,$user,$_SESSION['adm_cycles'][$cycle]['voix'],$cle,$texte,$reference);
+                unset($_SESSION['adm_cycles'][$cycle]['empreinte'],$_SESSION['adm_cycles'][$cycle]['transcription'],$_SESSION['adm_cycles'][$cycle]['capture']);
+            } elseif ($action === 'demarrer_micro') {
                 if (isset($entry['transcription'])) throw new CoordinationConflit('Un audio a déjà été transcrit dans cette préparation.');
                 $_SESSION['adm_cycles'][$cycle]['capture'] = time();
                 $resultat = ['cycle'=>$cycle];
@@ -117,6 +156,7 @@ function traiterDicteeAdmin(string $method, array $user): void
                 default => throw new InvalidArgumentException('Rouvrez la dictée pour préparer une proposition.'),
             };
         }
+        if (isset($resultat['saved_fields'])) $resultat['saved_fields']=(object)$resultat['saved_fields'];
         echo json_encode($resultat ?? [], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
     } catch (Throwable $e) {
         $status = match (true) {

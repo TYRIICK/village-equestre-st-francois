@@ -48,6 +48,8 @@ def exercise(project, base, credentials, endpoint, fixture):
         time.sleep(min(29, duration + 1))
         start = time.perf_counter()
         browser.click("[data-micro]")
+        browser.until("document.querySelector('[data-statut]').textContent.includes('Transcription reçue')")
+        browser.click("[data-preparer-apercu]")
         wait_preview(browser)
         cost = time.perf_counter() - start
         transcript = browser.js("document.querySelector('#adm-dictee textarea').value")

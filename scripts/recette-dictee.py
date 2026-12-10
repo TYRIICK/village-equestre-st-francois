@@ -111,7 +111,7 @@ def browser_checks(base, credentials, axe, project):
             contrasts=[client["field_contrast"](browser, "#texte-dictee")]
             ui["tab_to"](browser, "textarea[name=text]")
             browser.call("Input.insertText", {"text":"Ajoute une monture Mauve, elle pèse 405 kilos."})
-            activate(browser, "form:has(textarea[name=text]) button[type=submit]")
+            activate(browser, "form:has(textarea[name=text]) button[value=comprendre]")
             browser.until("!!document.querySelector('[data-confirmation]')")
             ui["check_page"](browser, source, report, "aperçu dictée")
             contrasts.append(client["field_contrast"](browser, "#texte-dictee"))

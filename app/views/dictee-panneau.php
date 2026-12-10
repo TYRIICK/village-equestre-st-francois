@@ -5,6 +5,7 @@
   <p data-statut role="status" aria-live="polite"></p>
   <div data-saisie>
     <div data-en-attente></div>
+    <div data-recu-capture aria-live="polite"></div>
     <div class="adm-micro">
       <button class="btn solid" type="button" data-micro>Dicter au microphone</button>
       <span data-duree aria-hidden="true"></span>
@@ -16,7 +17,8 @@
     </form>
     <form data-form-texte>
       <label>Votre instruction<textarea name="texte" maxlength="2000" rows="3" placeholder="Ajoute une monture nommée Tango"></textarea></label>
-      <button class="btn solid" type="submit">Préparer l’aperçu</button>
+      <button class="btn solid" type="submit" data-envoyer-capture>Envoyer l’instruction</button>
+      <button class="btn outline" type="submit" data-preparer-apercu>Préparer un aperçu</button>
     </form>
   </div>
   <div data-apercu hidden></div>

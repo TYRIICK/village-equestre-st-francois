@@ -2,12 +2,13 @@
 declare(strict_types=1);
 
 require_once __DIR__.'/dictee-confirmation.php';
+require_once __DIR__.'/dictee-voix.php';
 
 function dicteeCycle(array $user,?int $source,?array $target): array
 {
     return ['id'=>dicteeId(),'scope'=>dicteePerimetre($user),'revision'=>0,'creation'=>time(),'actif'=>time(),
         'depuis'=>$source,'cible'=>$target,'texte'=>'','instant'=>null,'audio'=>false,'ops'=>[],
-        'confirmation'=>null,'expiration'=>0,'profil'=>dicteeProfil()['empreinte']];
+        'voix'=>voixOuvrir('reservation',$target), 'confirmation'=>null,'expiration'=>0,'profil'=>dicteeProfil()['empreinte']];
 }
 
 function dicteeVerifierPost(array $input): string
@@ -15,7 +16,7 @@ function dicteeVerifierPost(array $input): string
     $action=$input['action'] ?? '';
     if (!is_string($action)) abortRequest(400,'Action inconnue.');
     $extra=match ($action) {
-        'comprendre'=>['text'], 'audio'=>['draft_text'],
+        'comprendre','capturer'=>['text','commande'], 'audio'=>['draft_text'],
         'confirmer','reviser'=>['confirmation','champs','cible','choix'], 'recommencer'=>[],
         default=>abortRequest(400,'Opération de dictée inconnue.'),
     };
@@ -30,6 +31,7 @@ function dicteeVerifierPost(array $input): string
 
 function dicteePage(PDO $db,array $user,array &$data,string &$notice,string &$error,bool $post): void
 {
+    demandeAutoriserCapture($db,$user,'karukera');
     $cycles=&$_SESSION['dictees_adm01'];
     $cycles??=[];
     foreach ($cycles as $key=>$entry)
@@ -64,7 +66,28 @@ function dicteePage(PDO $db,array $user,array &$data,string &$notice,string &$er
     $cycle=&$cycles[$id];
     $data['dictee']=&$cycle;
     $cycle['actif']=time();
+    $cycle['voix'] ??= voixOuvrir('reservation',$cycle['cible']);
     if (!$post) return;
+    if ($act==='capturer') {
+        if (!is_string($_POST['commande'] ?? null) || !is_string($_POST['text'] ?? null)) {
+            throw new InvalidArgumentException('La commande ou son texte est illisible.');
+        }
+        unset($cycle['recu_capture']);
+        $data['texte_en_attente'] = $_POST['text'];
+        try {
+            $cycle['recu_capture'] = voixEnvoyer($db,$user,$cycle['voix'],$_POST['commande'],$_POST['text'],$cycle['instant']);
+            unset($data['texte_en_attente']);
+        } catch (RuntimeException $exception) {
+            if ($exception instanceof CoordinationConflit || $exception instanceof PDOException || $exception instanceof DemandeCaptureInterdite) throw $exception;
+            $error = $exception->getMessage();
+            $data['texte_en_attente'] = $_POST['text'];
+            http_response_code(503);
+            return;
+        }
+        $cycle['texte']=''; $cycle['audio']=false; $cycle['instant']=null;
+        $cycle['revision']++;
+        return;
+    }
     if ((int)$_POST['expected_session_revision']!==$cycle['revision']) {
         $data['texte_en_attente']=$_POST['text'] ?? $_POST['draft_text'] ?? '';
         throw new CoordinationConflit('La proposition a changé dans une autre fenêtre. Relisez la version affichée.');
@@ -86,7 +109,7 @@ function dicteePage(PDO $db,array $user,array &$data,string &$notice,string &$er
         $draft=['revision'=>$cycle['revision']];
         $cycle['texte']=dicteeTexteAudio($draft,['draft_text'=>$cycle['texte']]);
         $cycle['instant']=$instant->format(DATE_ATOM); $cycle['audio']=true; $cycle['revision']++;
-        $notice='Transcription reçue. Relisez le texte puis préparez les modifications.';
+        $notice='Transcription reçue. Relisez le texte puis envoyez votre instruction.';
         return;
     }
     if ($act==='comprendre') {

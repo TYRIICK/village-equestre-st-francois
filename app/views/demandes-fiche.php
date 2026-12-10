@@ -4,6 +4,27 @@ $ponyWalk = $record['activite'] === 'balade_main';
 $adultOptions = $adultNames($record['adultes'] ?? []);
 $ledBy = [];
 $missing = [];
+$mentions = $record['mentions'] ?? [];
+$heureDeclaree = $record['heure_souhaitee'] ?? $mentions['heure_souhaitee_sans_date'] ?? null;
+$dateAffichee = $dateLabel($record['date_souhaitee']);
+$precisionsDate = 'Renseigner la date souhaitée';
+if (!$record['date_souhaitee']) {
+    $libelles = ['jour_souhaite'=>'jour','mois_souhaite'=>'mois','annee_souhaitee'=>'année'];
+    $connus = $inconnus = [];
+    foreach ($libelles as $champ=>$libelle) {
+        if (isset($mentions[$champ])) $connus[] = $libelle.' '.$mentions[$champ];
+        else $inconnus[] = $libelle;
+    }
+    if ($connus) {
+        $dateAffichee = ucfirst(implode(', ',$connus));
+        if ($inconnus) {
+            $restant = implode(' et ', $inconnus);
+            $dateAffichee .= ' · '.$restant.' à préciser';
+            $precisionsDate = 'Préciser '.implode(' et ',array_map(
+                static fn($c)=>['jour'=>'le jour','mois'=>'le mois','année'=>'l’année'][$c],$inconnus));
+        }
+    }
+}
 foreach ($record['adultes'] ?? [] as $index => $adult) {
     if (($adult['nom'] ?? '') === '') {
         $missing[] = 'Identifier l’adulte ' . ($index + 1);
@@ -11,11 +32,11 @@ foreach ($record['adultes'] ?? [] as $index => $adult) {
 }
 foreach ([
     'activite' => 'Préciser l’activité',
-    'date_souhaitee' => 'Renseigner la date souhaitée',
+    'date_souhaitee' => $precisionsDate,
     'heure_souhaitee' => 'Préciser l’heure souhaitée',
     'moniteur_nom' => $record['activite'] === 'balad' ? 'Désigner le moniteur de la balade' : 'Désigner le référent du dossier',
 ] as $field => $instruction) {
-    if (empty($record[$field])) {
+    if (empty($field==='heure_souhaitee' ? $heureDeclaree : $record[$field])) {
         $missing[] = $instruction;
     }
 }
@@ -57,9 +78,9 @@ if ($incompleteRiders) {
   </div>
   <dl class="coordination-details">
     <div><dt>État de la réservation</dt><dd>Demande provisoire</dd></div>
-    <div><dt>Date souhaitée</dt><dd><?= escape($dateLabel($record['date_souhaitee'])) ?></dd></div>
-    <div><dt>Arrivée prévue au haras</dt><dd><?= escape($record['heure_arrivee'] ?? 'À préciser') ?></dd></div>
-    <div><dt>Heure souhaitée de l’activité</dt><dd><?= escape($record['heure_souhaitee'] ?? 'À préciser') ?></dd></div>
+    <div><dt>Date souhaitée</dt><dd><?= escape($dateAffichee) ?></dd></div>
+    <div><dt>Arrivée prévue au haras</dt><dd><?= escape($record['heure_arrivee'] ?? $mentions['heure_arrivee_sans_date'] ?? 'À préciser') ?></dd></div>
+    <div><dt>Heure souhaitée de l’activité</dt><dd><?= escape($heureDeclaree ?? 'À préciser') ?></dd></div>
     <?php if (isset($record['effectif_declare'])): ?><div><dt>Effectif déclaré</dt><dd><?= (int) $record['effectif_declare'] ?></dd></div><?php endif; ?>
     <div><dt><?= escape($staffLabel($record)) ?></dt><dd><?= escape($record['moniteur_nom'] ?? 'À désigner') ?></dd></div>
   </dl>
@@ -74,7 +95,7 @@ if ($incompleteRiders) {
       <div><dt>Courriel</dt><dd><?= escape($record['courriel'] ?? 'Non renseigné') ?></dd></div>
     </dl>
     <?php if (!empty($record['mentions'])): ?>
-      <h3>Déclarations à préciser</h3>
+      <h3>Déclarations de la demande</h3>
       <ul><?php foreach ($record['mentions'] as $champ => $mention): ?>
         <li><?= escape(demandeLibelleMention($champ, $record) . ' · ' . $mention) ?></li>
       <?php endforeach; ?></ul>

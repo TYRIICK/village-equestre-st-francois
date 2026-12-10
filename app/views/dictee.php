@@ -24,9 +24,19 @@ $pending=$data['texte_en_attente'] ?? $d['texte'];
 <p id="statut-envoi-dictee" role="status" aria-live="polite"></p>
 <script defer src="/js/dictee-saisie.js"></script>
 <script defer src="/js/dictee-audio.js"></script>
+<?php if (isset($d['recu_capture'])): $recu=$d['recu_capture']; ?>
+<section id="recu-capture" class="paper-panel coordination-panel" role="status">
+  <?php if ($recu['canonical_id']): ?>
+    <h2><?= $recu['execution_status']==='created' ? 'Demande enregistrée' : 'Demande mise à jour' ?></h2>
+    <a data-fiche-capture href="<?= escape($recu['link']) ?>">Ouvrir la demande n° <?= (int)$recu['canonical_id'] ?></a>
+    <p><?= $recu['completion_status']==='incomplete' ? 'Demande à compléter.' : 'Demande renseignée.' ?></p>
+  <?php else: ?><p><?= escape($recu['message'] ?? 'Aucune écriture effectuée.') ?></p><?php endif; ?>
+  <p><?= escape($recu['next_question'] ?? ($recu['canonical_id'] ? '' : 'Cette instruction ne permet pas de saisir une demande de réservation.')) ?></p>
+</section>
+<?php endif; ?>
 <?php if (!$completed && empty($d['issue_inconnue'])): ?>
 <section class="paper-panel coordination-panel" aria-labelledby="titre-saisie">
-  <h2 id="titre-saisie"><?= $d['cible'] ? 'Compléter la demande n° '.(int)$d['cible']['id'] : 'Saisir une dictée' ?></h2>
+  <h2 id="titre-saisie"><?= $d['voix']['dossier'] ? 'Compléter la demande n° '.(int)$d['voix']['dossier'] : 'Dicter une demande' ?></h2>
   <?php if (!$d['audio'] && !$d['ops']): $hasAudio=dicteeAudioDisponible(); ?>
     <div id="dictee-enregistreur">
       <button class="btn solid" type="button" aria-describedby="statut-micro" disabled>Dicter au microphone</button>
@@ -46,10 +56,12 @@ $pending=$data['texte_en_attente'] ?? $d['texte'];
   <?php endif; ?>
   <form method="post" class="coordination-form" action="<?= escape($actionUrl) ?>">
     <?php $transport('comprendre'); ?>
+    <input type="hidden" name="commande" value="<?= escape($d['voix']['commande']) ?>">
     <label for="texte-dictee"><?= $d['audio'] ? 'Transcription à relire' : 'Texte de l’instruction' ?></label>
     <textarea id="texte-dictee" rows="3" name="text" required maxlength="2000" aria-describedby="aide-dictee"><?= escape($pending) ?></textarea>
-    <p id="aide-dictee" class="coordination-meta"><?= $user['role']===LOCAL_ROLE ? 'Exemple · « Ajoute une monture Tango, elle a 8 ans et pèse 450 kilos. »' : 'Exemple · « Prends rendez-vous pour Lina Exemple samedi. »' ?></p>
-    <button class="btn solid" type="submit">Préparer les modifications</button>
+    <p id="aide-dictee" class="coordination-meta">Exemple · « Je veux prendre un rendez-vous le 16. » L’envoi enregistre une demande provisoire. Vous pourrez ensuite préciser le nom ou l’heure.</p>
+    <button class="btn solid" type="submit" name="action" value="capturer" data-envoyer-capture>Envoyer l’instruction de réservation</button>
+    <button class="btn outline" type="submit" name="action" value="comprendre">Préparer un aperçu</button>
   </form>
 </section>
 <?php endif; ?>
@@ -111,8 +123,8 @@ $pending=$data['texte_en_attente'] ?? $d['texte'];
   <?php if (!empty($d['confirmation_tentee'])): ?><a class="dictee-suivi" href="<?= escape($actionUrl.'&suivi='.$d['confirmation']) ?>">Vérifier le résultat de cette confirmation</a><?php endif; ?>
 </section>
 <?php endif; ?>
-<?php if ($d['texte']!=='' || $d['audio'] || $d['ops']): ?>
+<?php if ($d['texte']!=='' || $d['audio'] || $d['ops'] || isset($d['recu_capture'])): ?>
 <form method="post" action="<?= escape($actionUrl) ?>"><?php $transport('recommencer'); ?>
-  <button type="submit" class="btn outline"><?= $completed ? 'Plus tard · terminer la dictée' : 'Recommencer la préparation' ?></button></form>
+  <button type="submit" class="btn outline"><?= isset($d['recu_capture']) ? 'Commencer une nouvelle demande' : ($completed ? 'Plus tard · terminer la dictée' : 'Recommencer la préparation') ?></button></form>
 <?php endif; ?>
 </div>

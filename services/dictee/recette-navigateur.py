@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 LOCAL = ROOT / ".local/dictee-dev"
 PATH = "/admin/demandes/dictee"
 TRANSCRIBE = "form:has(#dictee-audio) button[type=submit]"
-PREPARE = "form:has(#texte-dictee) button[type=submit]"
+PREPARE = "form:has(#texte-dictee) button[value=comprendre]"
 CONFIRM = "#proposition [data-confirmation]"
 helpers = runpy.run_path(str(ROOT / "scripts/recette-montures.py"))
 coord = runpy.run_path(str(ROOT / "scripts/recette-coordination.py"))

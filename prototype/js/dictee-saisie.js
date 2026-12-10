@@ -6,8 +6,38 @@
   const message = (value) => { if (status()) status().textContent = value; };
   const labels = {
     audio: 'Transcription de votre message…', comprendre: 'Préparation des modifications…',
-    confirmer: 'Enregistrement en cours…', reviser: 'Actualisation de l’aperçu…',
+    capturer: 'Traitement de votre instruction…', confirmer: 'Enregistrement en cours…', reviser: 'Actualisation de l’aperçu…',
   };
+  const attenteCapture = 'karukera:recu:agenda';
+  async function verifierCapture() {
+    const commande = sessionStorage.getItem(attenteCapture);
+    const csrf = main.querySelector('input[name=csrf]')?.value;
+    if (!commande || !csrf) return;
+    try {
+      const rep = await fetch('/admin/dictee', {method:'POST',
+        body:new URLSearchParams({operation:'recu_capture',commande,csrf})});
+      if (!rep.ok || rep.redirected) throw new Error();
+      const resultat = await rep.json();
+      if (resultat.canonical_id && ['created','updated'].includes(resultat.execution_status)) {
+        const lien = document.createElement('a');
+        lien.href='/admin/demandes/fiche?id='+Number(resultat.canonical_id);
+        lien.textContent='Ouvrir la demande n° '+resultat.canonical_id;
+        message('Enregistrement retrouvé. ');
+        status()?.append(lien);
+        const suite = document.createElement('a');
+        suite.href='/admin/demandes/dictee?dossier='+Number(resultat.canonical_id);
+        suite.textContent='Continuer la dictée de ce dossier';
+        status()?.append(' · ',suite);
+        sessionStorage.removeItem(attenteCapture);
+      } else if (resultat.execution_status==='not_requested') {
+        sessionStorage.removeItem(attenteCapture);
+        message(resultat.next_question || resultat.message || 'Aucune écriture effectuée.');
+      } else {
+        message('Aucun reçu pour le moment. Renvoyez la même instruction pour vérifier son résultat.');
+      }
+    } catch { message('Résultat encore inconnu. Rechargez la dictée pour vérifier le reçu.'); }
+  }
+  if (sessionStorage.getItem(attenteCapture)) void verifierCapture();
   main.addEventListener('change', (event) => {
     const field = event.target;
     if (field.id === 'dictee-audio') {
@@ -33,6 +63,17 @@
     if (sending) return;
     const data = new FormData(form, event.submitter);
     data.set('action',action);
+    if (action === 'capturer') {
+      const precedente=sessionStorage.getItem(attenteCapture);
+      if (precedente && precedente!==data.get('commande')) {
+        await verifierCapture();
+        if (sessionStorage.getItem(attenteCapture)) return;
+        message('Résultat vérifié. Relisez le dossier avant la prochaine instruction.');
+        return;
+      }
+      sessionStorage.setItem(attenteCapture,data.get('commande'));
+      main.querySelector('#recu-capture')?.remove();
+    }
     if (action === 'audio') {
       const draft = main.querySelector('#texte-dictee')?.value;
       if (draft) data.set('draft_text', draft);
@@ -55,12 +96,14 @@
         message(page.querySelector('[role=alert]')?.textContent || 'La correction reste à vérifier.');
         return;
       }
+      if (action==='capturer' && result.ok) sessionStorage.removeItem(attenteCapture);
       main.replaceChildren(...next.childNodes);
       main.dispatchEvent(new CustomEvent('dictee-affichee', { bubbles: true }));
       const focus = main.querySelector('[role=alert]') || (action === 'audio' ? main.querySelector('#texte-dictee') : main.querySelector('#titre-proposition') || main.querySelector('#texte-dictee'));
       if (focus) { if (!focus.matches('textarea')) focus.tabIndex = -1; focus.focus(); }
     } catch (error) {
       message((error.name === 'AbortError' ? 'Délai de réponse dépassé.' : 'Réponse indisponible.') + ' Votre saisie est conservée. Réessayez le même envoi pour retrouver le résultat.');
+      if (action==='capturer') await verifierCapture();
     } finally {
       clearTimeout(timer);
       sending = false;

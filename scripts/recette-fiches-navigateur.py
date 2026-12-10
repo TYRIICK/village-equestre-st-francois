@@ -37,7 +37,7 @@ def verifier_identites(browser, project):
         goto(browser, "/admin/dictee")
         browser.until("document.querySelector('[data-statut]').textContent.includes('Prêt')")
         browser.set("#adm-dictee textarea", "Modifie la monture Étoile de la Plaine, elle pèse 450 kilos.")
-        browser.click("[data-form-texte] button")
+        browser.click("[data-preparer-apercu]")
         browser.until("!!document.querySelector('[data-confirmer]')")
         browser.check(f"document.querySelector('[data-apercu] article').textContent.includes('Monture n° {cible}')",
                       "numéro de la monture au nom composé")

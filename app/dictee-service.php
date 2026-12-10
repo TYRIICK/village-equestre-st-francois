@@ -46,7 +46,12 @@ function dicteeTranscrireEnvoi(array $file): string
     if ($size > DICTEE_AUDIO_MAX_OCTETS) {
         throw new RuntimeException('Le fichier dépasse 16 Mio. Joignez un extrait plus court.');
     }
+    $debut = hrtime(true);
     $result = dicteeTranscriptionService($path, $size);
+    dicteeMesure('audio_transport', (hrtime(true)-$debut)/1e6);
+    foreach (['queue','load','decode','asr'] as $etape) {
+        dicteeMesure($etape, $result[$etape.'_ms'] ?? null);
+    }
     if (!isset($result['text']) || !is_string($result['text'])
         || !preg_match('/\A.{1,2000}\z/us', $result['text']) || !trim($result['text'])) {
         throw new RuntimeException(match ($result['error'] ?? '') {
@@ -72,11 +77,9 @@ function dicteeTranscriptionService(string $path, int $size): array
         return ['error' => 'unavailable'];
     }
     $stdin = tmpfile();
-    $stdout = tmpfile();
-    if (!$stdin || !$stdout) {
+    if (!$stdin) {
         throw new RuntimeException('Le transport audio est indisponible.');
     }
-    $process = null;
     $source = fopen($path, 'rb');
     try {
         // Le préfixe est fixe et le jeton hexadécimal validé. Encoder le fichier par blocs.
@@ -87,6 +90,45 @@ function dicteeTranscriptionService(string $path, int $size): array
             || fwrite($stdin, "\"}\n") !== 3 || !rewind($stdin)) {
             return ['error' => 'unavailable'];
         }
+        return dicteeAppelerPasserelle($stdin, 90);
+    } finally {
+        if (is_resource($source)) fclose($source);
+        fclose($stdin);
+    }
+}
+
+/** Enveloppe bornée sur la même identité SSH à commande imposée que la transcription. */
+function dicteeServiceInterpreter(array $commande): array
+{
+    if (!dicteeAudioDisponible()) throw new RuntimeException('La compréhension Ubuntu est indisponible.');
+    $token = trim((string)file_get_contents(dicteeServiceDirectory() . 'project-token'));
+    if (!preg_match('/\A[0-9a-f]{64}\z/D', $token)) throw new RuntimeException('Le service Ubuntu est indisponible.');
+    $enveloppe = ['version'=>'1.0', 'project'=>'karukera.operator_booking', 'operation'=>'interpret', 'token'=>$token] + $commande;
+    $stdin = tmpfile();
+    if (!$stdin) throw new RuntimeException('Le transport Ubuntu est indisponible.');
+    try {
+        $json = json_encode($enveloppe, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE) . "\n";
+        if (fwrite($stdin, $json) !== strlen($json) || !rewind($stdin)) throw new RuntimeException('Envoi interrompu.');
+        return dicteeAppelerPasserelle($stdin, 10);
+    } finally {
+        fclose($stdin);
+    }
+}
+
+function dicteeMesure(string $nom, mixed $ms): void
+{
+    if (!headers_sent() && (is_float($ms) || is_int($ms)) && $ms >= 0) {
+        header('Server-Timing: ' . $nom . ';dur=' . number_format($ms, 3, '.', ''), false);
+    }
+}
+
+function dicteeAppelerPasserelle($stdin, int $secondes): array
+{
+    $dir = dicteeServiceDirectory();
+    $stdout = tmpfile();
+    if (!$stdout) throw new RuntimeException('Le transport Ubuntu est indisponible.');
+    $process = null;
+    try {
         $ssh = (getenv('SystemRoot') ?: 'C:/Windows') . '/System32/OpenSSH/ssh.exe';
         $args = [$ssh, '-F', $dir . 'ssh_config', '-i', $dir . 'identity', '-T', 'ubuntu-serveur'];
         set_time_limit(95);
@@ -95,7 +137,7 @@ function dicteeTranscriptionService(string $path, int $size): array
         if (!is_resource($process)) {
             return ['error' => 'unavailable'];
         }
-        $deadline = hrtime(true) + 90_000_000_000;
+        $deadline = hrtime(true) + $secondes * 1_000_000_000;
         do {
             $status = proc_get_status($process);
             if (!$status['running']) {
@@ -112,16 +154,12 @@ function dicteeTranscriptionService(string $path, int $size): array
         if ($status['exitcode'] !== 0 || $line === false || strlen($line) > 12000) {
             return ['error' => 'unavailable'];
         }
-        $result = json_decode($line, true, 4);
+        $result = json_decode($line, true, 12);
         return is_array($result) ? $result : ['error' => 'unavailable'];
     } finally {
-        if (is_resource($source)) {
-            fclose($source);
-        }
         if (is_resource($process)) {
             proc_close($process);
         }
-        fclose($stdin);
         fclose($stdout);
     }
 }

@@ -1,5 +1,13 @@
 # Reprise technique V1
 
+## Réservation dictée · saisie progressive du 9 décembre 2026
+
+Depuis **Agenda des demandes → Dictée**, l’opérateur habilité peut saisir ou transcrire « Je veux prendre un rendez-vous le 16 », puis choisir **Envoyer l’instruction de réservation**. La fiche créée apparaît dans l’agenda parmi les demandes à préciser. Les compléments « Le contact est Sophie Exemple » et « À 15 h 30 » utilisent la même fiche. **Commencer une nouvelle demande** ouvre une nouvelle saisie. Dans la dictée de l’en-tête, une demande de rendez-vous en contexte neutre permet de choisir **Réservation client**. L’autre bouton **Préparer un aperçu** conserve le fonctionnement ADM-01 pour les opérations à relire.
+
+La connexion PHP réutilise le projet, le jeton serveur et l’identité SSH à commande imposée du connecteur de transcription. L’interpréteur doit accepter l’opération `interpret` de la version de profil active. Les écritures et les reçus restent dans les tables SQLite existantes. Le jour, le mois et l’année déclarés séparément demeurent dans les mentions jusqu’à la constitution d’une date complète. Les horaires sans date et la provenance des composantes sont visibles sur la fiche. Une demande provisoire ne réserve aucune ressource.
+
+La [recette HTTP sur base fictive](../scripts/recette-voix-actions.py) démarre deux instances PHP successives. Définir `KARUKERA_DICTEE_SERVICE_DIR` sur la configuration privée de développement lorsque la recette s’exécute hors du dépôt principal. Le reçu de création du dossier fictif n° 1 a été retrouvé après redémarrage, avec son nom et son heure après deux compléments. Le rejeu concurrent de la création, le changement de contenu, un conflit de révision, le retrait du droit et l’indisponibilité du connecteur ont été exercés. Le parcours de préparation historique demeure décrit dans les sections datées ci-dessous.
+
 ## Sprint de correction · 9 décembre 2026
 
 La branche `correction/audit-smoon-20261209` corrige les trois priorités et les huit constats complémentaires de l’audit de `9578c01`. Le schéma candidat est **SQLite 24**. Une déclaration de poids conserve désormais sa participation, une dictée ambiguë demande une précision et le droit de saisie peut être retiré depuis les fiches archivées. Les anciens aperçus vocaux encore ouverts sont à préparer de nouveau. La première ouverture de cette version ordinaire demande de se reconnecter. Les anciens récapitulatifs publics liés au nom de cookie précédent ne sont plus accessibles depuis cette instance.

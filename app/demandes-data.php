@@ -335,6 +335,12 @@ function demandeEnregistrer(PDO $db, array $input, string $auteur, string $cle, 
             }
             $patch['mentions'][$champ] = null;
         }
+        if (array_key_exists('date_souhaitee',$patch) && !empty($dossier['capture_progressive'])) {
+            foreach (['jour_souhaite','mois_souhaite','annee_souhaitee'] as $composante) {
+                $patch['mentions'][$composante] = null;
+                $patch['mentions']['source_'.$composante] = null;
+            }
+        }
         [$values, $capture] = demandePreparerCapture($db, $dossier, $patch, true);
         $progressive = !empty($dossier['capture_progressive']) || $capture['mentions'] || $capture['declarations'] || !array_filter($values);
         // Une correction d’une dictée conserve son contact déclaré. Un appel manuel peut
@@ -371,6 +377,8 @@ function demandeLibelleMention(string $champ, array $fiche): string
     }
     return match ($champ) {
         'heure_arrivee_sans_date' => 'Arrivée déclarée', 'heure_souhaitee_sans_date' => 'Départ souhaité',
+        'jour_souhaite'=>'Jour souhaité', 'mois_souhaite'=>'Mois souhaité', 'annee_souhaitee'=>'Année souhaitée',
+        'source_jour_souhaite'=>'Origine du jour', 'source_mois_souhaite'=>'Origine du mois', 'source_annee_souhaitee'=>'Origine de l’année',
         'activite' => 'Activité déclarée', 'date_souhaitee' => 'Date souhaitée', 'heure_arrivee' => 'Heure d’arrivée',
         'heure_souhaitee' => 'Heure souhaitée', 'telephone' => 'Téléphone', 'courriel' => 'Courriel',
         'contact_nom' => 'Nom du contact', default => str_replace('_', ' ', $champ),

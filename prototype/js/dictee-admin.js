@@ -14,7 +14,48 @@
   const cleAttente = "karukera:actions:" + dialog.dataset.csrf;
   const repere = document.querySelector("header [data-adm-dictee] span");
   let proposition, cycle, requete, occupe = false, incertain = false;
-  let declencheur, selectionEnCours = [];
+  let declencheur, selectionEnCours = [], commande;
+  const cleCapture = "karukera:capture:" + dialog.dataset.csrf;
+  const cleDossier = "karukera:dossier-dicte:" + dialog.dataset.csrf;
+  async function ouvrirCycle() {
+    const ouvert = await appeler("ouvrir");
+    commande = ouvert.commande;
+    return ouvert.cycle;
+  }
+  async function envoyerCapture() {
+    if (!texte.value.trim()) throw new Error("Saisissez votre instruction.");
+    if (!cycle) cycle = await ouvrirCycle();
+    const pending = JSON.parse(sessionStorage.getItem(cleCapture) || "null");
+    if (pending && pending.commande !== commande) throw new Error("Vérifiez la commande précédente avant la prochaine saisie.");
+    sessionStorage.setItem(cleCapture,JSON.stringify({cycle,commande}));
+    get("[data-recu-capture]").replaceChildren();
+    const r = await appeler("capturer",{cycle,commande,texte:texte.value});
+    sessionStorage.removeItem(cleCapture);
+    if (r.canonical_id) sessionStorage.setItem(cleDossier,JSON.stringify({cycle,commande}));
+    commande = r.next_command;
+    texte.value = "";
+    get("[type=file]").value = "";
+    afficherCapture(r);
+  }
+  function afficherCapture(r) {
+    const bloc = get("[data-recu-capture]");
+    bloc.replaceChildren();
+    if (r.canonical_id && ["created","updated"].includes(r.execution_status)) {
+      const lien = element("a", "Ouvrir la demande n° " + r.canonical_id, bloc);
+      lien.href = "/admin/demandes/fiche?id=" + Number(r.canonical_id);
+      lien.dataset.ficheCapture = "";
+      bouton(bloc,"Commencer une nouvelle demande",() => traiter("Ouverture de la dictée…", async () => {
+        sessionStorage.removeItem(cleDossier);
+        cycle=await ouvrirCycle(); bloc.replaceChildren(); texte.value=""; informer("Prêt à dicter.");
+      }));
+      informer(r.execution_status === "created" ? "Demande enregistrée." : "Demande mise à jour.");
+    } else informer(r.message || "Aucune écriture effectuée.");
+    if (r.next_question) element("p", r.next_question, bloc);
+    if (r.choix_reservation) bouton(bloc, "Réservation client", () => {
+      texte.value = "réservation client";
+      traiter("Saisie de la demande…",envoyerCapture);
+    });
+  }
   let generation = 0, lecturePage = 0;
 
   function informer(message, erreur = false) {
@@ -91,7 +132,7 @@
       proposition = await appeler("reformuler",{...ref(),texte:texte.value});
       edits.clear(); deselection.clear();
     } else {
-      if (!cycle) cycle = (await appeler("ouvrir")).cycle;
+      if (!cycle) cycle = await ouvrirCycle();
       proposition = await appeler("preparer", {cycle, texte:texte.value});
     }
     cycle = null;
@@ -101,20 +142,22 @@
   async function transcrire(fichier) {
     await traiter("Transcription en cours…", async () => {
       if (!fichier?.size) throw new Error("Le fichier audio est vide. Choisissez un audio ou saisissez votre demande.");
-      if (!cycle) cycle = (await appeler("ouvrir")).cycle;
+      if (!cycle) cycle = await ouvrirCycle();
       const reponse = await appeler("transcrire", {cycle}, fichier);
       const brouillon = texte.value.trimEnd();
       texte.value = brouillon ? brouillon + "\n" + reponse.texte : reponse.texte;
-      informer("Compréhension et vérification des actions…");
-      await preparer();
+      informer("Transcription reçue. Relisez-la puis envoyez votre instruction.");
     });
   }
   const fermerMicro = window.installerMicroDictee(dialog, transcrire, informer, async () => {
-    if (!cycle) cycle = (await appeler("ouvrir")).cycle;
+    if (!cycle) cycle = await ouvrirCycle();
     await appeler("demarrer_micro", {cycle});
   });
   get("[data-form-audio]").onsubmit = e => { e.preventDefault(); fermerMicro(); transcrire(e.currentTarget.audio.files[0]); };
-  get("[data-form-texte]").onsubmit = e => { e.preventDefault(); fermerMicro(); traiter("Compréhension et vérification des actions…", preparer); };
+  get("[data-form-texte]").onsubmit = e => {
+    e.preventDefault(); fermerMicro();
+    traiter("Compréhension de l’instruction…",e.submitter?.matches("[data-preparer-apercu]") ? preparer : envoyerCapture);
+  };
 
   function champsAffiches(parent, champs, a, modification) {
     const libelles = {contact_nom:"Nom du contact", telephone:"Téléphone", courriel:"Courriel", activite:"Activité",
@@ -392,8 +435,28 @@
       return;
     }
     await traiter("Ouverture de la dictée…",async () => {
-      cycle = (await appeler("ouvrir")).cycle;
-      informer("Prêt à dicter.");
+      const dernier = JSON.parse(sessionStorage.getItem(cleCapture) || sessionStorage.getItem(cleDossier) || "null");
+      get("[data-recu-capture]").replaceChildren();
+      if (dernier) {
+        const r = await appeler("recu_capture", dernier);
+        if (r.canonical_id) {
+          sessionStorage.removeItem(cleCapture);
+          sessionStorage.setItem(cleDossier,JSON.stringify(dernier));
+          afficherCapture(r);
+          if (r.cycle) { cycle=r.cycle; commande=r.next_command; }
+          else {
+            sessionStorage.removeItem(cleDossier);
+            cycle=await ouvrirCycle();
+            informer("Résultat retrouvé. Ouvrez la fiche pour la compléter.");
+          }
+        } else if (r.execution_status==='not_requested' && r.next_command) {
+          sessionStorage.removeItem(cleCapture);
+          cycle=r.cycle; commande=r.next_command; afficherCapture(r);
+        } else {
+          cycle=dernier.cycle; commande=dernier.commande;
+          informer(r.cycle ? "Aucun reçu pour le moment. Renvoyez l’instruction initiale avec cette même commande." : "Résultat encore inconnu. Vérifiez le dossier dans l’agenda avant toute nouvelle saisie.",true);
+        }
+      } else { cycle=await ouvrirCycle(); informer("Prêt à dicter."); }
     });
     if (dialog.open) get("[data-micro]").focus();
   }
