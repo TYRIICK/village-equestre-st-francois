@@ -1,5 +1,7 @@
 # Administration consolidée
 
+La direction doit encore préciser si un contact sans coordonnées entre dans la relance quotidienne et ce que le guichet conserve d’une demande de groupe. Les variantes, leurs conséquences et les tests à préparer figurent dans les [arbitrages ouverts du sprint du 9 décembre](29-sprint-audit-smoon.md#deux-décisions-de-produit).
+
 ## ADM-01 · Pilotage et travail du jour
 
 Décision de Nikita du 9 décembre 2026, reprise dans le lot ADM-01, sections 3 et 4. La première section de l’accueil administrateur présente l’activité de l’entreprise. La deuxième ouvre les dossiers à traiter. Les agendas des demandes et des tâches conservent leurs accès. Les besoins et sources métier figurent dans [le modèle V1](06-modele-donnees-et-regles-systeme.md), les [arbitrages 5, 6, 7, 13 et 15](07-incoherences-et-arbitrages.md) et les [décisions D02 à D09](20-sprint-s01.md).

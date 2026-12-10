@@ -14,7 +14,7 @@ Le parcours public décrit les cinq expériences issues de la mémoire métier. 
 
 ## États et confidentialité
 
-La validation prépare un **récapitulatif temporaire** dans une session publique isolée. Sa référence opaque est liée à cette session et expire après 30 minutes. Une répétition avec la même clé et les mêmes choix donne le même résultat. Un contenu différent avec une clé déjà utilisée doit être validé de nouveau. La page affiche le résultat local et propose de le modifier ou de l’imprimer.
+La validation prépare un **récapitulatif temporaire** dans une session publique isolée. La session conserve les dix dernières références pendant trente minutes au maximum. La onzième création évince la plus ancienne. Tant que la référence est conservée, une répétition avec la même clé et les mêmes choix donne le même résultat. Un contenu différent avec une clé déjà utilisée doit être validé de nouveau. La page affiche le résultat local et propose de le modifier ou de l’imprimer.
 
 Les demandes reçues par le haras, devis émis, confirmations, disponibilités et paiements restent à mettre en service. Les pages publiques n’écrivent pas dans SQLite. Le plan aérien et les données de coordination restent réservés aux rôles de l’administration. Le nouveau parcours n’exige aucun compte client.
 

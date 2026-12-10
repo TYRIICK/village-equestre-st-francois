@@ -1,5 +1,11 @@
 # Reprise technique V1
 
+## Sprint de correction · 9 décembre 2026
+
+La branche `correction/audit-smoon-20261209` corrige les trois priorités et les huit constats complémentaires de l’audit de `9578c01`. Le schéma candidat est **SQLite 24**. Une déclaration de poids conserve désormais sa participation, une dictée ambiguë demande une précision et le droit de saisie peut être retiré depuis les fiches archivées. Les anciens aperçus vocaux encore ouverts sont à préparer de nouveau. La première ouverture de cette version ordinaire demande de se reconnecter. Les anciens récapitulatifs publics liés au nom de cookie précédent ne sont plus accessibles depuis cette instance.
+
+Le [bilan du sprint](29-sprint-audit-smoon.md) donne les cas rejoués, les limites terrain, les fichiers et les décisions à recueillir. Les [mesures HTTP](28-performance-file.md) couvrent les deux écrans jusqu’à 50 000 demandes. Pour le prochain essai, faire jouer R22 sur données fictives avec l’accueil et le moniteur, puis consigner l’appareil, la qualité de capture et la décision sur la relance des contacts.
+
 ## Revue transversale · 9 décembre 2026
 
 La [revue du projet avec le catalogue Smoon](27-revue-transversale-smoon.md) porte sur `main` à `9578c01`. Avant le pilote avec de vrais dossiers, traiter en priorité la sélection d’une monture au nom composé dans la dictée, l’identité d’un cavalier dont le poids reste à préciser et le retrait du droit de saisie d’un compte associé à une fiche archivée. Le rapport donne les cas fictifs, les critères de correction et les contrôles rejoués.
