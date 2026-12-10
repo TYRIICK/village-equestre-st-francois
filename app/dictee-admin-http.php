@@ -70,12 +70,16 @@ function traiterDicteeAdmin(string $method, array $user): void
         } elseif ($action === 'recu_capture') {
             $cle=$_POST['commande'] ?? null;
             if (!is_string($cle) || !preg_match('/\A[a-f0-9]{32}\z/D',$cle)) throw new InvalidArgumentException('Référence de commande invalide.');
+            $traceRecu=voixAuditOuvrir($cle,'panneau','relecture');
+            voixAuditEtape($traceRecu,'reconciliation',['fonction'=>'voixRecu']);
             $resultat=voixRecu($db,$user,$cle) ?? ['execution_status'=>'pending_reconciliation','canonical_id'=>null];
+            $origine=$resultat['canonical_id'] ? 'sqlite' : 'absent';
             $id=$_POST['cycle'] ?? null;
             if (is_string($id) && isset($_SESSION['adm_cycles'][$id]['voix']) && $_SESSION['adm_cycles'][$id]['ouvert']+1800>=time()) {
                 $flux=&$_SESSION['adm_cycles'][$id]['voix'];
                 if (($flux['lecture']['cle'] ?? null)===$cle) {
                     $resultat=$flux['lecture']['reponse'] + ['cycle'=>$id,'next_command'=>$flux['commande']];
+                    $origine='session';
                 }
                 if ($resultat['canonical_id'] && $flux['commande']===$cle) {
                     $flux['dossier']=$resultat['canonical_id']; $flux['revision']=$resultat['operation_revision'];
@@ -93,10 +97,12 @@ function traiterDicteeAdmin(string $method, array $user): void
                     if (($lecture['cle'] ?? null)===$cle && $cyclePage['scope']===coordinationFingerprint(
                         ['karukera',$user['username'],$user['role'],$user['collaborateur_id'] ?? null])) {
                         $resultat=$lecture['reponse'];
+                        $origine='session';
                         break;
                     }
                 }
             }
+            voixAuditEtape($traceRecu,'fin',['origine'=>$origine] + voixAuditResultat($resultat));
         } elseif (in_array($action, ['demarrer_micro','transcrire','preparer','capturer'], true)) {
             $cycle = $_POST['cycle'] ?? null;
             $entry = is_string($cycle) ? ($_SESSION['adm_cycles'][$cycle] ?? null) : null;
@@ -108,7 +114,8 @@ function traiterDicteeAdmin(string $method, array $user): void
                 $texte=$_POST['texte'] ?? null;
                 if (!is_string($cle) || !is_string($texte) || !isset($entry['voix'])) throw new InvalidArgumentException('La commande est illisible.');
                 $reference=isset($entry['transcription'],$entry['capture']) ? (new DateTimeImmutable('@'.$entry['capture']))->setTimezone($zone)->format(DATE_ATOM) : null;
-                $resultat=voixEnvoyer($db,$user,$_SESSION['adm_cycles'][$cycle]['voix'],$cle,$texte,$reference);
+                $resultat=voixEnvoyer($db,$user,$_SESSION['adm_cycles'][$cycle]['voix'],$cle,$texte,$reference,
+                    'panneau',isset($entry['transcription']) ? 'audio' : 'texte');
                 unset($_SESSION['adm_cycles'][$cycle]['empreinte'],$_SESSION['adm_cycles'][$cycle]['transcription'],$_SESSION['adm_cycles'][$cycle]['capture']);
             } elseif ($action === 'demarrer_micro') {
                 if (isset($entry['transcription'])) throw new CoordinationConflit('Un audio a déjà été transcrit dans cette préparation.');
@@ -134,7 +141,8 @@ function traiterDicteeAdmin(string $method, array $user): void
                     throw new InvalidArgumentException('Votre demande est illisible.');
                 }
                 $instant = isset($entry['transcription']) ? $entry['capture'] : time();
-                $resultat = dicteeAdminPreparer($db, $user, $texte, (new DateTimeImmutable('@' . $instant))->setTimezone($zone));
+                $resultat = dicteeAdminPreparer($db, $user, $texte, (new DateTimeImmutable('@' . $instant))->setTimezone($zone),
+                    [],null,isset($entry['transcription']) ? 'audio_relu' : 'texte');
                 unset($_SESSION['adm_cycles'][$cycle]);
             }
         } elseif ($action === 'reformuler') {
@@ -159,6 +167,8 @@ function traiterDicteeAdmin(string $method, array $user): void
         if (isset($resultat['saved_fields'])) $resultat['saved_fields']=(object)$resultat['saved_fields'];
         echo json_encode($resultat ?? [], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
     } catch (Throwable $e) {
+        if (isset($traceRecu)) voixAuditEtape($traceRecu,'erreur',['phase'=>'reconciliation',
+            'code'=>'lecture_impossible','execution_status'=>'pending_reconciliation']);
         $status = match (true) {
             $e instanceof DemandeCaptureInterdite => 403,
             $e instanceof OutOfBoundsException => 404,

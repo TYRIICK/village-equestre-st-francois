@@ -75,7 +75,8 @@ function dicteePage(PDO $db,array $user,array &$data,string &$notice,string &$er
         unset($cycle['recu_capture']);
         $data['texte_en_attente'] = $_POST['text'];
         try {
-            $cycle['recu_capture'] = voixEnvoyer($db,$user,$cycle['voix'],$_POST['commande'],$_POST['text'],$cycle['instant']);
+            $cycle['recu_capture'] = voixEnvoyer($db,$user,$cycle['voix'],$_POST['commande'],$_POST['text'],$cycle['instant'],
+                'agenda',$cycle['audio'] ? 'audio' : 'texte');
             unset($data['texte_en_attente']);
         } catch (RuntimeException $exception) {
             if ($exception instanceof CoordinationConflit || $exception instanceof PDOException || $exception instanceof DemandeCaptureInterdite) throw $exception;
@@ -120,7 +121,8 @@ function dicteePage(PDO $db,array $user,array &$data,string &$notice,string &$er
         $context=['fiche_reference'=>$source,'dossier'=>$cycle['cible']['id'] ?? null,'valeurs'=>$cycle['cible'] ?? [],
             'horaire_reference'=>$source['heure_souhaitee'] ?? null];
         $previous=$cycle['confirmation'] ? ['id'=>$cycle['confirmation'],'revision'=>$cycle['version_proposition']] : null;
-        $proposal=dicteeAdminPreparer($db,$user,$cycle['texte'],new DateTimeImmutable($cycle['instant']),$context,$previous);
+        $proposal=dicteeAdminPreparer($db,$user,$cycle['texte'],new DateTimeImmutable($cycle['instant']),$context,$previous,
+            $cycle['audio'] ? 'audio_relu' : 'texte');
         dicteePresenterProposition($cycle,$proposal);
     } elseif ($act==='reviser') {
         if (!$cycle['ops']) throw new CoordinationConflit('Préparez les opérations avant de les corriger.');
@@ -151,6 +153,8 @@ function dicteePage(PDO $db,array $user,array &$data,string &$notice,string &$er
                     if ($entry['etat']==='conflit') throw new CoordinationConflit(implode(' ',$entry['avertissements']));
                     if ($entry['etat']==='erreur') throw new InvalidArgumentException(implode(' ',$entry['avertissements']));
                 }
+            } else {
+                dicteeAuditConfirmationEnSession($cycle['confirmation'],$cycle['version_proposition']);
             }
             unset($cycle['issue_inconnue']);
         } catch (PDOException $failure) {

@@ -279,7 +279,7 @@ function demandeResultatCapture(PDO $db, int $id, string $etat, int $revision): 
 
 /** Une commande émise sous un contexte authentifié, une transaction, un reçu et une relecture. */
 function demandeCapturer(PDO $db, array $user, string $projet, string $cle, array $patch,
-    ?int $id = null, ?int $revision = null, ?string $empreinteInstruction = null): array
+    ?int $id = null, ?int $revision = null, ?string $empreinteInstruction = null, ?bool &$rejeu = null): array
 {
     if (!preg_match('/\A[a-f0-9]{32}\z/D', $cle)
         || ($empreinteInstruction !== null && !preg_match('/\A[a-f0-9]{64}\z/D', $empreinteInstruction))
@@ -288,9 +288,10 @@ function demandeCapturer(PDO $db, array $user, string $projet, string $cle, arra
     }
     $empreinte = coordinationFingerprint(['capture/1', $projet, $id, $revision, $patch]);
     return coordinationTransaction($db, function () use (
-        $db, $user, $projet, $cle, $patch, $id, $revision, $empreinte, $empreinteInstruction
+        $db, $user, $projet, $cle, $patch, $id, $revision, $empreinte, $empreinteInstruction, &$rejeu
     ): array {
         $recu = demandeLectureRecuCapture($db, $user, $projet, $cle);
+        $rejeu = (bool)$recu;
         if ($recu) {
             $identique = $empreinteInstruction !== null && $recu['empreinte_instruction'] !== null
                 ? hash_equals($recu['empreinte_instruction'], $empreinteInstruction)

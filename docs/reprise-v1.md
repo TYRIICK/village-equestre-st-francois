@@ -1,5 +1,13 @@
 # Reprise technique V1
 
+## Journal d’audit des instructions validées
+
+Chaque envoi de réservation validé dans l’Agenda ou le panneau produit une trace dans `.local/dictee-audit/AAAA-MM-JJ.jsonl` (jour UTC). L’en-tête HTTP `X-Karukera-Audit` et le champ `commande` contiennent la même référence dérivée de la clé aléatoire du tour. Regrouper les lignes par `commande`, puis par `tentative`, et les ordonner par `seq`. `utc` date chaque étape et `ms` mesure le temps écoulé depuis le début de la tentative. `source=audio` signifie que le cycle contenait une transcription que l’opérateur pouvait modifier avant l’envoi.
+
+Suivre `appel_ubuntu`, `interpretation`, `appel_metier`, `retour_metier` puis `relecture_recu`. La réponse d’Ubuntu fournit les règles, les candidats et les champs. Le commit et le reçu SQLite établissent l’écriture. `revision_operation` désigne la révision du reçu et `revision` celle de la fiche au moment de la lecture. Une clarification peut s’arrêter à `fin` avec `not_requested`. Un rejeu peut retrouver le résultat en session ou en base. Une lecture de reçu porte sa propre tentative `reconciliation`.
+
+Le journal conserve les noms des champs, le calendrier déclaré et le numéro technique du dossier. Les noms de personnes, le texte libre, l’audio et les identifiants de connexion en sont exclus. Le stockage privé est situé hors de `public/`. À la création du fichier quotidien, le site purge les jours antérieurs aux 30 derniers jours UTC. Chaque journée conserve au plus deux fichiers de 4 Mio, le segment précédent porte le suffixe `.1.jsonl`. Une panne de journal émet le code technique PHP `dictee_audit_indisponible`. La base et le reçu permettent de vérifier l’état métier même si la trace est partielle. Les refus survenus avant l’entrée dans le traitement autorisé de l’instruction relèvent des contrôles HTTP.
+
 ## Réservation dictée · saisie progressive du 9 décembre 2026
 
 Depuis **Agenda des demandes → Dictée**, l’opérateur habilité peut saisir ou transcrire « Je veux prendre un rendez-vous le 16 », puis choisir **Envoyer l’instruction de réservation**. La fiche créée apparaît dans l’agenda parmi les demandes à préciser. Les compléments « Le contact est Sophie Exemple » et « À 15 h 30 » utilisent la même fiche. **Commencer une nouvelle demande** ouvre une nouvelle saisie. Dans la dictée de l’en-tête, une demande de rendez-vous en contexte neutre permet de choisir **Réservation client**. L’autre bouton **Préparer un aperçu** conserve le fonctionnement ADM-01 pour les opérations à relire.

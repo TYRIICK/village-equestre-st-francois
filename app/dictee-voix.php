@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/dictee-service.php';
 require_once __DIR__ . '/dictee-profil.php';
 require_once __DIR__ . '/dictee-capture.php';
+require_once __DIR__ . '/dictee-audit.php';
 
 const VOIX_DATES = ['day'=>'jour_souhaite', 'month'=>'mois_souhaite', 'year'=>'annee_souhaitee'];
 const VOIX_CHAMPS = ['time'=>'heure_souhaitee', 'activity'=>'activite', 'contact_name'=>'contact_nom'];
@@ -111,9 +112,39 @@ function voixRecu(PDO $db, array $user, string $cle, ?string $empreinte = null):
 }
 
 /** Écriture exclusive de la demande canonique. Le navigateur fournit la phrase et les jetons du formulaire. */
-function voixEnvoyer(PDO $db, array $user, array &$flux, string $cle, string $texte, ?string $instantAudio = null): array
+function voixEnvoyer(PDO $db, array $user, array &$flux, string $cle, string $texte, ?string $instantAudio = null,
+    string $entree = 'agenda', string $source = 'texte'): array
+{
+    $choixDomaine = !empty($flux['ambigu']) && preg_match('/\A(?:une |la )?réservation client[e]?[.!]?\z/iu', trim($texte));
+    if (!hash_equals($flux['commande'], $cle)) $source = 'rejeu';
+    elseif ($choixDomaine) $source = 'clarification';
+    $trace = voixAuditOuvrir($cle, $entree, $source);
+    voixAuditEtape($trace,'envoi',['fonction'=>'voixEnvoyer','ecran'=>$flux['ecran']]);
+    try {
+        $resultat = voixTraiterEnvoi($db,$user,$flux,$cle,$texte,$instantAudio,$choixDomaine,$trace);
+        voixAuditEtape($trace,'fin',voixAuditResultat($resultat));
+        return $resultat;
+    } catch (Throwable $e) {
+        $phase = $trace['etape'];
+        $code = match(true) {
+            $e instanceof DemandeCaptureInterdite=>'permission_refusee',
+            $e instanceof CoordinationConflit=>'conflit',
+            $e instanceof DemandeInvalide, $e instanceof InvalidArgumentException=>'donnees_invalides',
+            $e instanceof PDOException=>'erreur_base', default=>'echec_traitement',
+        };
+        $incertain = in_array($phase,['recherche_recu','appel_metier','relecture_recu'],true)
+            && !in_array($code,['conflit','donnees_invalides','permission_refusee'],true);
+        voixAuditEtape($trace,'erreur',['phase'=>$phase,'code'=>$code,
+            'execution_status'=>$incertain ? 'pending_reconciliation' : 'failed']);
+        throw $e;
+    }
+}
+
+function voixTraiterEnvoi(PDO $db, array $user, array &$flux, string $cle, string $texte, ?string $instantAudio,
+    bool $choixDomaine, array &$trace): array
 {
     demandeAutoriserCapture($db, $user, 'karukera');
+    voixAuditEtape($trace,'droits',['fonction'=>'demandeAutoriserCapture','autorise'=>true]);
     if (!preg_match('/\A[a-f0-9]{32}\z/D', $cle) || !preg_match('/\A.{1,2000}\z/us', $texte) || trim($texte) === '') {
         throw new InvalidArgumentException('Saisissez une instruction de 1 à 2 000 caractères.');
     }
@@ -121,9 +152,12 @@ function voixEnvoyer(PDO $db, array $user, array &$flux, string $cle, string $te
     // Relire même après perte réseau, avant de rappeler Ubuntu. Une autre connexion peut avoir avancé la fiche.
     if (($flux['lecture']['cle'] ?? null)===$cle) {
         if (!hash_equals($flux['lecture']['empreinte'],$empreinte)) throw new CoordinationConflit('La commande précédente avait un autre contenu.');
+        voixAuditEtape($trace,'recherche_recu',['origine'=>'session','trouve'=>true]);
         return $flux['lecture']['reponse'] + ['next_command'=>$flux['commande']];
     }
+    $trace['etape'] = 'recherche_recu';
     $reponse = voixRecu($db, $user, $cle, $empreinte);
+    voixAuditEtape($trace,'recherche_recu',['fonction'=>'voixRecu','origine'=>'sqlite','trouve'=>$reponse !== null]);
     if ($reponse === null && !hash_equals($flux['commande'], $cle)) {
         throw new CoordinationConflit('Le tour a changé. Rechargez la dictée avant de la compléter.');
     }
@@ -143,15 +177,18 @@ function voixEnvoyer(PDO $db, array $user, array &$flux, string $cle, string $te
             'reference_at'=>$flux['ambigu']['instant'] ?? $flux['instant'], 'text'=>$texte, 'final'=>true,
             'known'=>(object)$connus, 'dossier_id'=>$flux['dossier'], 'participants'=>array_map(
                 static fn($p)=>(string)$p['id'], $fiche['participants'] ?? [])];
-        $debut = hrtime(true);
-        if ($flux['ambigu'] && preg_match('/\A(?:une |la )?réservation client[e]?[.!]?\z/iu', trim($texte))) {
+        if ($choixDomaine) {
             // Le choix précise le domaine d'une instruction déjà envoyée, y compris sans champ initial.
             $requete['screen']='reservation';
             $requete['text']=$flux['ambigu']['texte'];
             $requete['known']=(object)[];
         }
+        voixAuditEtape($trace,'appel_ubuntu',['fonction'=>'dicteeServiceInterpreter','profil'=>$profil,
+            'ecran'=>$requete['screen'],'contexte_dossier'=>$flux['dossier'],'instant_reference'=>$requete['reference_at']]);
+        $debut = hrtime(true);
         $r = dicteeServiceInterpreter($requete);
-        dicteeMesure('transport', (hrtime(true)-$debut)/1e6);
+        $transport = (hrtime(true)-$debut)/1e6;
+        dicteeMesure('transport', $transport);
         dicteeMesure('interpret', $r['timing_ms'] ?? null);
         if (($r['command_id'] ?? null) !== $cle || ($r['profile_version'] ?? null) !== $profil
             || ($r['execution_status'] ?? null) !== 'not_requested' || !array_key_exists('canonical_id',$r) || $r['canonical_id'] !== null
@@ -159,18 +196,31 @@ function voixEnvoyer(PDO $db, array $user, array &$flux, string $cle, string $te
             || !is_array($r['fields'] ?? null) || !is_array($r['clear_fields'] ?? null) || !is_array($r['references'] ?? null)) {
             throw new RuntimeException('Compréhension Ubuntu indisponible ou réponse illisible. La saisie peut être reprise.');
         }
+        voixAuditEtape($trace,'interpretation',voixAuditInterpretation($r) + ['transport_ms'=>round($transport,3)]);
         $action = $r['action'] ?? null;
         if ($r['intent_status'] === 'recognized' && in_array($action, ['reservation.create','reservation.complete'], true)
             && !$r['references']) {
             $modifier = $action === 'reservation.complete';
             if ($modifier && !$fiche) throw new CoordinationConflit('Aucune demande accessible à compléter.');
             $patch = voixPatch($r['fields'], $r['clear_fields'], $modifier ? $connus : [], $requete['reference_at'], $r['provenance'] ?? []);
+            voixAuditEtape($trace,'appel_metier',['fonction'=>'demandeCapturer','action'=>$action,
+                'cible'=>$modifier ? (int)$flux['dossier'] : null,'revision_attendue'=>$modifier ? (int)$flux['revision'] : null]);
             $debut = hrtime(true);
-            demandeCapturer($db,$user,'karukera',$cle,$patch,$modifier ? $flux['dossier'] : null,
-                $modifier ? $flux['revision'] : null,$empreinte);
+            $operation = demandeCapturer($db,$user,'karukera',$cle,$patch,$modifier ? $flux['dossier'] : null,
+                $modifier ? $flux['revision'] : null,$empreinte,$rejeu);
+            $metierMs = (hrtime(true)-$debut)/1e6;
+            // coordinationTransaction a exécuté COMMIT avant de rendre la main.
+            voixAuditEtape($trace,'retour_metier',['fonction'=>'coordinationTransaction','transaction'=>'commit',
+                'nouvelle_ecriture'=>!$rejeu,'dossier'=>(int)$operation['record_id'],
+                'revision_operation'=>(int)$operation['operation_revision'],'metier_ms'=>round($metierMs,3)]);
+            $trace['etape'] = 'relecture_recu';
+            $debut = hrtime(true);
             $reponse = voixRecu($db,$user,$cle,$empreinte);
-            dicteeMesure('persist',(hrtime(true)-$debut)/1e6);
+            $relectureMs = (hrtime(true)-$debut)/1e6;
+            dicteeMesure('persist',$metierMs + $relectureMs);
             if (!$reponse) throw new RuntimeException('Résultat incertain. Vérifiez le reçu avant de reprendre.');
+            voixAuditEtape($trace,'relecture_recu',['fonction'=>'voixRecu','origine'=>'sqlite',
+                'relecture_ms'=>round($relectureMs,3)] + voixAuditResultat($reponse));
         } else {
             $ambigu = $r['intent_status'] === 'ambiguous' && ($r['reason'] ?? '')==='appointment_domain' && !$fiche && $flux['ecran'] === 'neutral'
                 && in_array('reservation.create',$r['candidates'] ?? [],true);

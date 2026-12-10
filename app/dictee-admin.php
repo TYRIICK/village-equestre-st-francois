@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/dictee-admin-outils.php';
+require_once __DIR__ . '/dictee-audit-apercu.php';
 
 function dicteeAdminPortee(array $user): string
 {
@@ -61,7 +62,25 @@ function dicteeAdminSauver(PDO $db, array $p): void
         [$p['revision'],$p['expire'],json_encode($p['actions'],JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE),$p['id']]);
 }
 
-function dicteeAdminPreparer(PDO $db,array $user,string $text,?DateTimeImmutable $instant=null,array $contexte=[],?array $remplace=null): array
+function dicteeAdminPreparer(PDO $db,array $user,string $text,?DateTimeImmutable $instant=null,array $contexte=[],
+    ?array $remplace=null,string $source='texte'): array
+{
+    $id = bin2hex(random_bytes(16));
+    $trace = voixAuditOuvrir($id, 'preparation', $source === 'audio_relu' ? 'audio_relu' : 'texte');
+    voixAuditEtape($trace, 'apercu_soumis');
+    try {
+        $p = dicteeAdminConstruireProposition($db,$user,$text,$instant,$contexte,$remplace,$id,$trace);
+    } catch (Throwable $e) {
+        voixAuditEtape($trace, 'apercu_echec', ['cause'=>dicteeAuditErreur($e)]);
+        throw $e;
+    }
+    voixAuditEtape($trace, 'apercu_enregistre', ['revision'=>$p['revision'], 'nombre_actions'=>count($p['actions']),
+        'ecriture_metier'=>false]);
+    return dicteeAdminPublic($p);
+}
+
+function dicteeAdminConstruireProposition(PDO $db,array $user,string $text,?DateTimeImmutable $instant,array $contexte,
+    ?array $remplace,string $id,array &$trace): array
 {
     demandeAutoriserCapture($db,$user,'karukera');
     $zone = new DateTimeZone('America/Guadeloupe');
@@ -70,10 +89,13 @@ function dicteeAdminPreparer(PDO $db,array $user,string $text,?DateTimeImmutable
     if (($profil['confirmation'] ?? null) !== 'selection_revision') {
         throw new CoordinationConflit('Le profil actif ne permet pas la confirmation de cette dictée.');
     }
-    $p = ['id'=>bin2hex(random_bytes(16)), 'revision'=>1, 'reference'=>$instant->format(DateTimeInterface::ATOM),
+    $p = ['id'=>$id, 'revision'=>1, 'reference'=>$instant->format(DateTimeInterface::ATOM),
         'profil'=>$profil['empreinte'],'expire'=>time()+1800,'actions'=>[]];
     foreach (dicteeAdminSegments($text) as $segment) {
-        $p['actions'][] = dicteeAdminAction($db,$user,$segment,$instant,$p['actions'],$profil,$contexte);
+        $action = dicteeAdminAction($db,$user,$segment,$instant,$p['actions'],$profil,$contexte);
+        $p['actions'][] = $action;
+        voixAuditEtape($trace, 'apercu_action_interpretee', dicteeAuditAction($action) + ['fonction'=>'dicteeAdminAction',
+            'profil'=>$profil['version']]);
     }
     coordinationTransaction($db, static function() use ($db,$p,$user,$remplace) {
         if ($remplace) {
@@ -87,7 +109,7 @@ function dicteeAdminPreparer(PDO $db,array $user,string $text,?DateTimeImmutable
         coordinationQuery($db,'DELETE FROM dictee_proposition WHERE expire < ?', [time()-30*86400]);
         dicteeAdminInserer($db,$user,$p);
     });
-    return dicteeAdminPublic($p);
+    return $p;
 }
 
 function dicteeAdminInserer(PDO $db,array $user,array $p): void
@@ -131,6 +153,21 @@ function dicteeAdminComplement(PDO $db,array $user,string $proposal,int $actionI
 }
 
 function dicteeAdminReviser(PDO $db,array $user,string $proposal,int $revision,int $actionId,array $fields,?int $target=null): array
+{
+    $trace = voixAuditOuvrir($proposal, 'revision', 'correction_operateur');
+    voixAuditEtape($trace, 'apercu_correction_soumise', ['revision'=>$revision, 'numero'=>$actionId]);
+    try {
+        $p = dicteeAdminCorrigerProposition($db,$user,$proposal,$revision,$actionId,$fields,$target);
+    } catch (Throwable $e) {
+        voixAuditEtape($trace, 'apercu_correction_echec', ['cause'=>dicteeAuditErreur($e)]);
+        throw $e;
+    }
+    voixAuditEtape($trace, 'apercu_corrige', dicteeAuditAction($p['actions'][$actionId-1])
+        + ['revision'=>$p['revision'], 'ecriture_metier'=>false]);
+    return $p;
+}
+
+function dicteeAdminCorrigerProposition(PDO $db,array $user,string $proposal,int $revision,int $actionId,array $fields,?int $target): array
 {
     return coordinationTransaction($db, static function() use ($db,$user,$proposal,$revision,$actionId,$fields,$target) {
         $p = dicteeAdminCharger($db,$user,$proposal);
@@ -192,8 +229,18 @@ function dicteeAdminReviser(PDO $db,array $user,string $proposal,int $revision,i
 
 function dicteeAdminResultat(PDO $db,array $user,string $proposal): array
 {
+    $trace = voixAuditOuvrir($proposal, 'lecture_resultat', 'relecture');
     // Attendre le COMMIT ou le ROLLBACK d'un envoi concurrent avant d'annoncer le résultat.
-    return coordinationTransaction($db,static fn()=>dicteeAdminPublic(dicteeAdminCharger($db,$user,$proposal)));
+    try {
+        $p = coordinationTransaction($db,static fn()=>dicteeAdminPublic(dicteeAdminCharger($db,$user,$proposal)));
+    } catch (Throwable $e) {
+        voixAuditEtape($trace, 'apercu_lecture_echec', ['cause'=>dicteeAuditErreur($e)]);
+        throw $e;
+    }
+    $recus = count(array_filter($p['actions'],static fn($a)=>isset($a['resultat'])));
+    voixAuditEtape($trace, 'apercu_relu', ['origine'=>'sqlite','revision'=>$p['revision'],'nombre_recus'=>$recus,
+        'ecriture_metier'=>false]);
+    return $p;
 }
 
 function dicteeAdminAnnuler(PDO $db,array $user,string $proposal,int $revision): void
@@ -255,12 +302,45 @@ function dicteeAdminGroupes(array $actions, array $selection): array
 
 function dicteeAdminConfirmer(PDO $db,array $user,string $proposal,int $revision,array $selection): array
 {
-    return coordinationTransaction($db, static function() use ($db,$user,$proposal,$revision,$selection) {
+    $trace = voixAuditOuvrir($proposal, 'confirmation', 'selection_operateur');
+    voixAuditEtape($trace, 'confirmation_soumise', ['revision'=>$revision, 'nombre_selection'=>count($selection)]);
+    $dejaExecutees = [];
+    try {
+        $p = dicteeAdminAppliquerSelection($db,$user,$proposal,$revision,$selection,$dejaExecutees);
+    } catch (Throwable $e) {
+        voixAuditEtape($trace, 'confirmation_echec', ['cause'=>dicteeAuditErreur($e)]);
+        throw $e;
+    }
+    // La transaction externe a validé tous les groupes retenus à ce point.
+    $bilan = ['appliquees'=>0, 'relues'=>0, 'annulees'=>0];
+    foreach ($selection as $numero) {
+        $a = $p['actions'][$numero-1];
+        $details = dicteeAuditAction($a);
+        if (isset($a['resultat'])) {
+            $issue = isset($dejaExecutees[$numero]) ? 'relues' : 'appliquees';
+            $details += ['objet_id'=>(int)$a['resultat']['id'], 'revision_objet'=>(int)$a['resultat']['revision']];
+            if ($issue === 'appliquees') $details['service_metier'] = dicteeAdminOutils()[$a['domaine']]['service'];
+        } else {
+            $issue = 'annulees';
+        }
+        $bilan[$issue]++;
+        voixAuditEtape($trace, 'confirmation_action', $details + ['issue'=>$issue]);
+    }
+    voixAuditEtape($trace, 'confirmation_terminee', $bilan + ['revision'=>$p['revision']]);
+    return $p;
+}
+
+function dicteeAdminAppliquerSelection(PDO $db,array $user,string $proposal,int $revision,array $selection,array &$dejaExecutees): array
+{
+    return coordinationTransaction($db, static function() use ($db,$user,$proposal,$revision,$selection,&$dejaExecutees) {
         $p = dicteeAdminCharger($db,$user,$proposal);
         if ($revision !== $p['revision']) {
             throw new CoordinationConflit('Cette confirmation vise une ancienne version de l’aperçu.');
         }
         $groupes = dicteeAdminGroupes($p['actions'],$selection);
+        foreach ($selection as $numero) {
+            if ($p['actions'][$numero-1]['etat'] === 'executee') $dejaExecutees[$numero] = true;
+        }
         if (!$groupes) {
             return dicteeAdminPublic($p);
         }
