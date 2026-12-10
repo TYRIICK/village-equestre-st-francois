@@ -22,7 +22,7 @@ try {
     $env:KARUKERA_ENV = 'local'
     if ($Action -eq 'Serve') {
         $root = Join-Path $PSScriptRoot 'public'
-        & $PhpExecutable @phpOptions -S "127.0.0.1:$Port" -t $root (Join-Path $root 'index.php')
+        & $PhpExecutable @phpOptions -d upload_max_filesize=16M -d post_max_size=18M -S "127.0.0.1:$Port" -t $root (Join-Path $root 'index.php')
     } else {
         $arguments = if ($Action -eq 'ResetAdmin') { @('--reset') } else { @() }
         & $PhpExecutable @phpOptions (Join-Path $PSScriptRoot 'scripts/provision-admin.php') @arguments

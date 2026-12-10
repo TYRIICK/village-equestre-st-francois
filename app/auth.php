@@ -41,7 +41,7 @@ function createEquipeAccount(PDO $db, int $collaborateurId, string $username, st
         throw new InvalidArgumentException('Saisissez un mot de passe de 12 à 72 octets, sans caractère de contrôle.');
     }
     $insert = $db->prepare('INSERT INTO equipe_compte (collaborateur_id, username, password_hash)
-        SELECT id, ?, ? FROM collaborateur WHERE id = ? ON CONFLICT DO NOTHING');
+        SELECT id, ?, ? FROM collaborateur WHERE id = ? AND archive_le IS NULL ON CONFLICT DO NOTHING');
     $insert->execute([$username, password_hash($password, PASSWORD_DEFAULT), $collaborateurId]);
     if ($insert->rowCount() === 0) {
         throw new InvalidArgumentException('Le compte existe déjà, l’identifiant est pris ou le collaborateur est introuvable.');
@@ -147,6 +147,7 @@ function currentUser(): ?array
         'role' => $role,
         'username' => $account['username'],
         'collaborateur_id' => isset($account['collaborateur_id']) ? (int) $account['collaborateur_id'] : null,
+        'saisie_demandes' => (bool) ($account['saisie_demandes'] ?? false),
     ];
 }
 

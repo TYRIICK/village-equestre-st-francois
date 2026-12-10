@@ -1206,6 +1206,55 @@ textarea,
   margin-top: 17px
 }
 
+.admin-mast .mast-inner { min-height: 70px; flex-wrap: wrap; gap: .6rem 1rem; padding-block: .4rem; }
+.admin-session { display: flex; align-items: center; gap: .9rem; min-width: 0; }
+.admin-session-name { font-size: .86rem; color: var(--muted); overflow-wrap: anywhere; }
+.admin-tools-nav.admin-navigation { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .6rem; border-bottom: 1px solid var(--line); margin-block: 0; padding-block: .55rem; }
+.admin-tools-nav .admin-navigation-links > li { margin: 0; }
+.admin-tools-nav .btn, .admin-tools-nav summary { min-height: 44px; }
+.admin-menu summary, .admin-demo-links summary { cursor: pointer; font-size: .87rem; font-weight: 700; padding: .72rem .8rem; }
+.admin-menu { position: relative; }
+.admin-menu-panel { position: absolute; z-index: 20; width: min(22rem,80vw); margin-top: .25rem; padding: .8rem; border-radius: .6rem; border: 1px solid var(--line); background: var(--paper); box-shadow: var(--shadow); }
+.adm-state { display: inline-block; font: 700 .78rem/1.35 var(--sans); padding: .25rem .55rem; border-radius: .35rem; color: #354c55; background: #e8eff1; }
+.adm-state[data-state="a_faire"] { color: #674915; background: #f6ecd4; }
+.adm-state:is([data-state="bloquee"],[data-state="retard"]) { color: #792d21; background: #f9e6de; }
+.adm-state[data-state="terminee"] { color: #23523b; background: #e3eedf; }
+.adm-filter-feedback:not(:empty) { font-size: .88rem; padding: .5rem 1rem; border-inline-start: 3px solid var(--green); }
+.adm-work-panel { margin-block: 1.3rem; }
+.adm-work-filters, .adm-work-meta, .adm-work-states { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .7rem; }
+.adm-work-filters { padding-block: .35rem .85rem; }
+.adm-work-filters a { display: inline-flex; gap: .4rem; align-items: center; padding: .4rem .7rem; min-height: 44px; border: 1px solid var(--line); background: var(--paper); border-radius: .55rem; font-size: .83rem; }
+.adm-work-filters a[aria-current] { background: var(--green); border-color: var(--green); color: #fff; }
+.adm-work-list { list-style: none; padding: 0; margin: 0; }
+.adm-work-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .55rem 1rem; padding: .9rem clamp(.8rem,2vw,1.35rem); background: var(--paper); border: 1px solid var(--line); }
+.adm-work-row + .adm-work-row { border-top: 0; }
+.adm-work-row:first-child { border-radius: .65rem .65rem 0 0; }
+.adm-work-row:last-child { border-radius: 0 0 .65rem .65rem; }
+.adm-work-row > div:first-child { min-width: 0; overflow-wrap: anywhere; }
+.adm-work-title { display: block; font-weight: 720; text-decoration: underline; text-underline-offset: .2em; }
+.adm-work-row small, .adm-work-meta, .adm-work-states { color: var(--muted); font-size: .82rem; }
+.adm-domain { display: block; font-size: .78rem; font-weight: 750; color: var(--domain, var(--green)); }
+.adm-work-row[data-domain="demandes"] { --domain: #396e75; }
+.adm-work-row[data-domain="chevaux"] { --domain: #436447; }
+.adm-work-row[data-domain="terrain"] { --domain: #675733; }
+.adm-work-row[data-domain="materiel"] { --domain: #88542e; }
+.adm-work-row[data-domain="equipe"] { --domain: #705783; }
+.adm-badge { padding: .2rem .55rem; border-radius: .35rem; color: #354c55; background: #e8eff1; font-weight: 700; }
+.adm-badge[data-tone="danger"] { color: #792d21; background: #f9e6de; }
+.adm-badge[data-tone="warning"] { color: #674915; background: #f6ecd4; }
+.adm-badge[data-tone="success"] { color: #23523b; background: #e3eedf; }
+.adm-work-states:has(.adm-badge) { max-width: 30rem; }
+.adm-filter-feedback a { text-decoration: underline; }
+.adm-day-section:is([data-decision="retards"],[data-decision="blocages"]) { border-top: 4px solid #a34a34; }
+.adm-day-section[data-decision="affecter"] { border-top: 4px solid #a97a32; }
+.adm-day-section[data-decision="resultats"] { border-top: 4px solid #507452; }
+@media (max-width: 780px) {
+  .admin-menu-panel { position: static; width: auto; box-shadow: none; }
+  .admin-menu[open] { flex-basis: 100%; }
+}
+@media (max-width: 480px) { .admin-session-name { display: none; } }
+@media print { .admin-tools-nav.admin-navigation, .admin-session { display:none; } }
+
 .admin-navigation {
   display: grid;
   gap: 8px;

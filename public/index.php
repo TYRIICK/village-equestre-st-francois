@@ -47,7 +47,9 @@ $path = explode('?', $_SERVER['REQUEST_URI'], 2)[0];
 $method = $_SERVER['REQUEST_METHOD'];
 $modules = [
     '/admin/coordination/aujourd-hui' => ['Aujourd’hui', 'Tâches, échéances, blocages et signalements.'],
-    '/admin/coordination/agenda' => ['Agenda', 'Échéances enregistrées dans la coordination.'],
+    '/admin/coordination/agenda' => ['Agenda des tâches', 'Échéances enregistrées dans la coordination.'],
+    '/admin/seances' => ['Séances en préparation', 'Préparer un brouillon de séance interne.'],
+    '/admin/demandes' => ['Agenda des demandes', 'Appels, rendez-vous souhaités et fiches des cavaliers.'],
     '/admin/vue-haras' => ['Vue du haras', 'Plan aérien, lieux et tâches liées.'],
     '/admin/coordination/equipe' => ['Équipe', 'Collaborateurs, responsabilités et affectations.'],
     '/admin/coordination/equipements' => ['Équipements', 'Matériel identifié et historique.'],
@@ -63,6 +65,8 @@ $monturesRoute = preg_match('~\A/admin/montures(?:/nouvelle|/(?<id>[1-9][0-9]*)(
 $monturesForm = $path === '/admin/montures/nouvelle' || isset($monturesMatch['form']);
 $coordinationRoute = preg_match('~\A/admin/coordination/(aujourd-hui|mon-travail|agenda|equipe|equipements|collaborateur|equipement|signalement|tache|historique)\z~', $path, $coordinationMatch);
 $planRoute = in_array($path, ['/admin/vue-haras', '/admin/vue-haras/fond'], true);
+$demandeRoute = preg_match('~\A/admin/demandes(?:/(nouvelle|fiche|modifier|dictee))?\z~', $path, $demandeMatch);
+$saisieRoute = in_array($path, ['/admin/contacts', '/admin/dictee'], true);
 
 try {
     $clientCatalogue = in_array($path, ['/', '/index.html', '/client-vitrine.html'], true);
@@ -82,11 +86,12 @@ try {
         }
         exit;
     }
-    if ($planRoute || $coordinationRoute || $monturesRoute || $internalModule || in_array($path, ['/admin', '/admin/connexion', '/admin/deconnexion'], true)) {
+    if ($saisieRoute || $demandeRoute || $planRoute || $coordinationRoute || $monturesRoute || $internalModule || in_array($path, ['/admin', '/admin/connexion', '/admin/deconnexion'], true)) {
         $allowed = match (true) {
-            $path === '/admin/connexion', $monturesForm => ['GET', 'HEAD', 'POST'],
+            $saisieRoute, $path === '/admin/connexion', $path === '/admin/seances', $monturesForm => ['GET', 'HEAD', 'POST'],
             $coordinationRoute && in_array($coordinationMatch[1], ['equipe', 'equipements', 'signalement', 'tache'], true) => ['GET', 'HEAD', 'POST'],
             $path === '/admin/deconnexion' => ['POST'],
+            $demandeRoute && in_array($demandeMatch[1] ?? '', ['nouvelle', 'modifier', 'fiche', 'dictee'], true) => ['GET', 'HEAD', 'POST'],
             $path === '/admin/vue-haras' => ['GET', 'HEAD', 'POST'],
             default => ['GET', 'HEAD'],
         };
@@ -111,6 +116,9 @@ try {
                         'Le formulaire a expiré. Saisissez de nouveau vos identifiants.');
                     exit;
                 }
+                $ouvrirDictee = ($_POST['destination'] ?? null) === 'dictee'
+                    || ($_SESSION['connexion_dictee'] ?? false);
+                $_SESSION['connexion_dictee'] = $ouvrirDictee;
                 $db = localDatabase();
                 migrateLocalDatabase($db);
                 $username = $_POST['username'] ?? null;
@@ -118,6 +126,12 @@ try {
                 if (is_string($username) && is_string($password)
                     && ($account = checkCredentials($db, $username, $password)) !== null) {
                     loginAdmin($account);
+                    if ($ouvrirDictee) {
+                        if ($account['role'] === LOCAL_ROLE || !empty($account['saisie_demandes'])) {
+                            redirect('/admin/demandes/dictee');
+                        }
+                        $_SESSION['coordination_notice'] = 'La dictée vocale est réservée aux comptes habilités à saisir les demandes.';
+                    }
                     redirect($account['role'] === LOCAL_ROLE ? '/admin' : '/admin/coordination/mon-travail');
                 }
                 http_response_code(401);
@@ -128,6 +142,9 @@ try {
         }
 
         if ($user === null) {
+            if ($method === 'GET') {
+                $_SESSION['connexion_dictee'] = in_array($path, ['/admin/dictee', '/admin/demandes/dictee'], true);
+            }
             redirect('/admin/connexion');
         }
         if ($path === '/admin/deconnexion') {
@@ -137,12 +154,32 @@ try {
             logoutAdmin();
             redirect('/admin/connexion');
         }
+        if ($saisieRoute) {
+            if ($path === '/admin/contacts') {
+                require_once dirname(__DIR__) . '/app/contacts.php';
+                traiterContacts($method, $user);
+            } else {
+                require_once dirname(__DIR__) . '/app/dictee-admin-http.php';
+                traiterDicteeAdmin($method, $user);
+            }
+            exit;
+        }
         if ($coordinationRoute) {
             handleCoordination($coordinationMatch[1], $method, $user);
             exit;
         }
+        if ($demandeRoute) {
+            require dirname(__DIR__) . '/app/demandes-controller.php';
+            handleDemandes($demandeMatch[1] ?? 'agenda', $method, $user);
+            exit;
+        }
         if ($user['role'] !== LOCAL_ROLE) {
             abortRequest(403, 'Accès réservé à l’administration.');
+        }
+        if ($path === '/admin/seances') {
+            require_once dirname(__DIR__) . '/app/seances.php';
+            traiterSeances($method, $user);
+            exit;
         }
         if ($planRoute) {
             if ($path === '/admin/vue-haras/fond') {
@@ -157,13 +194,22 @@ try {
             exit;
         }
         if ($path === '/admin') {
-            renderAdmin('Administration', 'dashboard', $modules);
+            require_once dirname(__DIR__) . '/app/dashboard.php';
+            renderDashboard($modules);
             exit;
         }
 
         header('Content-Type: text/html; charset=UTF-8');
         $html = file_get_contents($prototype . $path);
         $html = str_replace('<body ', '<body data-demo-scope="' . escape($_SESSION['demo_scope']) . '" ', $html);
+        ob_start();
+        require dirname(__DIR__) . '/app/views/admin-header.php';
+        $header = ob_get_clean();
+        // Garder le lien du registre propre aux démonstrations du prototype.
+        if (preg_match('~<button[^>]*data-registre[^>]*>.*?</button>~s', $html, $match)) {
+            $header = str_replace('</header>', '<div class="wrap">' . $match[0] . '</div></header>', $header);
+        }
+        $html = preg_replace_callback('~<header class="mast">.*?</header>~s', static fn () => $header, $html, 1);
         ob_start();
         require dirname(__DIR__) . '/app/views/admin-navigation.php';
         $navigation = ob_get_clean();

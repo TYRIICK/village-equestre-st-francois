@@ -67,14 +67,7 @@ $placeList = static function (array $places, ?int $selectedId) use ($zoneUrl): v
 </head>
 <body class="bg-sable text-canopee font-sans plan-haras">
   <a class="skip" href="#contenu">Aller au contenu</a>
-  <header class="mast">
-    <div class="wrap mast-inner">
-      <a class="brand" href="/admin">
-        <img class="brand-mark" src="/assets/marque.svg" alt="">
-        <span><b>Le Haras</b><small>SAINT-FRANÇOIS</small></span>
-      </a>
-    </div>
-  </header>
+  <?php require __DIR__ . '/admin-header.php'; ?>
   <?php require __DIR__ . '/admin-navigation.php'; ?>
   <main id="contenu" class="wrap">
     <h1>Vue du haras</h1>

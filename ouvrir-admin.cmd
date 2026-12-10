@@ -20,7 +20,7 @@ if not exist "%LOCAL_DIR%\admin-auth.sqlite" (
     echo Compte absent. Executez ouvrir-admin.cmd --create-admin.
     exit /b 1
 )
-start "Karukera Horses - PHP local" /min "%PHP_DIR%\php.exe" -n -d "extension_dir=%PHP_DIR%\ext" -d extension=pdo_sqlite -d display_errors=0 -d log_errors=1 -d "error_log=%LOCAL_DIR%\php-8081.log" -S 127.0.0.1:8081 -t "%~dp0public" "%~dp0public\index.php"
+start "Karukera Horses - PHP local" /min "%PHP_DIR%\php.exe" -n -d "extension_dir=%PHP_DIR%\ext" -d extension=pdo_sqlite -d upload_max_filesize=16M -d post_max_size=18M -d display_errors=0 -d log_errors=1 -d "error_log=%LOCAL_DIR%\php-8081.log" -S 127.0.0.1:8081 -t "%~dp0public" "%~dp0public\index.php"
 call :ready --retry 6 --retry-connrefused --retry-delay 1
 if errorlevel 1 (
     echo Karukera ne repond pas sur le port 8081. Verifiez que le port est libre.

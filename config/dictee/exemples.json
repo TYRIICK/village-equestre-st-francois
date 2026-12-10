@@ -1,0 +1,72 @@
+{
+  "entree": {
+    "schema_version": "1.0",
+    "request_id": "syn-request-01",
+    "text": "Prépare une balade en main demain pour Lina Exemple.",
+    "session_id": "11111111111111111111111111111111",
+    "expected_session_revision": 0,
+    "ui_context_ref": "22222222222222222222222222222222"
+  },
+  "comprehension": {
+    "schema_version": "1.0",
+    "intent": "reservation.prepare",
+    "speech_act": "command",
+    "declared_values": {
+      "date_expression": "demain"
+    },
+    "references_to_resolve": [
+      {
+        "kind": "contact",
+        "mention": "Lina Exemple"
+      },
+      {
+        "kind": "activity",
+        "mention": "balade en main"
+      }
+    ],
+    "missing_fields": [],
+    "ambiguities": [],
+    "evidence": [
+      "demain",
+      "Lina Exemple",
+      "balade en main"
+    ],
+    "other_requests": []
+  },
+  "proposition": {
+    "schema_version": "1.0",
+    "project": "karukera",
+    "actor_scope": "ea997dc0b494f649194ca0d2ed98c065f7d1269e792626e2a7851fddc2581838",
+    "profile_version": "0.1.0",
+    "profile_hash": "1fb44ffb31a7daf405c6e060e8b70df0a3da79c8af7b162cd5167da63ad3baf4",
+    "proposal_id": "33333333333333333333333333333333",
+    "proposal_revision": 1,
+    "operation_key": "e87bd58760e4cb8e4de7ef01aea7b900",
+    "expires_at": "2026-12-09T21:05:00+00:00",
+    "target_state": "demande",
+    "payload_hash": "827c116bde0a1f42ca39e916a94f8fc06d1a6eadd8ee00e7c12058d61ef759e9",
+    "payload": {
+      "contact_nom": "Lina Exemple",
+      "activite": "balade_main",
+      "date_souhaitee": "2026-12-10",
+      "participants": []
+    },
+    "rules": [
+      "S01-03",
+      "D01",
+      "D03",
+      "D04",
+      "D07",
+      "V10"
+    ],
+    "source": "texte_operateur",
+    "reference_instant": "2026-12-09T17:00:00-04:00"
+  },
+  "confirmation": {
+    "request_id": "syn-confirm-01",
+    "proposal_id": "33333333333333333333333333333333",
+    "proposal_revision": 1,
+    "expected_session_revision": 1,
+    "operation_key": "e87bd58760e4cb8e4de7ef01aea7b900"
+  }
+}

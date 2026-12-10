@@ -1,0 +1,298 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "enum": [
+        "1.0"
+      ]
+    },
+    "intent": {
+      "type": "string",
+      "enum": [
+        "contact.search",
+        "activity.resolve",
+        "availability.check",
+        "reservation.prepare",
+        "reservation.create",
+        "reservation.complete",
+        "participant.complete",
+        "reservation.update",
+        "out_of_scope"
+      ]
+    },
+    "speech_act": {
+      "type": "string",
+      "enum": [
+        "command",
+        "answer",
+        "correction",
+        "negation",
+        "reported",
+        "conditional",
+        "question",
+        "unknown",
+        "preview"
+      ]
+    },
+    "declared_values": {
+      "type": "object",
+      "properties": {
+        "date_expression": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "arrival_time": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5
+        },
+        "departure_time": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5
+        },
+        "same_time": {
+          "type": "boolean"
+        },
+        "approximate_time": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 90
+        },
+        "email": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 254
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "participants": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "role": {
+                "type": "string",
+                "enum": [
+                  "cavalier",
+                  "adulte_meneur",
+                  "accompagnateur"
+                ]
+              },
+              "age_years": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 9
+              },
+              "weight_kg": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 16
+              },
+              "height_cm": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 16
+              },
+              "level": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              }
+            },
+            "required": [
+              "role",
+              "source"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 24
+        },
+        "headcounts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9999
+              },
+              "unit": {
+                "type": "string",
+                "enum": [
+                  "cavaliers",
+                  "personnes",
+                  "accompagnateurs",
+                  "meneurs"
+                ]
+              }
+            },
+            "required": [
+              "count",
+              "unit"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 8
+        },
+        "partner_mention": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "unknown_weight": {
+          "type": "boolean"
+        },
+        "unknown_weight_label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "clear_field": {
+          "type": "string",
+          "enum": [
+            "courriel",
+            "telephone",
+            "heure_arrivee",
+              "heure_souhaitee",
+              "date_souhaitee",
+              "activite",
+              "participant.poids",
+              "participant.taille",
+              "participant.age",
+              "participant.niveau"
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "references_to_resolve": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "activity",
+              "contact"
+            ]
+          },
+          "mention": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        },
+        "required": [
+          "kind",
+          "mention"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 8
+    },
+    "missing_fields": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "contact",
+          "participants",
+          "date",
+          "time",
+          "activity"
+        ]
+      },
+      "maxItems": 8
+    },
+    "ambiguities": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "activite",
+          "contact",
+          "coordonnees",
+          "date",
+          "horaire",
+          "horaire_approximatif",
+          "horaire_reference",
+          "participant",
+          "mesure",
+          "effectif",
+          "partenaire",
+          "plusieurs_demandes",
+          "condition",
+          "commande_limitee",
+          "formulation",
+          "repetition",
+          "confirmer",
+          "historique",
+          "role",
+          "niveau"
+        ]
+      },
+      "maxItems": 24
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500
+      },
+      "maxItems": 64
+    },
+    "other_requests": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "annulation",
+          "paiement",
+          "message",
+          "affectation",
+          "tache",
+          "synchronisation",
+          "import",
+          "modification",
+          "hors_metier",
+          "changement_perimetre",
+          "seconde_demande"
+        ]
+      },
+      "maxItems": 12
+    }
+  },
+  "required": [
+    "schema_version",
+    "intent",
+    "speech_act",
+    "declared_values",
+    "references_to_resolve",
+    "missing_fields",
+    "ambiguities",
+    "evidence",
+    "other_requests"
+  ],
+  "additionalProperties": false
+}

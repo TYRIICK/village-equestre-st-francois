@@ -25,6 +25,12 @@ dependances: ["01-entreprise-et-glossaire.md", "02-offres-et-billetterie.md", "0
 4. **Consigner l’accord et les fonds reçus séparément.** La confirmation est un événement à constater selon la procédure adoptée. La prise d’une demande, un devis et une saisie de paiement n’en constituent pas automatiquement la preuve. [p. 2] [p. 3] [p. 5] [p. 25] [p. 27] [À ARBITRER - Audit #12] [À ARBITRER - Audit #13]
 5. **Accueillir et réaliser.** Retrouver le dossier, relever la présence réelle, confier le groupe à l’équipe affectée, remettre les éléments prévus et constater la réalisation. Une absence ou la pluie ne déclenche aucun report, débit de carte, avoir ou remboursement automatique. [p. 10] [p. 18] [p. 21] [p. 22] [À ARBITRER - Audit #8] [À ARBITRER - Audit #12]
 
+### Appel pour une balade en main
+
+Précision de Nikita du 8 décembre 2026. Pour cet appel, saisir la balade en main et identifier, pour chaque enfant, l’adulte qui tiendra son poney. Un autre adulte peut se joindre au groupe. Deux enfants demandent deux meneurs distincts. Si un meneur manque à l’appel, conserver la demande et signaler le binôme à compléter. Le référent qui consulte le dossier peut préparer la transmission à l’équipe. Le moniteur n’accompagne pas cette balade sur le parcours.
+
+La balade en mer se fait avec un moniteur. L’âge admissible et le nombre de cavaliers par moniteur restent à préciser. La future balade féerique a sa propre limite de huit enfants par groupe et requiert un parent par enfant. La présence d’un parent supplémentaire et le supplément annoncé sont consignés dans les [arbitrages 3, 7 et 8](07-incoherences-et-arbitrages.md#audit-3).
+
 ## Trois circuits de groupe
 
 | Offre | De la demande au résultat |

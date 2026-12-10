@@ -7,22 +7,22 @@
   <link rel="icon" href="/assets/marque.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/tailwind.css">
   <link rel="stylesheet" href="/styles.css">
+  <?php if ($view === 'dashboard'): ?>
+    <link rel="stylesheet" href="/assets/dashboard.css">
+    <script defer src="/js/dashboard.js"></script>
+  <?php endif; ?>
 </head>
 <body class="bg-sable text-canopee font-sans">
-  <header class="mast">
-    <div class="wrap mast-inner">
-      <a class="brand" href="/">
-        <img class="brand-mark" src="/assets/marque.svg" alt="">
-        <span><b>Le Haras</b><small>SAINT-FRANÇOIS</small></span>
-      </a>
-    </div>
-  </header>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <?php require __DIR__ . '/admin-header.php'; ?>
   <?php if ($view === 'dashboard') require __DIR__ . '/admin-navigation.php'; ?>
-  <main class="wrap admin-content">
+  <?php if ($view === 'dashboard'): ?>
+    <div class="wrap adm-filter-feedback" role="status" aria-live="polite"></div>
+    <?php require __DIR__ . '/dashboard.php'; else: ?>
+  <main id="contenu" class="wrap admin-content">
     <section class="paper-panel" style="margin-block: 2rem">
       <div class="eyebrow"><i></i>Développement local</div>
       <h1><?= escape($title) ?></h1>
-      <?php if ($view === 'login'): ?>
         <?php if ($error !== ''): ?><p class="error-msg" role="alert"><?= escape($error) ?></p><?php endif; ?>
         <form action="/admin/connexion" method="post">
           <input type="hidden" name="csrf" value="<?= escape(csrfToken()) ?>">
@@ -30,32 +30,14 @@
             <label>Identifiant<input name="username" autocomplete="username" maxlength="64" required></label>
             <label>Mot de passe<input name="password" type="password" autocomplete="current-password" maxlength="256" required></label>
           </div>
-          <div class="actions"><button type="submit" class="btn solid">Se connecter</button></div>
-        </form>
-      <?php else: ?>
-        <p>Consultez les décisions du jour, les échéances et les ressources du haras.</p>
-        <div class="role-grid">
-          <?php foreach ($modules as $url => [$label, $description]): ?>
-            <?php if (str_ends_with($url, '.html')) continue; ?>
-            <a class="role-card canopy" href="<?= escape($url) ?>">
-              <h3><?= escape($label) ?></h3>
-              <p><?= escape($description) ?></p>
-              <span class="role-go">Ouvrir</span>
-            </a>
-          <?php endforeach; ?>
-        </div>
-        <section class="box" style="margin-top: 1.5rem">
-          <h2>Démonstrations</h2>
-          <p>Ces écrans présentent le fonctionnement envisagé avec des données simulées.</p>
           <div class="actions">
-            <?php foreach ($modules as $url => [$label]): ?>
-              <?php if (!str_ends_with($url, '.html')) continue; ?>
-              <a class="btn outline" href="<?= escape($url) ?>"><?= escape($label) ?></a>
-            <?php endforeach; ?>
+            <?php $ouvreDictee = !empty($_SESSION['connexion_dictee']); ?>
+            <?php if (!$ouvreDictee): ?><button type="submit" class="btn solid">Se connecter</button><?php endif; ?>
+            <button type="submit" name="destination" value="dictee" class="btn <?= $ouvreDictee ? 'solid' : 'outline' ?>">Se connecter et ouvrir la dictée vocale</button>
           </div>
-        </section>
-      <?php endif; ?>
+        </form>
     </section>
   </main>
+  <?php endif; ?>
 </body>
 </html>

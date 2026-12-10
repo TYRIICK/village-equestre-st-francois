@@ -2,10 +2,14 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/coordination-data.php';
+require_once __DIR__ . '/taches-capture.php';
+require_once __DIR__ . '/registre-capture.php';
 require_once __DIR__ . '/equides.php';
 require_once __DIR__ . '/coordination-fiches.php';
 
 const COORDINATION_URL = '/admin/coordination/';
+const COORDINATION_EVENEMENTS = ['creation' => 'Création', 'affectation' => 'Affectation', 'avancement' => 'Avancement',
+    'completer' => 'Fiche complétée', 'planifier' => 'Planification', 'archiver' => 'Archivage'];
 const COORDINATION_STATUTS = [
     'a_faire' => 'À faire', 'en_cours' => 'En cours', 'bloquee' => 'Bloquée', 'terminee' => 'Terminée',
 ];
@@ -51,24 +55,24 @@ function coordinationDate(mixed $value): string
     return $value;
 }
 
-function coordinationResourceInput(PDO $db, mixed $code): array
+function coordinationResourceInput(PDO $db, mixed $code, bool $historique = false): array
 {
     if (!is_string($code) || !preg_match('/\A(equide|equipement):([1-9][0-9]*)\z/', $code, $parts)) {
         throw new InvalidArgumentException('Sélectionnez un cheval ou un équipement.');
     }
     $id = coordinationInteger($parts[2]);
     $row = coordinationRessource($db, $parts[1], $id);
-    if ($row === null) {
+    if ($row === null || (!$historique && !empty($row['archive_le']))) {
         throw new InvalidArgumentException('La ressource sélectionnée est introuvable.');
     }
     return [$parts[1], $id, $row['nom']];
 }
 
-function coordinationAssignee(PDO $db, mixed $value): ?int
+function coordinationAssignee(PDO $db, mixed $value, bool $historique = false): ?int
 {
     $id = coordinationInteger($value, true);
     if ($id !== null) {
-        $check = $db->prepare('SELECT 1 FROM collaborateur WHERE id = ?');
+        $check = $db->prepare('SELECT 1 FROM collaborateur WHERE id = ?' . ($historique ? '' : ' AND archive_le IS NULL'));
         $check->execute([$id]);
         if (!$check->fetchColumn()) {
             throw new InvalidArgumentException('Le collaborateur sélectionné est introuvable.');
@@ -88,20 +92,24 @@ function coordinationRowWithResource(array $row): array
 function coordinationGetTask(PDO $db, int $id, array $user): array
 {
     $task = coordinationTache($db, $id);
-    if ($task === null || ($user['role'] !== LOCAL_ROLE && (int) $task['collaborateur_id'] !== $user['collaborateur_id'])) {
+    if ($task === null || ($user['role'] !== LOCAL_ROLE && ($task['preparation'] !== 'planifiee' || (int) $task['collaborateur_id'] !== $user['collaborateur_id']))) {
         abortRequest(404, 'Tâche introuvable.');
     }
     return coordinationRowWithResource($task);
 }
 
-function coordinationPost(PDO $db, string $page, array $user, array $input): string
+function coordinationPost(PDO $db, string $page, array $user, array $input, array &$warnings = []): string
 {
+    if ($page === 'tache' && isset($input['reprendre_preparation'])) {
+        $input['action'] = 'completer';
+        $input['revision'] = $input['reprendre_preparation'];
+    }
     $action = $input['action'] ?? null;
     $valid = match ($page) {
-        'equipe' => ['collaborateur', 'compte'],
+        'equipe' => ['collaborateur', 'modifier_collaborateur', 'archiver_collaborateur', 'compte', 'saisie_demandes'],
         'equipements' => ['equipement'],
         'signalement' => ['signalement'],
-        'tache' => ['tache', 'suivi', 'affectation'],
+        'tache' => ['tache', 'suivi', 'affectation', 'capturer', 'completer', 'planifier', 'archiver'],
         default => [],
     };
     if (!in_array($action, $valid, true)) {
@@ -118,14 +126,43 @@ function coordinationPost(PDO $db, string $page, array $user, array $input): str
         throw new InvalidArgumentException('Le formulaire doit être rechargé.');
     }
 
+    if (in_array($action, ['collaborateur', 'modifier_collaborateur', 'capturer', 'completer'], true)) {
+        $kind = $page === 'equipe' ? 'collaborateur' : 'tache';
+        [$known, $warnings] = registreValider($kind, $input);
+        if ($warnings && !array_filter($known, static fn($value): bool => $value !== null)) {
+            throw new InvalidArgumentException(implode(' ', $warnings));
+        }
+        $input = $known + array_diff_key($input, registreChamps($kind));
+        if ($warnings && $kind === 'collaborateur') {
+            $input['a_completer'] = 1;
+            $input['ouvrir_fiche'] = 1;
+        }
+    }
+
+    if ($page === 'tache' && in_array($action, ['completer','planifier','archiver'], true)) {
+        $id = coordinationInteger($_GET['suivi'] ?? null);
+        tacheModifierPreparation($db, $id, $input, $user, $action);
+        return COORDINATION_URL . 'tache?suivi=' . $id;
+    }
     switch ($action) {
+        case 'capturer':
+            $id = tacheCapturer($db, $input, $user, is_string($key) ? $key : '');
+            return COORDINATION_URL . 'tache?suivi=' . $id;
         case 'collaborateur':
-            createCoordinationCollaborateur($db, [
-                'nom' => coordinationText($input, 'nom', 'Nom', 120, true),
-                'fonction' => coordinationText($input, 'fonction', 'Fonction', 120),
-                'responsabilites' => coordinationText($input, 'responsabilites', 'Responsabilités', 2000),
-            ], $key, $actor);
-            return COORDINATION_URL . 'equipe';
+            $id = coordinationTransaction($db, fn() => ficheEnregistrer($db, 'collaborateur', $input, $actor, $key));
+            return COORDINATION_URL . (isset($input['ouvrir_fiche']) ? 'collaborateur?id=' . $id : 'equipe');
+
+        case 'modifier_collaborateur':
+        case 'archiver_collaborateur':
+            $id = coordinationInteger($input['id'] ?? null);
+            $revision = coordinationInteger($input['revision'] ?? null);
+            if (!is_string($key)) {
+                throw new InvalidArgumentException('Clé de formulaire manquante.');
+            }
+            coordinationTransaction($db, fn() => $action === 'archiver_collaborateur'
+                ? ficheArchiver($db, 'collaborateur', $id, $revision, $actor, $key)
+                : ficheEnregistrer($db, 'collaborateur', $input, $actor, $key, $id, $revision));
+            return COORDINATION_URL . 'collaborateur?id=' . $id;
 
         case 'compte':
             $assignee = coordinationAssignee($db, $input['collaborateur_id'] ?? null);
@@ -135,6 +172,20 @@ function coordinationPost(PDO $db, string $page, array $user, array $input): str
             createEquipeAccount($db, $assignee,
                 coordinationText($input, 'username', 'Identifiant', 64, true),
                 is_string($input['password'] ?? null) ? $input['password'] : '');
+            return COORDINATION_URL . 'equipe';
+
+        case 'saisie_demandes':
+            $id = coordinationInteger($input['collaborateur_id'] ?? null);
+            $access = $input['autoriser'] ?? null;
+            if (!in_array($access, ['0', '1'], true)) {
+                throw new InvalidArgumentException('Choisissez le droit de saisie à appliquer.');
+            }
+            $updated = coordinationQuery($db, 'UPDATE equipe_compte SET saisie_demandes = ?
+                WHERE collaborateur_id = ? AND actif = 1
+                AND collaborateur_id IN (SELECT id FROM collaborateur WHERE archive_le IS NULL)', [(int) $access, $id]);
+            if ($updated->rowCount() === 0) {
+                throw new InvalidArgumentException('Compte actif introuvable.');
+            }
             return COORDINATION_URL . 'equipe';
 
         case 'equipement':
@@ -214,15 +265,14 @@ function coordinationRead(PDO $db, string $page, array $user): array
 
     switch ($page) {
         case 'aujourd-hui':
+            require_once __DIR__ . '/demandes-data.php';
+            $data['demandes_jour'] = demandesJour($db, $date, null);
+            $data['taches_archivees'] = coordinationQuery($db, "SELECT id, titre FROM tache
+                WHERE preparation = 'archivee' ORDER BY id DESC")->fetchAll();
+            require_once __DIR__ . '/admin-travail.php';
+            $data['travail'] = adminTravail($db, $today);
             $decision = $_GET['decision'] ?? '';
-            $data['decision'] = in_array($decision, ['signalements', 'retards', 'blocages', 'affecter', 'jour', 'resultats'], true)
-                ? $decision : '';
-            $tasks = array_filter(coordinationTaches($db), static function (array $task) use ($date, $zone): bool {
-                return $task['statut'] !== 'terminee'
-                    || ($task['terminee_le'] && (new DateTimeImmutable($task['terminee_le']))->setTimezone($zone)->format('Y-m-d') === $date);
-            });
-            $data['taches'] = array_values(array_map('coordinationRowWithResource', $tasks));
-            $data['signalements'] = array_map('coordinationRowWithResource', coordinationSignalements($db));
+            $data['decision'] = is_string($decision) && isset(ADMIN_TRAVAIL_FILTRES[$decision]) ? $decision : '';
             $data['collaborateurs'] = coordinationCollaborateurs($db);
             break;
         case 'mon-travail':
@@ -235,7 +285,7 @@ function coordinationRead(PDO $db, string $page, array $user): array
                 throw new InvalidArgumentException('La fin de période doit suivre le début.');
             }
             if ($isAdmin) {
-                $teamId = coordinationAssignee($db, $_GET['collaborateur_id'] ?? null);
+                $teamId = coordinationAssignee($db, $_GET['collaborateur_id'] ?? null, true);
                 $data['collaborateurs'] = coordinationCollaborateurs($db);
                 $data['filtre_collaborateur'] = $teamId;
             }
@@ -245,9 +295,9 @@ function coordinationRead(PDO $db, string $page, array $user): array
             break;
         case 'equipe':
             $data['compte_collaborateur'] = coordinationAssignee($db, $_GET['collaborateur_id'] ?? null);
-            $logins = $db->query('SELECT collaborateur_id, username FROM equipe_compte')->fetchAll(PDO::FETCH_KEY_PAIR);
+            $logins = array_column($db->query('SELECT collaborateur_id, username, actif, saisie_demandes FROM equipe_compte')->fetchAll(), null, 'collaborateur_id');
             $data['collaborateurs'] = array_map(static fn(array $row): array =>
-                $row + ['username' => $logins[$row['id']] ?? null], coordinationCollaborateurs($db));
+                $row + ($logins[$row['id']] ?? ['username' => null]), coordinationCollaborateurs($db, ($_GET['archives'] ?? '') === '1'));
             break;
         case 'equipements':
             $data['equipements'] = coordinationEquipements($db);
@@ -275,6 +325,8 @@ function coordinationRead(PDO $db, string $page, array $user): array
                     : coordinationSignalement($db, (int) $task['signalement_id']);
                 $data['historique'] = coordinationHistorique($db, $id);
                 $data['peut_suivre'] = !$isAdmin && $task['statut'] !== 'terminee';
+            } elseif ($isAdmin && !isset($_GET['id'])) {
+                $data['nouvelle_capture'] = true;
             } elseif ($isAdmin) {
                 $signal = coordinationSignalement($db, coordinationInteger($_GET['id'] ?? null));
                 if ($signal === null) {
@@ -286,11 +338,15 @@ function coordinationRead(PDO $db, string $page, array $user): array
             }
             if ($isAdmin) {
                 $data['collaborateurs'] = coordinationCollaborateurs($db);
+                $propose = $data['tache']['collaborateur_id'] ?? null;
+                if ($propose !== null && !in_array($propose, array_column($data['collaborateurs'], 'id'), true)) {
+                    $data['collaborateurs'][] = ['id' => $propose, 'nom' => $data['tache']['collaborateur_nom'] . ' · Fiche archivée'];
+                }
                 $data['responsable_preselectionne'] = coordinationAssignee($db, $_GET['collaborateur_id'] ?? null);
             }
             break;
         case 'historique':
-            [$kind, $id, $label] = coordinationResourceInput($db, $_GET['ressource'] ?? null);
+            [$kind, $id, $label] = coordinationResourceInput($db, $_GET['ressource'] ?? null, true);
             $data['ressource'] = $kind . ':' . $id;
             $data['ressource_libelle'] = $label;
             $data['signalements'] = array_map('coordinationRowWithResource', coordinationSignalements($db, $kind, $id));
@@ -334,15 +390,24 @@ function handleCoordination(string $page, string $method, array $user): void
             abortRequest(403, 'Le formulaire a expiré. Rechargez la page.');
         }
         try {
-            $destination = coordinationPost($db, $page, $user, $_POST);
-            $_SESSION['coordination_notice'] = match ($_POST['action']) {
+            $warnings = [];
+            $destination = coordinationPost($db, $page, $user, $_POST, $warnings);
+            $_SESSION['coordination_notice'] = match ($_POST['action'] ?? '') {
                 'signalement' => 'Le signalement a été enregistré.',
                 'tache' => 'La tâche a été créée.',
                 'suivi' => 'L’avancement a été enregistré.',
                 'affectation' => 'L’affectation a été enregistrée.',
                 'compte' => 'Le compte du collaborateur a été créé.',
+                'saisie_demandes' => 'Le droit de saisie des demandes a été mis à jour.',
                 default => 'La fiche a été enregistrée.',
             };
+            if ($warnings) {
+                $_SESSION['coordination_notice'] .= ' Champs à reprendre · ' . implode(' ', $warnings);
+                if ($page === 'equipe') {
+                    $_SESSION['reprise_personnel'] = ['fiche' => $destination,
+                        'champs' => array_filter(array_intersect_key($_POST, $warnings), 'is_string')];
+                }
+            }
             if ($returnUrl === '') {
                 redirect($destination);
             }
@@ -356,12 +421,25 @@ function handleCoordination(string $page, string $method, array $user): void
             }
             redirect(adminContextUrl($destination, $returnUrl));
         } catch (InvalidArgumentException $exception) {
+            if (($_SERVER['HTTP_X_FICHE'] ?? '') === '1') {
+                abortRequest(422, $exception->getMessage());
+            }
             http_response_code(422);
             $error = $exception->getMessage();
             $values = array_filter(array_diff_key($_POST, ['password' => true]), 'is_string');
         } catch (CoordinationConflit $exception) {
+            if (($_SERVER['HTTP_X_FICHE'] ?? '') === '1') {
+                abortRequest(409, $exception->getMessage());
+            }
             http_response_code(409);
             $error = $exception->getMessage();
+            $values = array_filter(array_diff_key($_POST, ['password' => true]), 'is_string');
+        }
+        if ($error !== '' && ($_POST['action'] ?? '') === 'modifier_collaborateur'
+            && ($record = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT)) && $record > 0) {
+            $saisie = array_filter(array_intersect_key($values, ficheChamps('collaborateur') + ['a_completer' => true]), 'is_string');
+            renderCoordinationFiche($db, 'collaborateur', $record, $error, $saisie);
+            return;
         }
     } elseif (isset($_SESSION['coordination_notice'])) {
         $notice = $_SESSION['coordination_notice'];

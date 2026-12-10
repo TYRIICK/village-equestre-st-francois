@@ -55,12 +55,15 @@ function coordinationInsert(
     return [(int) $previous['id'], false];
 }
 
-function coordinationCollaborateurs(PDO $db): array
+function coordinationCollaborateurs(PDO $db, bool $archives = false): array
 {
+    $filter = $archives ? 'IS NOT NULL' : 'IS NULL';
     return coordinationQuery($db,
-        "SELECT c.id, c.nom, c.fonction, c.responsabilites, c.cree_par, c.cree_le,
-            (SELECT COUNT(*) FROM tache t WHERE t.collaborateur_id = c.id AND t.statut <> 'terminee') AS nb_taches_ouvertes
-         FROM collaborateur c ORDER BY c.nom, c.id")->fetchAll(PDO::FETCH_ASSOC);
+        "SELECT c.id, coalesce(c.nom, 'Collaborateur n° ' || c.id) AS nom, c.fonction, c.responsabilites,
+            c.cree_par, c.cree_le, c.archive_le, c.a_completer, c.revision,
+            (SELECT COUNT(*) FROM tache t WHERE t.collaborateur_id = c.id AND t.preparation = 'planifiee'
+                AND t.statut <> 'terminee') AS nb_taches_ouvertes
+         FROM collaborateur c WHERE c.archive_le $filter ORDER BY nom, c.id")->fetchAll(PDO::FETCH_ASSOC);
 }
 
 function createCoordinationCollaborateur(PDO $db, array $values, ?string $key = null, ?string $auteur = null): int
@@ -97,7 +100,7 @@ function createCoordinationEquipement(PDO $db, array $values, ?string $key = nul
 function coordinationRessource(PDO $db, string $kind, int $id): ?array
 {
     $sql = match ($kind) {
-        'equide' => "SELECT id, nom, type_equide, reference_identification, 'equide' AS ressource_type FROM equide WHERE id = ?",
+        'equide' => "SELECT id, coalesce(nom, 'Monture n° ' || id) AS nom, type_equide, reference_identification, archive_le, 'equide' AS ressource_type FROM equide WHERE id = ?",
         'equipement' => "SELECT id, nom, emplacement, 'equipement' AS ressource_type FROM equipement WHERE id = ?",
         default => throw new InvalidArgumentException('Type de ressource inconnu.'),
     };
@@ -117,16 +120,17 @@ const COORDINATION_SIGNALEMENT_SELECT = "
     SELECT s.id, s.details, s.auteur, s.cree_le,
            CASE WHEN s.equide_id IS NOT NULL THEN 'equide' ELSE 'equipement' END AS ressource_type,
            coalesce(s.equide_id, s.equipement_id) AS ressource_id,
-           coalesce(e.nom, m.nom) AS ressource_nom,
-           (SELECT COUNT(*) FROM tache t WHERE t.signalement_id = s.id) AS nb_taches,
-           (SELECT COUNT(*) FROM tache t WHERE t.signalement_id = s.id AND t.statut <> 'terminee') AS nb_taches_ouvertes
+           coalesce(e.nom, m.nom, 'Monture n° ' || e.id) AS ressource_nom, e.archive_le AS ressource_archive_le,
+           (SELECT COUNT(*) FROM tache t WHERE t.signalement_id = s.id AND t.preparation <> 'archivee') AS nb_taches,
+           (SELECT COUNT(*) FROM tache t WHERE t.signalement_id = s.id AND t.preparation = 'planifiee'
+               AND t.statut <> 'terminee') AS nb_taches_ouvertes
       FROM signalement s
       LEFT JOIN equide e ON e.id = s.equide_id
       LEFT JOIN equipement m ON m.id = s.equipement_id";
 
 function coordinationSignalements(PDO $db, ?string $kind = null, ?int $id = null): array
 {
-    $where = $kind === null ? '' : ' WHERE ' . coordinationRessourceColumn($kind) . ' = ?';
+    $where = $kind === null ? ' WHERE e.archive_le IS NULL' : ' WHERE ' . coordinationRessourceColumn($kind) . ' = ?';
     return coordinationQuery($db, COORDINATION_SIGNALEMENT_SELECT . $where . ' ORDER BY s.cree_le DESC, s.id DESC',
         $kind === null ? [] : [$id])->fetchAll(PDO::FETCH_ASSOC);
 }
@@ -155,12 +159,12 @@ function createCoordinationSignalement(PDO $db, array $values, string $auteur, s
 }
 
 const COORDINATION_TACHE_SELECT = "
-    SELECT t.id, t.signalement_id, t.zone_id, t.collaborateur_id, c.nom AS collaborateur_nom,
+    SELECT t.id, t.signalement_id, t.zone_id, t.collaborateur_id, coalesce(c.nom, 'Collaborateur n° ' || c.id) AS collaborateur_nom,
            t.titre, t.consignes, t.echeance, t.priorite, t.statut, t.motif_blocage, t.compte_rendu,
-           t.revision, t.cree_par, t.cree_le, t.modifie_le, t.terminee_le,
-           CASE WHEN t.zone_id IS NOT NULL THEN 'zone' WHEN s.equide_id IS NOT NULL THEN 'equide' ELSE 'equipement' END AS ressource_type,
+           t.revision, t.cree_par, t.cree_le, t.modifie_le, t.terminee_le, t.preparation, t.domaine,
+           CASE WHEN t.zone_id IS NOT NULL THEN 'zone' WHEN s.equide_id IS NOT NULL THEN 'equide' WHEN s.equipement_id IS NOT NULL THEN 'equipement' END AS ressource_type,
            coalesce(t.zone_id, s.equide_id, s.equipement_id) AS ressource_id,
-           coalesce(z.nom, e.nom, m.nom) AS ressource_nom
+           coalesce(z.nom, e.nom, m.nom, 'Monture n° ' || e.id) AS ressource_nom
       FROM tache t
       LEFT JOIN signalement s ON s.id = t.signalement_id
       LEFT JOIN zone_plan z ON z.id = t.zone_id
@@ -170,7 +174,7 @@ const COORDINATION_TACHE_SELECT = "
 
 function coordinationTaches(PDO $db, ?int $collaborateurId = null, ?string $kind = null, ?int $resourceId = null): array
 {
-    $filters = [];
+    $filters = ["t.preparation = 'planifiee'"];
     $parameters = [];
     if ($collaborateurId !== null) {
         $filters[] = 't.collaborateur_id = ?';
@@ -232,6 +236,11 @@ function createCoordinationTache(PDO $db, array $values, string $auteur, string 
             'SELECT id, empreinte_requete FROM tache WHERE cree_par = ? AND cle_requete = ?', [$auteur, $key],
             $fingerprint);
         if ($inserted) {
+            if (isset($values['signalement_id']) && coordinationQuery($db,
+                'SELECT 1 FROM signalement s JOIN equide e ON e.id = s.equide_id
+                 WHERE s.id = ? AND e.archive_le IS NOT NULL', [$values['signalement_id']])->fetchColumn()) {
+                throw new CoordinationConflit('La monture a été archivée. La tâche n’a pas été créée.');
+            }
             addCoordinationEvent($db, $id, 'creation', $auteur, $now);
         }
         return $id;
@@ -242,7 +251,7 @@ function reassignCoordinationTache(PDO $db, int $id, ?int $collaborateurId, int 
 {
     return coordinationTransaction($db, function () use ($db, $id, $collaborateurId, $revision, $auteur): bool {
         $current = coordinationTache($db, $id);
-        if (!$current || $current['statut'] === 'terminee' || (int) $current['revision'] !== $revision) {
+        if (!$current || $current['preparation'] !== 'planifiee' || $current['statut'] === 'terminee' || (int) $current['revision'] !== $revision) {
             return false;
         }
         if ($current['collaborateur_id'] === $collaborateurId) {
@@ -260,7 +269,7 @@ function updateCoordinationTache(PDO $db, int $id, array $values, string $auteur
 {
     return coordinationTransaction($db, function () use ($db, $id, $values, $auteur, $collaborateurId): bool {
         $current = coordinationTache($db, $id);
-        if (!$current || $current['statut'] === 'terminee' || (int) $current['revision'] !== $values['revision']
+        if (!$current || $current['preparation'] !== 'planifiee' || $current['statut'] === 'terminee' || (int) $current['revision'] !== $values['revision']
             || ($collaborateurId !== null && $current['collaborateur_id'] !== $collaborateurId)) {
             return false;
         }

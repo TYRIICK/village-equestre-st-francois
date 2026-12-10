@@ -1,0 +1,134 @@
+{
+  "id": "karukera.operator_booking",
+  "schema_version": "1.0",
+  "version": "0.3.0",
+  "project": "karukera",
+  "subprofile": "administration",
+  "language": "fr",
+  "timezone": "America/Guadeloupe",
+  "permission": "selon_domaine",
+  "connector": "administration",
+  "catalogue": "demandeActivites",
+  "secret_refs": [
+    "asr.project_token",
+    "asr.ssh_identity"
+  ],
+  "normalisations": [
+    "date_locale",
+    "heure_24h",
+    "kg_decimal",
+    "metres_en_cm"
+  ],
+  "source": "docs/25-lot-adm01.md",
+  "bindings": {
+    "contact.search": {
+      "binding": "demandeContacts",
+      "mode": "lecture",
+      "decisions": [
+        "D07"
+      ]
+    },
+    "activity.resolve": {
+      "binding": "demandeActivites",
+      "mode": "lecture",
+      "decisions": [
+        "D06",
+        "Audit #3"
+      ]
+    },
+    "availability.check": {
+      "binding": "aucun",
+      "mode": "indisponible",
+      "decisions": [
+        "D06",
+        "Audit #7",
+        "V04"
+      ]
+    },
+    "reservation.prepare": {
+      "binding": "formulaire_demande",
+      "mode": "session",
+      "decisions": [
+        "D01",
+        "D04",
+        "D07"
+      ]
+    },
+    "participant.complete": {
+      "binding": "demandeCapturer",
+      "mode": "capture_progressive",
+      "decisions": [
+        "D07",
+        "KH-005/2026-12-09"
+      ]
+    },
+    "reservation.create": {
+      "binding": "demandeCapturer",
+      "mode": "capture_progressive",
+      "decisions": [
+        "D07",
+        "KH-005/2026-12-09"
+      ]
+    },
+    "reservation.update": {
+      "binding": "aucun",
+      "mode": "exclu",
+      "decisions": [
+        "D03",
+        "D07"
+      ]
+    },
+    "reservation.complete": {
+      "binding": "demandeCapturer",
+      "mode": "capture_progressive",
+      "decisions": [
+        "D07",
+        "KH-005/2026-12-09"
+      ]
+    }
+  },
+  "excluded": [
+    "annulation",
+    "paiement",
+    "message",
+    "affectation",
+    "import",
+    "synchronisation"
+  ],
+  "activities": [
+    {
+      "mention": "balade en main",
+      "key": "balade_main",
+      "source": "Nikita, 2026-12-08, Audit #3"
+    }
+  ],
+  "creation_verbs": [
+    "crée",
+    "créez",
+    "créer",
+    "ajoute",
+    "ajoutez",
+    "ajouter",
+    "enregistre",
+    "enregistrez",
+    "enregistrer",
+    "prends",
+    "prenez",
+    "prendre",
+    "réserve",
+    "réservez",
+    "réserver",
+    "inscris",
+    "inscrivez",
+    "inscrire"
+  ],
+  "confirmation": "selection_revision",
+  "domaines": [
+    "equide",
+    "collaborateur",
+    "reservation",
+    "contact",
+    "tache",
+    "seance"
+  ]
+}

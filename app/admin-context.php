@@ -19,7 +19,8 @@ function adminReturnUrl(mixed $raw, string $fallback, int $depth = 0): string
     }
     parse_str($parts['query'] ?? '', $input);
     $query = [];
-    foreach (['id', 'suivi', 'zone', 'collaborateur_id', 'date_debut', 'date_fin', 'ressource', 'statut', 'decision'] as $name) {
+    foreach (['id', 'suivi', 'zone', 'collaborateur_id', 'date_debut', 'date_fin', 'ressource', 'statut', 'decision',
+        'periode', 'detail', 'page', 'liste', 'entretien'] as $name) {
         $value = $input[$name] ?? null;
         if (is_string($value) && preg_match('/\A[a-zA-Z0-9_:\-]{1,60}\z/', $value)) {
             $query[$name] = $value;

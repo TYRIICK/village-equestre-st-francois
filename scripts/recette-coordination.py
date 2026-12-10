@@ -91,7 +91,7 @@ def check_coordination(project, php, env, admin_credentials):
         equipment_ref = f"equipement:{equipment_id}"
         equine_form, _ = admin.expect(EQUINE)
         _, equine_path = admin.expect(EQUINE, 303, {
-            "csrf": csrf(equine_form), "nom": "Écume de recette", "type_equide": "Poney",
+            "csrf": csrf(equine_form), "cle": helpers["fiche_key"](equine_form), "nom": "Écume de recette", "type_equide": "Poney",
         })
         assert equine_path is not None
         equine_id = int(equine_path.rsplit("/", 1)[-1])

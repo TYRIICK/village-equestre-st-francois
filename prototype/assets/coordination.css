@@ -19,6 +19,8 @@
 
 .coordination-main h1 {
   margin-block: 0 0.5rem;
+  font: 520 clamp(2.2rem,4vw,3.8rem)/1.12 var(--serif);
+  letter-spacing: -.035em;
 }
 
 .coordination-grid {

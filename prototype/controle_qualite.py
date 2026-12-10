@@ -125,8 +125,21 @@ def browser_endpoint(cdp):
         proc=subprocess.Popen([exe,"--headless","--disable-gpu","--disable-dev-shm-usage","--no-sandbox",
                                "--remote-debugging-port="+str(port),"--user-data-dir="+profile,"about:blank"],
                               stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-        try:yield uri
-        finally:proc.terminate();proc.wait(timeout=10)
+        try:
+            yield uri
+        finally:
+            # Fermer le navigateur et ses processus de cache avant d'effacer son profil Windows.
+            if proc.poll() is None:
+                try:
+                    with urllib.request.urlopen(uri + "/json/version", timeout=2) as version:
+                        browser_ws = json.load(version)["webSocketDebuggerUrl"]
+                    with connect(browser_ws, open_timeout=2, close_timeout=2) as session:
+                        session.send(json.dumps({"id": 1, "method": "Browser.close"}))
+                        proc.wait(timeout=6)
+                except (OSError, TimeoutError, subprocess.TimeoutExpired):
+                    if proc.poll() is None:
+                        proc.terminate()
+            proc.wait(timeout=10)
 
 
 class Browser:

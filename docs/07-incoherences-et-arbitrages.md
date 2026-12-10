@@ -9,11 +9,15 @@ dependances: []
 
 [Sommaire et correspondance des pages](00-INDEX.md)
 
-Ce registre est le lieu de l’entretien avec le client ou la direction. Les entrées 1 à 14 reprennent les sujets et la numérotation de l’audit initial. Les entrées 15 à 17 isolent trois écarts supplémentaires relevés dans les deux PDF. Chaque question porte sur les pièces citées. Toutes les zones de réponse sont volontairement vides.
+Ce registre est le lieu de l’entretien avec le client ou la direction. Les entrées 1 à 14 reprennent les sujets et la numérotation de l’audit initial. Les entrées 15 à 17 isolent trois écarts supplémentaires relevés dans les deux PDF. Chaque question porte sur les pièces citées. Les entrées 3, 7 et 8 comportent les précisions partielles de Nikita recueillies le 8 décembre 2026 pendant S01.
 
 Une entrée ouverte bloque uniquement l’action qui dépend de la décision. Pour la clore, consigner la réponse réellement reçue, son auteur, sa date, la pièce ou le compte rendu de référence et sa portée. Une réponse partielle laisse ouverts les éléments non tranchés. Les tarifs concurrents, les hypothèses et les variantes de procédure sont conservés ici. [p. 1] [p. 5] [p. 18] [p. 23]
 
+**Précisions complémentaires recueillies auprès de Nikita le 8 décembre 2026, pendant S01.** Pour les audits 3 et 7, Nikita répond que deux demandes peuvent en principe rejoindre le même départ, selon la disponibilité de l’équipe. Le regroupement demande donc une vérification concrète pour ce départ. À la question portant sur « forêt/campagne » et l’autre libellé transcrit, la réponse est « il y 2, prévu d’en avoir plus ». La liste des noms et leur correspondance avec les offres documentaires restent à obtenir. Pour l’audit 15, la réponse transcrite sur le fonctionnement de l’équipe ne permet pas d’attribuer un droit de correction ou de confirmation à un poste.
+
 ## Repères pour l’entretien
+
+**Décision d’interface et de capture ADM-01, 9 décembre 2026.** Nikita place l’analyse en premier sur l’accueil. La dictée prépare une sélection que l’opérateur confirme dans sa version visible. Une fiche partielle reçoit un identifiant dès cette confirmation. Un seul audio alimente le cycle, avec corrections et compléments manuels. Les données détaillées des chevaux se déplient sur leur fiche. Les fonctions de personnel et les droits techniques restent distincts. Les couleurs signalent domaine et statut avec un libellé. Le registre de capacités décrit les actions réellement raccordées. Ces décisions remplacent la création directe de KH-005. Les règles de jauge, d’aptitude, de vente et d’encaissement continuent de relever des audits 5, 7, 12, 13 et 15. Source remise par Nikita, `PROMPT-CODEX-KARUKERA-REFONTE-ADMIN-LOT-01.md`, §1 et §3–9. [Recette et sources](26-recette-adm01.md)
 
 | Identifiant | Sujet | Pages du constat |
 |---|---|---|
@@ -68,7 +72,7 @@ Une entrée ouverte bloque uniquement l’action qui dépend de la décision. Po
 | Constat & sources | Le tour en main est compris dans Chimen [p. 1] [p. 2]. La grille le vend aussi 20 € pour 30 minutes [p. 26]. La promenade mer est à 85 € dans les deux supports, avec une durée de 2 h à 2 h 30 sur la fiche [p. 4] [p. 12] et de 2 h 30 sur la grille [p. 26]. La grille distingue également une balade campagne de 1 h 30 à 60 €. Le trajet de Balad traverse la campagne sans définir cette dernière comme produit indépendant [p. 4]. |
 | Impact sur le code | Touche aux identifiants de produit, à la durée bloquée au planning, aux lignes de caisse et au risque de revendre un composant déjà inclus. |
 | Question à poser au client | Quels tours et quelles balades restent vendus séparément, avec quels noms, durées et prix, et comment doit-on distinguer le tour autonome du tour compris dans Chimen ? |
-| Zone de réponse | |
+| Réponse partielle · Nikita, 8 décembre 2026, échange du sprint S01 | Pour l’appel décrit, choisir **balade en main**. Un enfant monte un poney tenu par un adulte. La **balade en mer** est évoquée séparément et se fait avec un moniteur. Le public est décrit comme surtout adulte. La relation commerciale du tour en main avec Chimen et les durées et prix applicables restent à préciser. Les expressions « forêt campagne » et « en dentiste » viennent de la transcription et attendent une identification. Une photo du projet est évoquée dans l’échange. Elle n’a pas été fournie avec le plan S01. |
 
 <a id="audit-4"></a>
 
@@ -112,7 +116,7 @@ Une entrée ouverte bloque uniquement l’action qui dépend de la décision. Po
 | Constat & sources | La note confie la visite au moniteur [p. 10] tandis que l’agent peut guider [p. 15] [p. 21]. Les textes réservent la mise en selle au moniteur et renvoient à l’assureur le ratio d’un moniteur pour huit poneys [p. 2] [p. 15]. L’anniversaire mobilise deux salariés, le scolaire deux groupes alternés, la balade un encadrant, le séminaire des renforts [p. 2] [p. 3] [p. 4] [p. 5]. Le récit place un photographe sur le circuit sans désigner son affectation [p. 22]. La jauge « volontairement basse » au lancement n’est pas chiffrée [p. 17]. La note valorise un moindre recours au moniteur pour le modèle commercial [p. 6], mais reconnaît que son absence bloque le tour en main [p. 10] [p. 18]. |
 | Impact sur le code | Bloque la génération de départs simultanés, les remplacements, le dimensionnement du scolaire et la publication de places. Ne jamais traduire trente enfants scolaires en trente montures simultanées. |
 | Question à poser au client | Qui peut guider, assurer la monte et prendre la photo, avec quels remplaçants, quels renforts et quels ratios validés par l’assureur, et quelles jauges faut-il appliquer au lancement puis à chaque produit en cas de chevauchement ? |
-| Zone de réponse | |
+| Réponse partielle · Nikita, 8 décembre 2026, échange du sprint S01 | Pour la **balade en main** décrite, chaque enfant a un adulte distinct qui tient son poney. Le moniteur ne les accompagne pas sur cette balade. Deux parents pour un enfant sont possibles, comme deux parents pour deux enfants, chacun menant alors un poney. Un parent seul pour deux enfants ne remplit pas la condition. Pour le **projet de balade féerique**, la limite annoncée est de **huit enfants par groupe**, avec un parent obligatoire par enfant. Le moniteur accompagne la **balade en mer**. L’exemple oral « un enfant, un moniteur » et l’hésitation sur les plus jeunes laissent ouverts l’âge admissible et le nombre de cavaliers confiés à un moniteur. Plusieurs dossiers peuvent rejoindre le même départ après vérification de la disponibilité de l’équipe pour ce regroupement. Les qualifications et les autres jauges restent à préciser. |
 
 <a id="audit-8"></a>
 
@@ -123,7 +127,7 @@ Une entrée ouverte bloque uniquement l’action qui dépend de la décision. Po
 | Constat & sources | La fiche familiale liste cavalier, deuxième enfant et adulte supplémentaire [p. 1] [p. 2]. La note ajoute un pass à 80 € pour deux cavaliers, deux meneurs et un adulte supplémentaire, une visite gratuite à pied ou dans les bras pour les moins de trois ans [p. 11], et une carte nominative de cinq parcours à 180 €, valable douze mois, meneur inclus [p. 12]. Les deux enfants plus leurs deux seuls meneurs donnent déjà 80 € au détail [p. 12]. Le sachet figure à 2 € [p. 2] [p. 11] et dans une fourchette de 1 à 2 € [p. 9]. Le dossier ne fixe ni troisième enfant, ni cumul, ni événement de débit, ni traitement des entrées inutilisées. |
 | Impact sur le code | Affecte calcul du panier, droits individuels, gratuité, péremption, annulation et prix du supplément. Suspendre le moteur de remise et le débit de droits pour ces opérations. |
 | Question à poser au client | Quels pass, gratuités et prix du sachet sont adoptés, comment traiter un troisième enfant et les cumuls, et quand doit-on attribuer, débiter, restituer ou laisser expirer les droits d’une carte ? |
-| Zone de réponse | |
+| Réponse partielle · Nikita, 8 décembre 2026, échange du sprint S01 | Pour le projet de **balade féerique**, un deuxième parent peut venir avec un supplément. Son montant et sa date d’effet restent à fournir. Aucun montant de Chimen n’est transposé à ce projet. Les autres questions tarifaires de cet audit restent ouvertes. |
 
 <a id="audit-9"></a>
 

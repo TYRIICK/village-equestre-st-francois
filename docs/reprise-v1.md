@@ -1,5 +1,36 @@
 # Reprise technique V1
 
+## Point de reprise du programme · 9 décembre 2026
+
+**Sprint actif S01 · Une seule saisie de l’appel à la consultation du moniteur.** La réalisation locale a commencé le 8 décembre. La fenêtre de revue proposée va du 9 au 22 décembre, heure de Guadeloupe. L’[audit S01, les sources et les treize fenêtres du programme](20-sprint-s01.md) et la [recette détaillée](21-recette-s01.md) servent de backlog et de journal de vérification.
+
+| Travail | État de la livraison locale |
+| --- | --- |
+| ADM-01 · Accueil de l’administration | **Vue d’ensemble** ouvre le tableau de bord. **À traiter** et **Aujourd’hui** lisent la même file. L’agenda reste accessible depuis la navigation. [Sources des indicateurs](16-consolidation-admin.md) |
+| KH-005 / ADM-01 · Dictée et saisie progressive | Le profil **0.3.0** prépare les fiches et demande confirmation de la sélection visible. Le résultat contient les identifiants enregistrés. La correction d’aperçu et le complément de fiche se font au clavier. [Recette du lot et exemples fictifs](26-recette-adm01.md) · [Service Ubuntu](23-dictee-ubuntu.md) |
+| S01-04 · Retrouver la demande dans l’agenda (B32/B36) | Correctif terminé. Au retour, le focus rejoint le dossier isolé, son lien dans le départ commun ou sa ligne sans horaire. Après report hors de la période, un message explique son absence. |
+| S01-05 · Reprise d’une correction déjà reçue (B23/B51) | Correctif terminé. Un formulaire renvoyé avec la même clé et un contenu différent conserve la seconde saisie à l’écran et donne accès au dossier enregistré. Le cavalier ajouté au premier envoi garde son identifiant et figure une seule fois dans le dossier. |
+| KH-001 · Préparation du jour (B33/B34/B37) | Terminé en démonstration locale. Dans **Agenda des demandes**, choisir la journée puis **Ouvrir la préparation du jour**. La liste montre les rendez-vous par heure, les départs communs puis les demandes de cette date dont l’heure reste à préciser. Les décomptes portent sur les seuls dossiers visibles. Les fiches et les corrections conservent la journée d’origine. |
+| S01-06 / KH-002 · Confirmation et affectation | Bloqué pour l’ouverture de ces fonctions. La direction et le moniteur doivent préciser D03–D07 et B40–B43. Le statut provisoire et les manques restent visibles durant la démonstration. |
+| S01-08 · Ticket actif, revue d’usage | Le [lanceur de revue](../scripts/demo-demandes.py) fournit deux accès temporaires sur une base fictive. Parcours technique vérifié. B65/B66 attendent l’accueil et le moniteur pour jouer R22 sur leur appareil, observer la saisie et le retour à la fiche, et consigner leur retour daté. |
+| S01-03/05 · Correction du poids au clavier (B36/B49) | Le 9 décembre, le défaut de la touche Entrée dans le champ Poids a été reproduit puis corrigé. Les 66 contrôles Chromium et la recette HTTP ont réussi. L’essai à deux sessions vérifie la reprise explicite d’une correction concurrente. [Résultats R22](21-recette-s01.md#vérification-du-9-décembre--entrée-pendant-la-correction-r22) |
+
+**Prochaine action de revue.** Rejouer l’[appel fictif sur la copie jetable](21-recette-s01.md#rejouer-lappel), ouvrir la préparation du jour avec le compte référent et relever le nombre de recopies sur un cas comparable avec l’accueil. Nikita indique le 8 décembre que le moniteur utilise **Chrome**. Relever l’appareil et sa version du navigateur lors de l’essai. Pour ouvrir KH-002, recueillir sur ce cas les critères de choix de la monture, les restrictions utilisables et la personne habilitée à les lever. Pour KH-003, demander au responsable des données un extrait anonymisé d’une semaine et une fiche représentative. La capacité du pilote reste à préciser.
+
+**Copie de travail.** Sur `main` (base `1d7ba00`), le parcours S01 est présent sous forme de modifications locales. La branche `programme-s01-20261208`, dans `.local/programme-s01/`, conserve le socle et la préparation du jour au commit `f06c7f6`. Le correctif clavier du 9 décembre prolonge ce travail et figure aussi dans la copie principale utilisée par le serveur local. Pour retrouver le dernier commit et l’état local, exécuter `git log -1 --oneline programme-s01-20261208`, `git status --short --branch` et `git worktree list`. La visite AURUM a son propre worktree `fusion-test-1` à `0894688`.
+
+**Lancement et contrôles.** Le 9 décembre, la base de travail a atteint la version 23 avec le profil de dictée **0.3.0**. Le contrôle d’intégrité SQLite a réussi et toutes les clés étrangères sont valides. L’administration se lance sur le port 8081. La copie de revue sur le port 8094 conserve la demande de Lina issue de la voix synthétique et les fiches fictives de Tango et Paul. [Livraison ADM-01 et procédure de reprise](25-lot-adm01.md) · [Recette et démonstration](26-recette-adm01.md) · [Lanceur d’administration](../ouvrir-admin.cmd)
+
+**Preuve historique KH-005.** La copie de développement `.local/preuve-capture-20261209/` conserve la fiche n° 1 de Lina Exemple et la fiche n° 13 du précédent essai à deux audios. Pour la revue du parcours actuel, utiliser les [preuves ADM-01](26-recette-adm01.md).
+
+**Revue KH-005.** Faire jouer un appel fictif par l’accueil dans Chrome, avec un nom propre, une heure approximative et une correction de poids. Relever les corrections de transcription et les ressaisies jusqu’à la lecture par le référent. La confirmation commerciale attend les décisions du haras.
+
+**Import audio KH-005, 9 décembre.** Dans la dictée, choisir **Joindre un fichier audio**, puis **Transcrire cet audio**. Le service Ubuntu convertit automatiquement la piste. Huit formats ont passé la recette de transcription, dont M4A, MP3 et Ogg/Opus. Chrome a affiché le texte modifiable d’un mémo M4A et d’un WAV stéréo de 3,42 Mo. La copie de test comptait zéro demande avant confirmation. La démo locale sur `127.0.0.1:8081` a été relancée avec un plafond de 30 secondes et de 16 Mio par fichier. [Formats, mesures et sauvegarde](23-dictee-ubuntu.md#import-multiformat-du-9-décembre-2026)
+
+**Visibilité du bouton vocal, 9 décembre.** L’écran de connexion propose **Se connecter et ouvrir la dictée vocale**. Pour un compte habilité, **Dicter au microphone** est visible avant le champ texte dès l’ouverture du parcours. La [recette HTTP](../scripts/recette-dictee-connexion.py) a vérifié la destination après connexion et le refus au lecteur. La [recette audio dans Chrome](../services/dictee/recette-navigateur.py) a vérifié le démarrage au clavier, la transcription d’une voix synthétique par Ubuntu et le message de repli quand la capture est indisponible. Les 13 contrôles Chromium du parcours texte ont également réussi.
+
+**Preuves KH-005 du 9 décembre.** Sur 120 préparations texte, le p50 était de 32,2 ms et le p95 de 35,5 ms. Pour 9 transcriptions à chaud sur l’i3, le trajet SSH et ASR a pris 1,85 s au p50 et 2,04 s au p95. L’essai audio dans Chrome a demandé de corriger « demain » et le nom du contact. Le clic a ensuite créé une seule demande provisoire, identique à la fiche ouverte. Les deux noms propres prononcés dans les quatre phrases de test ont été déformés. Le candidat Qwen a échoué sur les cinq variantes de compréhension évaluées et reste désactivé. Le service de transcription Ubuntu est actif.
+
 ## État importé le 6 décembre 2026
 
 Le répertoire de travail était vide. Le commit initial 115962b importe les deux archives sources. Les dix Markdown importés concordent octet par octet avec les pièces jointes. Les éléments du dossier restent des références documentaires et les jeux de données à l’écran sont destinés à la démonstration.
@@ -22,11 +53,11 @@ Le super-administrateur local dispose d’un registre, de fiches et de formulair
 | Colonne | Type SQLite | Comportement |
 | --- | --- | --- |
 | `id` | `INTEGER PRIMARY KEY` | Identifiant stable de la fiche |
-| `nom` | `TEXT NOT NULL` | Nom obligatoire, 120 caractères maximum |
+| `nom` | `TEXT` | Nom facultatif en capture ADM-01. Un libellé à l’écran indique le numéro d’une monture sans nom. |
 | `type_equide` | `TEXT` | Type facultatif, 80 caractères maximum |
 | `reference_identification` | `TEXT` | Référence facultative, 120 caractères maximum |
 
-Une valeur facultative vide est enregistrée comme `NULL`. Les limites sont techniques. Le type et la référence acceptent du texte libre dans l’attente d’un référentiel ou d’une règle d’unicité adoptés. La migration [001-equide.sql](../migrations/001-equide.sql) est appliquée en transaction au premier accès authentifié au registre. Elle ajoute la table et inscrit la version 1 dans `PRAGMA user_version`. Elle conserve la table des comptes et commence avec un registre vide. Revenir au code précédent laisse les fiches dans la base locale.
+Une valeur facultative vide est enregistrée comme `NULL`. Le type et la référence acceptent du texte libre. La migration 001 a créé le registre initial. Les migrations ADM-01 ont conservé les identifiants et ajouté la révision, le suivi de complétude, l’archivage, les pièces, les mesures et leurs dates de référence. [Évolution des fiches](../migrations/009-fiches-progressives.sql) · [Suivi et palmarès](../migrations/022-precisions-registres.sql) · [Recette des registres](14-coordination.md)
 
 Les cartes de l’exploitation conservent leurs places anonymes, leurs affectations et leurs occupations simulées. Les liens futurs devront associer les identifiants stables aux affectations et aux occupations datées. Les règles de repos, de rotation, de doublure et de qualification restent soumises aux audits 5, 6 et 7. Le rapprochement de la référence d’identification et la politique de doublons doivent être précisés si un inventaire officiel est repris.
 
@@ -52,6 +83,12 @@ Les entités, états et résultats attendus sont recensés dans [le modèle V1](
 - Horaires, accès sans réservation, jauges, encadrement, repos et critères d’exception, notamment pour la balade.
 - Habilitations et délégations de signature et publication, ventilation de caisse et critères de clôture.
 - Contenus et supports autorisés à la diffusion. Les 17 décisions et leurs sources figurent dans [le registre d’arbitrages](07-incoherences-et-arbitrages.md).
+
+## Sprint S01 du 8 décembre 2026
+
+L’administration locale dispose d’un **Agenda des demandes**. L’accueil habilité enregistre un appel, reprend une demande sans horaire et corrige le dossier lu par le référent désigné. La balade en main relie chaque enfant à l’adulte qui tient son poney. Plusieurs dossiers peuvent former un seul départ dans l’agenda après vérification déclarée de la disponibilité de l’équipe. Les migrations 005 à 007 conservent les contacts, dossiers, binômes et regroupements dans SQLite. La capture et la transmission sont livrées en démonstration fictive sur la boucle locale. La confirmation opérationnelle, la capacité des ressources et la bascule des supports restent ouvertes.
+
+Le [registre S01](20-sprint-s01.md) couvre les 66 points du fichier transmis et les décisions D01 à D09. La recette HTTP a vérifié la saisie, les binômes, les départs communs, les accès et la reprise après conflit ou panne. Les 40 contrôles Chromium S01 et les cinq suites HTTP existantes ont réussi. La [recette et la démonstration](21-recette-s01.md) donnent l’accès au parcours, les résultats R01 à R22 et les limites à reprendre avec l’équipe.
 
 ## Guides
 

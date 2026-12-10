@@ -116,3 +116,14 @@ Les 66 contrôles Chromium couvrent le clavier, le toucher, la navigation et les
 Axe n’a signalé aucune violation sur les neuf états explorés. Parmi ses contrôles à revoir figurent le fond dégradé et des glyphes décoratifs. Des mesures additionnelles du contraste donnent au moins 5,89:1 pour les textes sur le dégradé, 13,01:1 pour la flèche d’accueil et 13,10:1 pour le champ des objectifs. La recette navigateur s’est déroulée sous Chromium en émulation. Safari, Firefox, les appareils physiques et la lecture d’écran restent à vérifier.
 
 Les réglages des captures et les mesures comparables sont dans [le carnet du haras](18-carnet-du-haras.md#reproduire-les-captures-et-mesures).
+
+## Demandes et agenda S01
+
+Sur des copies jetables en boucle locale, le premier contrôle exerce l’écriture et la relecture depuis plusieurs comptes. Le second utilise Chromium et axe avec les dépendances de recette navigateur du projet.
+
+```powershell
+python scripts/recette-demandes.py
+python scripts/recette-demandes-navigateur.py --axe .local/axe-client/package/axe.min.js
+```
+
+Le [bilan détaillé](21-recette-s01.md) indique pour chaque scénario R01 à R22 les résultats obtenus et les décisions qui conditionnent le pilote.

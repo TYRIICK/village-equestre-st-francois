@@ -26,7 +26,7 @@ LOGIN = support["LOGIN"]
 def create_resources(admin, project):
     equine_form, _ = admin.expect(EQUINE)
     _, equine_path = admin.expect(EQUINE, 303, {
-        "csrf": csrf(equine_form), "nom": "Écume & Sable", "type_equide": "Poney",
+        "csrf": csrf(equine_form), "cle": helpers["fiche_key"](equine_form), "nom": "Écume & Sable", "type_equide": "Poney",
     })
     assert equine_path is not None
     equine_id = int(equine_path.rsplit("/", 1)[-1])

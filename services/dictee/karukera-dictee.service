@@ -1,0 +1,37 @@
+[Unit]
+Description=Dictée opérateur Karukera (ASR CPU, socket Unix)
+After=local-fs.target
+
+[Service]
+Type=simple
+User=karukera-dictee
+Group=karukera-dictee
+UMask=0077
+ExecStart=/usr/bin/env /opt/karukera-dictee/venv/bin/python -I -B /opt/karukera-dictee/server.py
+Restart=on-failure
+RestartSec=2
+RuntimeDirectory=karukera-dictee
+RuntimeDirectoryMode=0700
+LoadCredential=project-token:/etc/karukera-dictee/project-token
+Environment=HF_HUB_OFFLINE=1 OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1
+NoNewPrivileges=yes
+ProtectHome=tmpfs
+ProtectSystem=strict
+BindReadOnlyPaths=/home/smoon/smoon-voice/.venv:/opt/karukera-dictee/venv
+BindReadOnlyPaths=/home/smoon/.cache/huggingface/hub/models--Systran--faster-whisper-small:/opt/karukera-dictee/model
+BindReadOnlyPaths=/home/smoon/.cache/huggingface/hub/blobs/42/429ffc84492c1122da005d7274fc397bf142fe12066eb7e4612dc25c579db2ea:/opt/karukera-dictee/blobs/42/429ffc84492c1122da005d7274fc397bf142fe12066eb7e4612dc25c579db2ea
+PrivateDevices=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_UNIX
+IPAddressDeny=any
+RestrictSUIDSGID=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+CapabilityBoundingSet=
+LimitCORE=0
+TasksMax=64
+MemoryMax=2G
+
+[Install]
+WantedBy=multi-user.target

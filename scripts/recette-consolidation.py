@@ -225,7 +225,7 @@ def check_consolidation(project, php, env, credentials):
         admin_nav = get(admin, "/admin").navigation
         assert {AGENDA, REPORT, TODAY, TEAM, EQUIPMENT, PLAN, MOUNTS} <= admin_nav
         assert WORK not in admin_nav
-        assert get(worker, WORK).navigation == {WORK, AGENDA, REPORT}
+        assert get(worker, WORK).navigation == {WORK, AGENDA, REPORT, "/admin/demandes"}
 
         reports = [
             horse_journey(admin, worker, project, day, horse, assignee),

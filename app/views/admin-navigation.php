@@ -5,8 +5,10 @@ if ($navigationRole !== LOCAL_ROLE && $navigationRole !== TEAM_ROLE) {
 }
 
 $navigationAdmin = $navigationRole === LOCAL_ROLE;
+$navigationVoice = $navigationAdmin || !empty(($user ?? $GLOBALS['user'] ?? [])['saisie_demandes']);
 $navigationPath = explode('?', $_SERVER['REQUEST_URI'] ?? '', 2)[0];
 $navigationLocation = match (true) {
+    str_starts_with($navigationPath, '/admin/demandes/') => '/admin/demandes',
     str_starts_with($navigationPath, '/admin/montures/') => '/admin/montures',
     $navigationPath === '/admin/coordination/collaborateur' => '/admin/coordination/equipe',
     $navigationPath === '/admin/coordination/equipement' => '/admin/coordination/equipements',
@@ -15,10 +17,13 @@ $navigationLocation = match (true) {
 };
 $navigationWork = [
     ...($navigationAdmin ? [] : ['/admin/coordination/mon-travail' => 'Mon travail']),
-    '/admin/coordination/agenda' => 'Agenda',
+    '/admin/coordination/agenda' => 'Agenda des tâches',
+    '/admin/demandes' => 'Agenda des demandes',
+    ...($navigationVoice ? ['/admin/contacts' => 'Contacts'] : []),
     '/admin/coordination/signalement' => 'Signaler',
 ];
 $navigationResources = [
+    '/admin/seances' => 'Séances en préparation',
     '/admin/vue-haras' => 'Vue du haras',
     '/admin/montures' => 'Chevaux et poneys',
     '/admin/coordination/equipe' => 'Équipe',
@@ -42,35 +47,28 @@ $renderNavigationLinks = static function (array $links) use ($navigationPath, $n
     }
 };
 ?>
-<nav class="wrap admin-navigation" aria-label="<?= $navigationAdmin ? 'Session administrateur' : 'Session collaborateur' ?>">
-  <div class="admin-navigation-main">
-    <ul class="admin-navigation-links" aria-label="Travail et coordination">
-      <?php
-      if ($navigationAdmin) {
-          $renderNavigationLinks([
-              '/admin' => 'Tableau de bord',
-              '/admin/coordination/aujourd-hui' => 'Aujourd’hui',
-          ]);
-      }
-      $renderNavigationLinks($navigationWork);
-      ?>
-    </ul>
-    <form class="admin-navigation-logout" action="/admin/deconnexion" method="post">
-      <input type="hidden" name="csrf" value="<?= escape(csrfToken()) ?>">
-      <button class="btn outline" type="submit">Se déconnecter</button>
-    </form>
-  </div>
-  <?php if ($navigationAdmin): ?>
-    <div class="admin-navigation-main admin-navigation-resources">
-      <ul class="admin-navigation-links" aria-label="Ressources du haras">
-        <?php $renderNavigationLinks($navigationResources); ?>
-      </ul>
-      <details class="admin-navigation-demos" <?= isset($navigationDemos[$navigationLocation]) ? 'open' : '' ?>>
-        <summary class="btn outline">Démonstrations</summary>
-        <ul class="admin-navigation-links" aria-label="Écrans de démonstration">
-          <?php $renderNavigationLinks($navigationDemos); ?>
-        </ul>
-      </details>
-    </div>
+<nav class="wrap admin-navigation admin-tools-nav" aria-label="<?= $navigationAdmin ? 'Session administrateur' : 'Session collaborateur' ?>">
+  <ul class="admin-navigation-links" aria-label="Travail et coordination">
+    <?php $renderNavigationLinks($navigationAdmin ? [
+        '/admin' => 'Tableau de bord', '/admin/coordination/aujourd-hui' => 'Aujourd’hui', '/admin/demandes' => 'Agenda des demandes',
+    ] : $navigationWork); ?>
+  </ul>
+  <?php if ($navigationAdmin):
+      $navLabel = $navigationWork[$navigationLocation] ?? $navigationResources[$navigationLocation] ?? $navigationDemos[$navigationLocation] ?? 'Tous les outils'; ?>
+    <details class="admin-menu">
+      <summary><?= escape($navLabel) ?></summary>
+      <div class="admin-menu-panel">
+        <ul class="admin-navigation-links" aria-label="Outils et ressources"><?php $renderNavigationLinks(array_diff_key($navigationWork, ['/admin/demandes' => true]) + $navigationResources); ?></ul>
+        <details class="admin-demo-links">
+          <summary>Démonstrations</summary>
+          <ul class="admin-navigation-links" aria-label="Écrans de démonstration"><?php $renderNavigationLinks($navigationDemos); ?></ul>
+        </details>
+      </div>
+    </details>
   <?php endif; ?>
+  <form class="admin-navigation-logout" action="/admin/deconnexion" method="post">
+    <input type="hidden" name="csrf" value="<?= escape(csrfToken()) ?>">
+    <button class="btn outline" type="submit">Se déconnecter</button>
+  </form>
 </nav>
+<?php if ($navigationVoice) require __DIR__ . '/dictee-panneau.php'; ?>

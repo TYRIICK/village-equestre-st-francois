@@ -32,8 +32,8 @@ function planZoneResources(PDO $db, int $id): array
 {
     return [
         'equides' => coordinationQuery($db,
-            'SELECT e.id, e.nom FROM equide e JOIN zone_plan_equide z ON z.equide_id = e.id
-             WHERE z.zone_id = ? ORDER BY e.nom COLLATE NOCASE, e.id', [$id])->fetchAll(PDO::FETCH_ASSOC),
+            "SELECT e.id, coalesce(e.nom, 'Monture n° ' || e.id) AS nom, e.archive_le FROM equide e JOIN zone_plan_equide z ON z.equide_id = e.id
+             WHERE z.zone_id = ? ORDER BY nom COLLATE NOCASE, e.id", [$id])->fetchAll(PDO::FETCH_ASSOC),
         'equipements' => coordinationQuery($db,
             'SELECT m.id, m.nom FROM equipement m JOIN zone_plan_equipement z ON z.equipement_id = m.id
              WHERE z.zone_id = ? ORDER BY m.nom COLLATE NOCASE, m.id', [$id])->fetchAll(PDO::FETCH_ASSOC),
@@ -56,8 +56,10 @@ function normalizePlanResourceIds(array $ids): array
 
 function savePlanZoneLinks(PDO $db, int $zoneId, array $equideIds, array $equipementIds): void
 {
-    coordinationQuery($db, 'DELETE FROM zone_plan_equide WHERE zone_id = ?', [$zoneId]);
-    $equide = $db->prepare('INSERT INTO zone_plan_equide (zone_id, equide_id) VALUES (?, ?)');
+    coordinationQuery($db, 'DELETE FROM zone_plan_equide WHERE zone_id = ? AND equide_id IN
+        (SELECT id FROM equide WHERE archive_le IS NULL)', [$zoneId]);
+    $equide = $db->prepare('INSERT INTO zone_plan_equide (zone_id, equide_id)
+        SELECT ?, id FROM equide WHERE id = ? AND archive_le IS NULL');
     foreach ($equideIds as $id) {
         $equide->execute([$zoneId, $id]);
     }

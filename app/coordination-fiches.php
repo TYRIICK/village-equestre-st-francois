@@ -3,12 +3,12 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/coordination-data.php';
 
-function renderCoordinationFiche(PDO $db, string $kind, int $id, string $notice = ''): void
+function renderCoordinationFiche(PDO $db, string $kind, int $id, string $notice = '', array $saisie = []): void
 {
     $isCollaborator = $kind === 'collaborateur';
     $resource = match ($kind) {
         'collaborateur' => coordinationQuery($db,
-            'SELECT c.id, c.nom, c.fonction, c.responsabilites, a.username, a.actif
+            'SELECT c.id, c.nom, c.fonction, c.responsabilites, c.a_completer, c.archive_le, c.revision, a.username, a.actif
              FROM collaborateur c LEFT JOIN equipe_compte a ON a.collaborateur_id = c.id WHERE c.id = ?',
             [$id])->fetch(),
         'equipement' => coordinationRessource($db, $kind, $id),
@@ -39,6 +39,11 @@ function renderCoordinationFiche(PDO $db, string $kind, int $id, string $notice 
     }
 
     $root = '/admin/coordination/';
+    if ($isCollaborator && ($_SESSION['reprise_personnel']['fiche'] ?? null) === $root . 'collaborateur?id=' . $id) {
+        $saisie += $_SESSION['reprise_personnel']['champs'];
+        unset($_SESSION['reprise_personnel']);
+    }
+    $formValues = array_replace($resource, $saisie);
     $list = $root . ($isCollaborator ? 'equipe' : 'equipements');
     $context = adminReturnUrl($_GET['retour'] ?? null, '');
     $back = $context === '' ? $list : $context;

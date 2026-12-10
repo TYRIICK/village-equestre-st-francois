@@ -53,6 +53,12 @@ def csrf(html):
     return field.token
 
 
+def fiche_key(html):
+    match = re.search(r'name="cle" value="([a-f0-9]{32})"', html)
+    assert match, "Clé d’opération de la fiche absente"
+    return match[1]
+
+
 class Client:
     def __init__(self, base):
         self.base = base
@@ -81,7 +87,7 @@ class Client:
 
 
 def create_test_project(project, php, env):
-    for directory in ("app", "public", "prototype", "migrations"):
+    for directory in ("app", "public", "prototype", "migrations", "config"):
         shutil.copytree(ROOT / directory, project / directory)
     (project / "scripts").mkdir()
     shutil.copyfile(ROOT / "scripts/provision-admin.php", project / "scripts/provision-admin.php")
@@ -89,6 +95,8 @@ def create_test_project(project, php, env):
         [*php, str(project / "scripts/provision-admin.php")],
         cwd=project, env=env, check=True, capture_output=True, timeout=10,
     )
+    if env.get("KARUKERA_DICTEE_DEMO") == "1":
+        (project / ".local/dictee-demo").write_text("fixture", encoding="ascii")
     return result.stdout.decode("utf-8").splitlines()
 
 
@@ -99,7 +107,9 @@ def serve(project, php, env):
         port = listener.getsockname()[1]
     with (project / "php.log").open("wb") as log:
         process = subprocess.Popen(
-            [*php, "-S", f"127.0.0.1:{port}", "-t", str(project / "public"),
+            [*php, "-d", "upload_max_filesize=16M", "-d", "post_max_size=18M",
+             "-d", "display_errors=0", "-d", "log_errors=1",
+             "-S", f"127.0.0.1:{port}", "-t", str(project / "public"),
              str(project / "public/index.php")],
             cwd=project, env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
         )
@@ -143,13 +153,13 @@ def check_first_run(project, php, env, username, password):
         form, _ = client.expect(NEW)
         token = csrf(form)
         client.expect(NEW, 403, {"nom": "Sans jeton"})
-        client.expect(NEW, 422, {"csrf": token, "nom": "   "})
-        client.expect(NEW, 422, {"csrf": token, "nom[]": "Valeur mal formée"})
+        client.expect(NEW, 422, {"csrf": token, "cle": fiche_key(form), "nom": "A" * 121})
+        client.expect(NEW, 422, {"csrf": token, "cle": fiche_key(form), "nom[]": "Valeur mal formée"})
         assert equides(project) == [], "Une demande refusée a créé une ligne."
 
         name, kind, reference = "Écume & Grise", "Poney", "KH-RECETTE"
         _, detail_path = client.expect(NEW, 303, {
-            "csrf": token, "nom": name, "type_equide": kind, "reference_identification": reference,
+            "csrf": token, "cle": fiche_key(form), "nom": name, "type_equide": kind, "reference_identification": reference,
         })
         assert detail_path and re.fullmatch(r"/admin/montures/[1-9][0-9]*", detail_path)
         equide_id = int(detail_path.rsplit("/", 1)[1])
@@ -165,7 +175,7 @@ def check_first_run(project, php, env, username, password):
         assert escape(name) in edit_form and reference in edit_form
         updated_name, updated_reference = "Écume révisée", "KH-RECETTE-2"
         client.expect(edit_path, 303, {
-            "csrf": csrf(edit_form), "nom": updated_name, "type_equide": "",
+            "csrf": csrf(edit_form), "cle": fiche_key(edit_form), "revision": 1, "nom": updated_name, "type_equide": "",
             "reference_identification": updated_reference,
         }, detail_path)
         expected = (equide_id, updated_name, None, updated_reference)

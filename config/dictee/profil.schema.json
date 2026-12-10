@@ -1,0 +1,509 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "enum": [
+        "karukera.operator_booking"
+      ]
+    },
+    "schema_version": {
+      "type": "string",
+      "enum": [
+        "1.0"
+      ]
+    },
+    "version": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 32,
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "project": {
+      "type": "string",
+      "enum": [
+        "karukera"
+      ]
+    },
+    "subprofile": {
+      "type": "string",
+      "enum": [
+        "reservation_accueil",
+        "administration"
+      ]
+    },
+    "language": {
+      "type": "string",
+      "enum": [
+        "fr"
+      ]
+    },
+    "timezone": {
+      "type": "string",
+      "enum": [
+        "America/Guadeloupe"
+      ]
+    },
+    "permission": {
+      "type": "string",
+      "enum": [
+        "saisie_demandes",
+        "selon_domaine"
+      ]
+    },
+    "connector": {
+      "type": "string",
+      "enum": [
+        "demandes",
+        "administration"
+      ]
+    },
+    "catalogue": {
+      "type": "string",
+      "enum": [
+        "demandeActivites"
+      ]
+    },
+    "secret_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "asr.project_token",
+          "asr.ssh_identity"
+        ]
+      },
+      "maxItems": 2
+    },
+    "normalisations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "date_locale",
+          "heure_24h",
+          "kg_decimal",
+          "metres_en_cm"
+        ]
+      },
+      "maxItems": 4
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "bindings": {
+      "type": "object",
+      "properties": {
+        "contact.search": {
+          "type": "object",
+          "properties": {
+            "binding": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "mode": {
+              "type": "string",
+              "enum": [
+                "lecture",
+                "session",
+                "indisponible",
+                "demo_conditionnelle",
+                "exclu"
+              ]
+            },
+            "decisions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 32
+              },
+              "maxItems": 12
+            }
+          },
+          "required": [
+            "binding",
+            "mode",
+            "decisions"
+          ],
+          "additionalProperties": false
+        },
+        "activity.resolve": {
+          "type": "object",
+          "properties": {
+            "binding": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "mode": {
+              "type": "string",
+              "enum": [
+                "lecture",
+                "session",
+                "indisponible",
+                "demo_conditionnelle",
+                "exclu"
+              ]
+            },
+            "decisions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 32
+              },
+              "maxItems": 12
+            }
+          },
+          "required": [
+            "binding",
+            "mode",
+            "decisions"
+          ],
+          "additionalProperties": false
+        },
+        "availability.check": {
+          "type": "object",
+          "properties": {
+            "binding": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "mode": {
+              "type": "string",
+              "enum": [
+                "lecture",
+                "session",
+                "indisponible",
+                "demo_conditionnelle",
+                "exclu"
+              ]
+            },
+            "decisions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 32
+              },
+              "maxItems": 12
+            }
+          },
+          "required": [
+            "binding",
+            "mode",
+            "decisions"
+          ],
+          "additionalProperties": false
+        },
+        "reservation.prepare": {
+          "type": "object",
+          "properties": {
+            "binding": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "mode": {
+              "type": "string",
+              "enum": [
+                "lecture",
+                "session",
+                "indisponible",
+                "demo_conditionnelle",
+                "exclu"
+              ]
+            },
+            "decisions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 32
+              },
+              "maxItems": 12
+            }
+          },
+          "required": [
+            "binding",
+            "mode",
+            "decisions"
+          ],
+          "additionalProperties": false
+        },
+        "participant.complete": {
+          "type": "object",
+          "properties": {
+            "binding": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "mode": {
+              "type": "string",
+              "enum": [
+                "lecture",
+                "session",
+                "indisponible",
+                "demo_conditionnelle",
+                "exclu",
+                "capture_progressive"
+              ]
+            },
+            "decisions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 32
+              },
+              "maxItems": 12
+            }
+          },
+          "required": [
+            "binding",
+            "mode",
+            "decisions"
+          ],
+          "additionalProperties": false
+        },
+        "reservation.create": {
+          "type": "object",
+          "properties": {
+            "binding": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "mode": {
+              "type": "string",
+              "enum": [
+                "lecture",
+                "session",
+                "indisponible",
+                "demo_conditionnelle",
+                "exclu",
+                "capture_progressive"
+              ]
+            },
+            "decisions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 32
+              },
+              "maxItems": 12
+            }
+          },
+          "required": [
+            "binding",
+            "mode",
+            "decisions"
+          ],
+          "additionalProperties": false
+        },
+        "reservation.update": {
+          "type": "object",
+          "properties": {
+            "binding": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "mode": {
+              "type": "string",
+              "enum": [
+                "lecture",
+                "session",
+                "indisponible",
+                "demo_conditionnelle",
+                "exclu"
+              ]
+            },
+            "decisions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 32
+              },
+              "maxItems": 12
+            }
+          },
+          "required": [
+            "binding",
+            "mode",
+            "decisions"
+          ],
+          "additionalProperties": false
+        },
+        "reservation.complete": {
+          "type": "object",
+          "properties": {
+            "binding": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "mode": {
+              "type": "string",
+              "enum": [
+                "lecture",
+                "session",
+                "indisponible",
+                "demo_conditionnelle",
+                "exclu",
+                "capture_progressive"
+              ]
+            },
+            "decisions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 32
+              },
+              "maxItems": 12
+            }
+          },
+          "required": [
+            "binding",
+            "mode",
+            "decisions"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "contact.search",
+        "activity.resolve",
+        "availability.check",
+        "reservation.prepare",
+        "participant.complete",
+        "reservation.create",
+        "reservation.update"
+      ],
+      "additionalProperties": false
+    },
+    "excluded": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "annulation",
+          "paiement",
+          "message",
+          "affectation",
+          "tache",
+          "import",
+          "synchronisation"
+        ]
+      },
+      "maxItems": 12
+    },
+    "activities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "mention": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "mention",
+          "key",
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 16
+    },
+    "creation_verbs": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "string",
+        "enum": [
+          "crée",
+          "créez",
+          "créer",
+          "ajoute",
+          "ajoutez",
+          "ajouter",
+          "enregistre",
+          "enregistrez",
+          "enregistrer",
+          "prends",
+          "prenez",
+          "prendre",
+          "réserve",
+          "réservez",
+          "réserver",
+          "inscris",
+          "inscrivez",
+          "inscrire"
+        ]
+      }
+    },
+    "confirmation": {
+      "type": "string",
+      "enum": [
+        "selection_revision"
+      ]
+    },
+    "domaines": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "equide",
+          "collaborateur",
+          "reservation",
+          "contact",
+          "tache",
+          "seance"
+        ]
+      },
+      "maxItems": 6
+    }
+  },
+  "required": [
+    "id",
+    "schema_version",
+    "version",
+    "project",
+    "subprofile",
+    "language",
+    "timezone",
+    "permission",
+    "connector",
+    "catalogue",
+    "secret_refs",
+    "normalisations",
+    "source",
+    "bindings",
+    "excluded",
+    "activities"
+  ],
+  "additionalProperties": false
+}

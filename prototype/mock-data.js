@@ -1040,7 +1040,8 @@ window.HARAS = {
     {
       "fichier": "04-parcours-client-et-reservations.md",
       "statut": "Parcours V1, exceptions ouvertes",
-      "sha256": "24ec074fc49f4398f9c2de8e8475dec6c21b912b0975f41769a6730a2a01ca83",
+      "sha256": "255540470525396627986d080e39758e8eb996fd62cd5a41bcabeec784ab2654",
+      "sha256_origine_v1": "24ec074fc49f4398f9c2de8e8475dec6c21b912b0975f41769a6730a2a01ca83",
       "pages_sources": [
         1,
         2,
@@ -1119,7 +1120,8 @@ window.HARAS = {
     {
       "fichier": "07-incoherences-et-arbitrages.md",
       "statut": "Quarantaine ouverte",
-      "sha256": "84663478138e5a33e9ef052119ab0bec4d5c96799dd730f65114a39d00f41cd7",
+      "sha256": "73c6f5f193c566907563c8674b5937ffee4415aff03501e5f7dfe27ec5ee19a8",
+      "sha256_origine_v1": "84663478138e5a33e9ef052119ab0bec4d5c96799dd730f65114a39d00f41cd7",
       "pages_sources": [
         1,
         2,

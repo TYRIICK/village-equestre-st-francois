@@ -10,7 +10,7 @@ $pages = [
     'historique' => 'Historique',
 ];
 $statusLabels = COORDINATION_STATUTS;
-$eventLabels = ['creation' => 'Création', 'affectation' => 'Affectation', 'avancement' => 'Avancement'];
+$eventLabels = COORDINATION_EVENEMENTS;
 $values = $data['values'] ?? [];
 $url = static function (string $section, array $query = []): string {
     return '/admin/coordination/' . $section . ($query === [] ? '' : '?' . http_build_query($query));
@@ -66,7 +66,8 @@ $taskList = static function (array $tasks, string $empty) use ($url, $statusLabe
               <span><?= escape($resourceName($task)) ?> · <?= escape($task['collaborateur_nom'] ?? 'Sans responsable') ?></span>
             </div>
             <div class="coordination-row-meta">
-              <span class="coordination-status" data-status="<?= escape($task['statut']) ?>"><?= escape($statusLabels[$task['statut']] ?? $task['statut']) ?></span>
+              <span class="adm-state" data-state="<?= escape($task['statut']) ?>"><?= escape($statusLabels[$task['statut']] ?? $task['statut']) ?></span>
+              <?php if (!empty($task['priorite'])): ?><span>Priorité · <?= escape($task['priorite']) ?></span><?php endif; ?>
               <span><?= escape($displayDate($task['echeance'] ?? null)) ?></span>
             </div>
           </a>
@@ -89,7 +90,9 @@ $signalList = static function (array $signals, string $empty) use ($isAdmin, $ur
           <p class="coordination-text"><?= escape($signal['details'] ?? '') ?></p>
           <?php if ($isAdmin): ?>
             <div class="actions">
-              <a class="btn outline" href="<?= escape(adminContextUrl($url('tache', ['id' => (int) $signal['id']]), $contextUrl)) ?>"><?= empty($signal['nb_taches']) ? 'Créer une tâche' : 'Créer une autre tâche' ?></a>
+              <?php if (empty($signal['ressource_archive_le'])): ?>
+                <a class="btn outline" href="<?= escape(adminContextUrl($url('tache', ['id' => (int) $signal['id']]), $contextUrl)) ?>"><?= empty($signal['nb_taches']) ? 'Créer une tâche' : 'Créer une autre tâche' ?></a>
+              <?php endif; ?>
               <a class="btn outline" href="<?= escape(adminContextUrl(adminResourceUrl($signal['ressource_type'], (int) $signal['ressource_id']), $contextUrl)) ?>">Ouvrir la fiche</a>
             </div>
           <?php endif; ?>
@@ -134,20 +137,14 @@ $title = $pages[$page];
   <link rel="stylesheet" href="/assets/tailwind.css">
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/assets/coordination.css">
+  <?php if ($page === 'tache'): ?><script defer src="/js/reprise-locale.js"></script><?php endif; ?>
+  <?php if ($page === 'equipe'): ?><script src="/js/fiches-progressives.js" defer></script><?php endif; ?>
 </head>
 <body class="bg-sable text-canopee font-sans coordination">
   <a class="skip" href="#contenu">Aller au contenu</a>
-  <header class="mast">
-    <div class="wrap mast-inner">
-      <a class="brand" href="<?= escape($isAdmin ? '/admin' : $url('mon-travail')) ?>">
-        <img class="brand-mark" src="/assets/marque.svg" alt="">
-        <span><b>Le Haras</b><small>SAINT-FRANÇOIS</small></span>
-      </a>
-      <span class="coordination-meta"><?= escape($user['username']) ?></span>
-    </div>
-  </header>
+  <?php require __DIR__ . '/admin-header.php'; ?>
   <?php require __DIR__ . '/admin-navigation.php'; ?>
-  <main id="contenu" class="wrap coordination-main">
+  <main id="contenu" class="wrap coordination-main" <?= $page === 'equipe' ? 'data-fiche-page' : '' ?>>
     <h1><?= escape($title) ?></h1>
     <?php if ($returnUrl !== ''): ?>
       <div class="actions"><a class="btn outline" href="<?= escape($returnUrl) ?>">Revenir à la vue précédente</a></div>
@@ -158,47 +155,34 @@ $title = $pages[$page];
     <?php if ($page === 'aujourd-hui'): ?>
       <?php
       $today = $data['date'] ?? date('Y-m-d');
-      $tasks = $data['taches'] ?? [];
-      $active = array_filter($tasks, static fn (array $task): bool => $task['statut'] !== 'terminee');
-      $pending = array_filter($data['signalements'] ?? [], static fn (array $signal): bool => empty($signal['nb_taches']));
-      $sections = [
-          'retards' => ['Échéances dépassées', array_filter($active, static fn (array $task): bool => $task['echeance'] < $today)],
-          'blocages' => ['Blocages', array_filter($active, static fn (array $task): bool => $task['statut'] === 'bloquee')],
-          'affecter' => ['Sans responsable', array_filter($active, static fn (array $task): bool => empty($task['collaborateur_id']))],
-          'jour' => ['À faire aujourd’hui', array_filter($active, static fn (array $task): bool => $task['echeance'] === $today)],
-          'resultats' => ['Résultats et comptes rendus', array_filter($tasks, static fn (array $task): bool => $task['statut'] === 'terminee' || !empty($task['compte_rendu']))],
-      ];
       $decision = $data['decision'] ?? '';
       ?>
       <p class="coordination-meta"><?= escape($displayDate($today)) ?></p>
+      <?php if ($decision === ''): ?>
+        <section class="paper-panel coordination-panel" aria-labelledby="titre-rendezvous">
+          <div class="coordination-record-head">
+            <h2 id="titre-rendezvous">Demandes du jour</h2>
+            <a class="btn outline" href="/admin/demandes?jour=<?= escape($today) ?>">Ouvrir la préparation du jour</a>
+          </div>
+          <?php if (empty($data['demandes_jour'])): ?><p class="plain-empty">Aucune demande à cette date.</p><?php endif; ?>
+          <ul class="coordination-list">
+            <?php foreach ($data['demandes_jour'] ?? [] as $rdv): ?>
+              <li><a class="coordination-row" href="/admin/demandes/fiche?id=<?= (int) $rdv['id'] ?>&amp;jour=<?= escape($today) ?>">
+                <span><strong>Demande n° <?= (int) $rdv['id'] ?></strong> · <?= escape($rdv['contact_nom'] ?? 'Contact à renseigner') ?></span>
+                <span class="adm-state"><?= $rdv['heure_souhaitee'] ? 'Horaire souhaité · ' . escape($rdv['heure_souhaitee']) : 'Horaire à renseigner' ?></span>
+              </a></li>
+            <?php endforeach; ?>
+          </ul>
+        </section>
+      <?php endif; ?>
       <div class="actions">
         <a class="btn solid" href="<?= escape(adminContextUrl($url('signalement'), $contextUrl)) ?>">Signaler un fait</a>
         <a class="btn outline" href="<?= escape(adminContextUrl($url('agenda'), $contextUrl)) ?>">Voir l’agenda</a>
         <a class="btn outline" href="<?= escape(adminContextUrl('/admin/vue-haras', $contextUrl)) ?>">Vue du haras</a>
       </div>
-      <nav class="actions" aria-label="Filtrer les décisions du jour">
-        <?php foreach (['' => ['Tout afficher', null], 'signalements' => ['Signalements à traiter', $pending], ...$sections] as $filter => [$label, $items]): ?>
-          <a class="btn <?= $decision === $filter ? 'solid' : 'outline' ?>"
-            <?= $decision === $filter ? 'aria-current="page"' : '' ?>
-            href="<?= escape($url('aujourd-hui', $filter === '' ? [] : ['decision' => $filter])) ?>"><?= escape($label) ?><?= $items === null ? '' : ' · ' . count($items) ?></a>
-        <?php endforeach; ?>
-      </nav>
-      <?php if ($decision === '' || $decision === 'signalements'): ?>
-      <section class="paper-panel coordination-panel" aria-labelledby="signals-today">
-        <div class="coordination-record-head">
-          <h2 id="signals-today">Signalements à traiter</h2>
-        </div>
-        <?php $signalList($pending, 'Aucun signalement en attente de tâche.'); ?>
-      </section>
-      <?php endif; ?>
+      <?php $queue = $data['travail'] ?? []; $todayView = true; $workContext = $contextUrl;
+      require __DIR__ . '/admin-travail.php'; ?>
       <div class="coordination-grid">
-        <?php foreach ($sections as $filter => [$sectionTitle, $items]): ?>
-          <?php if ($decision !== '' && $decision !== $filter) continue; ?>
-          <section class="paper-panel coordination-panel">
-            <h2><?= escape($sectionTitle) ?></h2>
-            <?php $taskList($items, 'Aucune tâche dans cette rubrique.'); ?>
-          </section>
-        <?php endforeach; ?>
         <?php if ($decision === '' && array_key_exists('collaborateurs', $data)): ?>
           <section class="paper-panel coordination-panel">
             <h2>Équipe</h2>
@@ -234,6 +218,15 @@ $title = $pages[$page];
         <?php endif; ?>
       </div>
 
+      <?php if ($decision === ''): ?>
+        <section class="paper-panel coordination-panel">
+          <h2>Préparation des tâches</h2>
+          <a class="btn outline" href="<?= escape($url('tache')) ?>">Saisir une tâche</a>
+          <?php if (!empty($data['taches_archivees'])): ?><details><summary>Tâches archivées (<?= count($data['taches_archivees']) ?>)</summary>
+            <ul><?php foreach ($data['taches_archivees'] as $entry): ?><li><a href="<?= escape($url('tache', ['suivi' => $entry['id']])) ?>"><?= escape($entry['titre'] ?? 'Tâche n° ' . $entry['id']) ?></a></li><?php endforeach; ?></ul>
+          </details><?php endif; ?>
+        </section>
+      <?php endif; ?>
     <?php elseif ($page === 'mon-travail' || $page === 'agenda'): ?>
       <section class="paper-panel coordination-panel">
           <form method="get" action="<?= escape($url($page)) ?>" class="coordination-filter form-grid">
@@ -273,16 +266,27 @@ $title = $pages[$page];
       <?php $people = $data['collaborateurs'] ?? []; ?>
       <section class="paper-panel coordination-panel">
         <h2>Fiches et répartition du travail</h2>
+        <p><a class="btn outline" href="<?= ($_GET['archives'] ?? '') === '1' ? $url('equipe') : $url('equipe', ['archives'=>1]) ?>"><?= ($_GET['archives'] ?? '') === '1' ? 'Voir l’équipe active' : 'Voir les archives' ?></a></p>
         <?php if ($people === []): ?><p class="plain-empty">Ajoutez une fiche pour affecter du travail ou créer un accès.</p><?php endif; ?>
         <ul class="coordination-list">
           <?php foreach ($people as $person): ?>
             <li class="box coordination-record">
               <div class="coordination-record-head">
                 <strong><?= escape($person['nom']) ?></strong>
+                <span class="adm-badge" data-tone="<?= escape(ficheTonalite($person)) ?>"><?= escape(ficheEtat($person)) ?></span>
                 <span class="coordination-meta"><?= escape($person['fonction'] ?? '') ?></span>
               </div>
               <?php if (!empty($person['responsabilites'])): ?><p class="coordination-text"><?= escape($person['responsabilites']) ?></p><?php endif; ?>
               <p>Accès <?= escape($person['username'] ?? 'Non lié') ?></p>
+              <?php if (!empty($person['actif']) && $person['archive_le'] === null): ?>
+                <form method="post" action="<?= escape($postUrl($url('equipe'))) ?>">
+                  <?php $formFields('saisie_demandes'); ?>
+                  <input type="hidden" name="collaborateur_id" value="<?= (int) $person['id'] ?>">
+                  <input type="hidden" name="autoriser" value="<?= $person['saisie_demandes'] ? '0' : '1' ?>">
+                  <p><?= $person['saisie_demandes'] ? 'Accueil · lecture et correction de toutes les demandes.' : 'Consultation des demandes attribuées à ce compte.' ?></p>
+                  <button class="btn outline" type="submit"><?= $person['saisie_demandes'] ? 'Retirer' : 'Accorder' ?> la saisie des demandes<span class="sr-only"> à <?= escape($person['nom']) ?></span></button>
+                </form>
+              <?php endif; ?>
               <p><?= (int) $person['nb_taches_ouvertes'] ?> tâche(s) ouverte(s)</p>
               <div class="actions"><a class="btn outline" href="<?= escape(adminContextUrl($url('collaborateur', ['id' => $person['id']]), $contextUrl)) ?>">Ouvrir la fiche</a></div>
             </li>
@@ -292,17 +296,19 @@ $title = $pages[$page];
       <div class="coordination-grid">
         <section class="paper-panel coordination-panel">
           <h2>Ajouter un collaborateur</h2>
-          <form method="post" action="<?= escape($postUrl($url('equipe'))) ?>" class="coordination-form form-grid">
+          <form method="post" action="<?= escape($url('equipe')) ?>" class="coordination-form form-grid" data-fiche-form>
             <?php $formFields('collaborateur'); ?>
-            <label>Nom <input name="nom" value="<?= escape($field('nom')) ?>" required></label>
+            <input type="hidden" name="ouvrir_fiche" value="1">
+            <label>Nom <input name="nom" value="<?= escape($field('nom')) ?>" maxlength="120"></label>
             <label>Fonction <input name="fonction" value="<?= escape($field('fonction')) ?>"></label>
             <label class="span-all">Responsabilités <textarea name="responsabilites" rows="3"><?= escape($field('responsabilites')) ?></textarea></label>
             <div class="actions span-all"><button class="btn solid" type="submit">Créer la fiche</button></div>
+            <p data-fiche-status role="status"></p>
           </form>
         </section>
         <section class="paper-panel coordination-panel" id="creer-acces">
           <h2>Créer un accès de développement</h2>
-          <?php $withoutAccount = array_filter($people, static fn (array $person): bool => empty($person['username'])); ?>
+          <?php $withoutAccount = array_filter($people, static fn (array $person): bool => empty($person['username']) && $person['archive_le'] === null); ?>
           <?php if ($withoutAccount === []): ?>
             <p class="plain-empty">Les accès se créent depuis une fiche de collaborateur sans compte.</p>
           <?php else: ?>
@@ -385,7 +391,9 @@ $title = $pages[$page];
 
     <?php elseif ($page === 'tache'): ?>
       <?php $task = $data['tache'] ?? null; $signal = $data['signalement'] ?? null; ?>
-      <?php if ($task === null && $signal !== null): ?>
+      <?php if ($isAdmin && (!empty($data['nouvelle_capture']) || ($task && $task['preparation'] !== 'planifiee'))): ?>
+        <?php require __DIR__ . '/tache-preparation.php'; ?>
+      <?php elseif ($task === null && $signal !== null): ?>
         <?php if ($isAdmin): ?>
           <section class="paper-panel coordination-panel">
             <h2>Créer une tâche</h2>
@@ -428,7 +436,7 @@ $title = $pages[$page];
           <?php if (!empty($task['compte_rendu'])): ?><h3>Compte rendu</h3><p class="coordination-text"><?= escape($task['compte_rendu']) ?></p><?php endif; ?>
           <?php if ($isAdmin): ?>
             <div class="actions">
-              <a class="btn outline" href="<?= escape(adminContextUrl(adminResourceUrl($task['ressource_type'], (int) $task['ressource_id']), $contextUrl)) ?>"><?= $task['zone_id'] === null ? 'Ouvrir la fiche de la ressource' : 'Ouvrir le lieu sur le plan' ?></a>
+              <?php if ($task['ressource_id'] !== null): ?><a class="btn outline" href="<?= escape(adminContextUrl(adminResourceUrl($task['ressource_type'], (int) $task['ressource_id']), $contextUrl)) ?>"><?= $task['zone_id'] === null ? 'Ouvrir la fiche de la ressource' : 'Ouvrir le lieu sur le plan' ?></a><?php endif; ?>
               <?php if ($task['collaborateur_id'] !== null): ?>
                 <a class="btn outline" href="<?= escape(adminContextUrl($url('collaborateur', ['id' => $task['collaborateur_id']]), $contextUrl)) ?>">Ouvrir la fiche du responsable</a>
               <?php endif; ?>
