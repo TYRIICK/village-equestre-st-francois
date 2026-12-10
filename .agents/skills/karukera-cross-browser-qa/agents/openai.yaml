@@ -1,0 +1,4 @@
+interface:
+  display_name: "Recette navigateurs Karukera"
+  short_description: "Comparer les parcours mobiles et bureau sur données fictives"
+  default_prompt: "Utilise $karukera-cross-browser-qa pour vérifier ce parcours sur les navigateurs disponibles."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Expérience client Karukera"
+  short_description: "Préserver l’identité du carnet et le retour aux offres"
+  default_prompt: "Utilise $karukera-premium-client-experience pour vérifier cette évolution du carnet."

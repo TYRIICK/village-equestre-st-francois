@@ -1,0 +1,322 @@
+#project-followup {
+  margin-block: 18px;
+  padding: clamp(14px, 2.2vw, 26px);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  scroll-margin-top: 12px;
+}
+
+.followup-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin-bottom: 17px;
+}
+
+.followup-header h2 {
+  margin: 0 0 5px;
+  font: 500 clamp(23px, 2.45vw, 31px)/1.16 var(--display);
+  letter-spacing: -.025em;
+}
+
+.followup-header p, .followup-hint, .followup-record-meta,
+.followup-register-heading p, .followup-empty {
+  color: var(--muted);
+}
+
+.followup-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.followup-actions button {
+  min-height: 44px;
+  white-space: normal;
+}
+
+.followup-transfer button {
+  min-height: 40px;
+  font-size: 13px;
+}
+
+.followup-layout {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  align-items: start;
+  gap: 14px;
+}
+
+.followup-editor, .followup-register {
+  min-width: 0;
+  padding: clamp(12px, 1.6vw, 19px);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.followup-editor {
+  background: #f3f7ef;
+}
+
+.followup-editor h3, .followup-register h3 {
+  margin: 0 0 11px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.followup-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 11px;
+}
+
+.followup-field {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  gap: 4px;
+}
+
+#project-followup label {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+#project-followup select, #project-followup input:not([type="file"]), #project-followup textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 7px 8px;
+  border: 1px solid #bdcebf;
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 14px/1.35 var(--body);
+}
+
+#project-followup textarea {
+  min-height: 71px;
+  resize: vertical;
+}
+
+#project-followup select:disabled, #project-followup input:disabled {
+  background: #eaf0e7;
+  color: var(--muted);
+}
+
+#project-followup select:focus-visible, #project-followup input:focus-visible,
+#project-followup textarea:focus-visible {
+  outline-offset: 2px;
+}
+
+.followup-editor > [data-followup="geometry-controls"],
+.followup-editor > [data-followup="metadata"] {
+  display: grid;
+  gap: 9px;
+  margin-top: 11px;
+}
+
+.followup-hint {
+  margin-top: 5px;
+  font-size: 12px;
+}
+
+.followup-editor-actions {
+  margin-top: 13px;
+}
+
+.followup-drawing-message, .followup-geometry {
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--sage);
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.followup-drawing-message {
+  margin-top: 10px;
+}
+
+.followup-register-heading, .followup-record-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 3px 9px;
+}
+
+.followup-register-heading {
+  margin-bottom: 11px;
+}
+
+.followup-register-heading h3 {
+  margin-bottom: 0;
+}
+
+.followup-register-heading p {
+  font-size: 13px;
+}
+
+.followup-empty {
+  margin: 12px 0 0;
+  padding: 13px;
+  border: 1px dashed #c6d6c6;
+  border-radius: 8px;
+  background: #fbfcf8;
+  font-size: 13px;
+}
+
+.followup-list {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.followup-list:empty {
+  margin: 0;
+}
+
+.followup-record {
+  min-width: 0;
+  padding: 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fbfcf8;
+  overflow-wrap: anywhere;
+}
+
+.followup-record h4 {
+  min-width: 0;
+  margin: 0;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.25;
+}
+
+#project-followup select.followup-state {
+  width: auto;
+  min-height: 34px;
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: var(--state-background, #ecefea);
+  color: var(--state-color, #384b40);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+[data-status="todo"] { --status-color: var(--status-todo); }
+[data-status="doing"] { --status-color: var(--status-doing); }
+[data-status="approved"] { --status-color: var(--status-approved); }
+[data-status="done"] { --status-color: var(--status-done); }
+
+.followup-state[data-status] {
+  --state-background: color-mix(in srgb, var(--status-color) 15%, #fcfcf6);
+  --state-color: color-mix(in srgb, var(--status-color) 52%, #152b23);
+}
+
+.followup-record-meta {
+  margin-top: 3px;
+  font-size: 12px;
+}
+
+.followup-record-notes {
+  margin: 5px 0 0;
+  white-space: pre-wrap;
+  font-size: 13px;
+}
+
+.followup-record-actions {
+  gap: 5px;
+  margin-top: 7px;
+}
+
+.followup-record-actions button, .followup-confirm-removal button {
+  min-height: 38px;
+  padding: 5px 9px;
+  font-size: 12px;
+}
+
+.followup-actions .followup-remove {
+  color: #753b2b;
+}
+
+.followup-confirm-removal {
+  display: grid;
+  gap: 7px;
+  margin-top: 8px;
+  padding: 8px;
+  border: 1px solid #e6cdc0;
+  border-radius: 7px;
+  background: #faf0e9;
+  color: #6a3326;
+  font-size: 13px;
+}
+
+.followup-danger {
+  border: 1px solid #8a4333;
+  border-radius: 7px;
+  background: #8a4333;
+  color: #fffefa;
+  font-weight: 700;
+}
+
+.followup-danger:hover {
+  background: #733628;
+}
+
+.followup-message:not(:empty), .followup-storage {
+  margin: 0 0 11px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  background: #e9f1e7;
+  color: #2b503d;
+  font-size: 13px;
+}
+
+.followup-message[data-error="true"]:not(:empty), .followup-storage {
+  background: #f8eddf;
+  color: #684021;
+}
+
+@media (max-width: 760px) {
+  #project-followup {
+    margin-block: 12px;
+    border-radius: 11px;
+  }
+
+  .followup-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .followup-transfer button, .followup-record-actions button, .followup-confirm-removal button {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 430px) {
+  .followup-header {
+    gap: 9px;
+  }
+
+  .followup-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .followup-transfer {
+    width: 100%;
+  }
+
+  .followup-transfer button {
+    flex: 1 1 120px;
+  }
+}

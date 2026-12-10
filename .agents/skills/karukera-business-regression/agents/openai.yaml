@@ -1,0 +1,3 @@
+interface:
+  display_name: "Régression des parcours métier"
+  short_description: "Comparer deux versions sur des dossiers fictifs"

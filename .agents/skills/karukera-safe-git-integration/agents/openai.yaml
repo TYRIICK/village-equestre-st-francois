@@ -1,0 +1,3 @@
+interface:
+  display_name: "Sauvegarde avant fusion"
+  short_description: "Reconstituer l’index et le travail avant une fusion"

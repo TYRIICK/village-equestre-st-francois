@@ -204,8 +204,8 @@ $title = $pages[$page];
               </ul>
             <?php endif; ?>
             <div class="actions">
-              <a class="btn outline" href="<?= escape($url('equipe')) ?>">Voir l’équipe</a>
-              <a class="btn outline" href="<?= escape($url('agenda')) ?>">Voir les prochaines échéances</a>
+              <a class="btn outline" href="<?= escape(adminContextUrl($url('equipe'), $contextUrl)) ?>">Voir l’équipe</a>
+              <a class="btn outline" href="<?= escape(adminContextUrl($url('agenda'), $contextUrl)) ?>">Voir les prochaines échéances</a>
             </div>
           </section>
         <?php endif; ?>

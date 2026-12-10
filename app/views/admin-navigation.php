@@ -7,12 +7,17 @@ if ($navigationRole !== LOCAL_ROLE && $navigationRole !== TEAM_ROLE) {
 $navigationAdmin = $navigationRole === LOCAL_ROLE;
 $navigationVoice = $navigationAdmin || !empty(($user ?? $GLOBALS['user'] ?? [])['saisie_demandes']);
 $navigationPath = explode('?', $_SERVER['REQUEST_URI'] ?? '', 2)[0];
+$taskOrigin = parse_url(adminReturnUrl($_GET['retour'] ?? null, ''), PHP_URL_PATH);
+$historyResource = is_string($_GET['ressource'] ?? null) ? $_GET['ressource'] : '';
 $navigationLocation = match (true) {
     str_starts_with($navigationPath, '/admin/demandes/') => '/admin/demandes',
     str_starts_with($navigationPath, '/admin/montures/') => '/admin/montures',
     $navigationPath === '/admin/coordination/collaborateur' => '/admin/coordination/equipe',
     $navigationPath === '/admin/coordination/equipement' => '/admin/coordination/equipements',
-    !$navigationAdmin && $navigationPath === '/admin/coordination/tache' => '/admin/coordination/mon-travail',
+    $navigationPath === '/admin/coordination/historique' && str_starts_with($historyResource, 'equide:') => '/admin/montures',
+    $navigationPath === '/admin/coordination/historique' => '/admin/coordination/equipements',
+    $navigationPath === '/admin/coordination/tache' && $taskOrigin === '/admin/coordination/agenda' => $taskOrigin,
+    $navigationPath === '/admin/coordination/tache' => $navigationAdmin ? '/admin/coordination/aujourd-hui' : '/admin/coordination/mon-travail',
     default => $navigationPath,
 };
 $navigationWork = [
@@ -23,6 +28,7 @@ $navigationWork = [
     '/admin/coordination/signalement' => 'Signaler',
 ];
 $navigationResources = [
+    '/admin/visite-aurum' => 'Suivi AURUM 3D',
     '/admin/seances' => 'Séances en préparation',
     '/admin/vue-haras' => 'Vue du haras',
     '/admin/montures' => 'Chevaux et poneys',
@@ -47,7 +53,13 @@ $renderNavigationLinks = static function (array $links) use ($navigationPath, $n
     }
 };
 ?>
+<link rel="stylesheet" href="/assets/navigation-admin.css">
 <nav class="wrap admin-navigation admin-tools-nav" aria-label="<?= $navigationAdmin ? 'Session administrateur' : 'Session collaborateur' ?>">
+  <details class="admin-navigation-menu" data-admin-menu>
+    <summary class="admin-navigation-summary">Menu de travail
+      <span class="admin-navigation-location"><?= escape(($navigationWork + $navigationResources + $navigationDemos)[$navigationLocation] ?? ($navigationPath === '/admin' ? 'Tableau de bord' : '')) ?></span>
+    </summary>
+    <div class="admin-navigation-panel">
   <ul class="admin-navigation-links" aria-label="Travail et coordination">
     <?php $renderNavigationLinks($navigationAdmin ? [
         '/admin' => 'Tableau de bord', '/admin/coordination/aujourd-hui' => 'Aujourd’hui', '/admin/demandes' => 'Agenda des demandes',
@@ -70,5 +82,8 @@ $renderNavigationLinks = static function (array $links) use ($navigationPath, $n
     <input type="hidden" name="csrf" value="<?= escape(csrfToken()) ?>">
     <button class="btn outline" type="submit">Se déconnecter</button>
   </form>
+    </div>
+  </details>
 </nav>
+<script src="/js/navigation-admin.js" defer></script>
 <?php if ($navigationVoice) require __DIR__ . '/dictee-panneau.php'; ?>

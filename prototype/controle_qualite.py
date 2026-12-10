@@ -162,7 +162,8 @@ class Browser:
                 v=msg["params"]["exceptionDetails"];self.errors.append(v.get("exception",{}).get("description",v["text"]))
             if msg.get("method")=="Log.entryAdded":
                 v=msg["params"]["entry"]
-                if v.get("level")=="error" and v.get("source")=="network":self.errors.append(v.get("text","Ressource absente"))
+                if v.get("level")=="error" and v.get("source")=="network":
+                    self.errors.append(v.get("text","Ressource absente") + " " + v.get("url","").split("?")[0])
             if msg.get("id")==current:
                 if "error" in msg:raise RuntimeError((cmd,msg["error"]))
                 return msg.get("result",{})

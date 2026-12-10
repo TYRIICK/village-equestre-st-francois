@@ -1,0 +1,3 @@
+interface:
+  display_name: "Intégrité SQLite du haras"
+  short_description: "Vérifier une copie transactionnelle et sa restauration"

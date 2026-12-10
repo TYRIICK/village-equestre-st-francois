@@ -4,6 +4,7 @@ $newEquideUrl = $registryUrl . '/nouvelle';
 $equideUrl = isset($equide['id']) ? $registryUrl . '/' . (int) $equide['id'] : null;
 $returnUrl = adminReturnUrl($_GET['retour'] ?? null, '');
 $contextUrl = adminReturnUrl($_SERVER['REQUEST_URI'] ?? null, $equideUrl ?? $registryUrl);
+$registryContext = $returnUrl !== '' ? $contextUrl : '';
 $fieldGroups = [
     'Identité' => ['nom','type_equide','reference_identification'],
     'Âge et poids' => ['date_naissance','age_declare','age_precision','age_reference','poids_kg','poids_reference'],
@@ -38,7 +39,7 @@ $labels = registreChamps('equide');
 
       <?php if ($view === 'list'): ?>
         <div class="actions">
-          <a class="btn solid" href="<?= escape($newEquideUrl) ?>">Ajouter une monture</a>
+          <a class="btn solid" href="<?= escape(adminContextUrl($newEquideUrl, $registryContext)) ?>">Ajouter une monture</a>
           <a class="btn outline" href="<?= ($_GET['archives'] ?? '') === '1' ? $registryUrl : $registryUrl . '?archives=1' ?>"><?= ($_GET['archives'] ?? '') === '1' ? 'Voir le registre actif' : 'Voir les archives' ?></a>
         </div>
         <?php if ($equides === []): ?>
@@ -47,7 +48,7 @@ $labels = registreChamps('equide');
           <ul class="role-grid" aria-label="Liste des montures" style="margin-top: 1rem">
             <?php foreach ($equides as $item): ?>
               <li>
-                <a class="role-card canopy" href="<?= escape($registryUrl . '/' . (int) $item['id']) ?>" style="height: 100%; padding-top: 1rem">
+                <a class="role-card canopy" href="<?= escape(adminContextUrl($registryUrl . '/' . (int) $item['id'], $registryContext)) ?>" style="height: 100%; padding-top: 1rem">
                   <h3><?= escape($item['nom']) ?></h3>
                   <p><span class="adm-badge" data-tone="<?= escape(ficheTonalite($item)) ?>"><?= escape(ficheEtat($item)) ?></span></p>
                   <span class="role-go">Consulter la fiche</span>

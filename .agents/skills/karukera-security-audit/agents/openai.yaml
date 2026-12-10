@@ -1,0 +1,3 @@
+interface:
+  display_name: "Protections du serveur Karukera"
+  short_description: "Vérifier rôles, cookies et ressources servies par PHP"

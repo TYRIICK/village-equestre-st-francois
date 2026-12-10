@@ -41,6 +41,8 @@ READ = r"""(() => {
         .reduce((sum, entry) => sum + entry.encodedBodySize, 0);
     return {
         fcp_ms: performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? null,
+        reponse_ms: navigation.responseStart - navigation.requestStart,
+        scripts_ms: entries.filter(e => e.initiatorType === 'script').reduce((n,e) => n + e.duration, 0),
         lcp_ms: window.clientMetrics.lcp,
         cls: window.clientMetrics.cls,
         requetes: entries.length + 1,
@@ -81,6 +83,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--revision", help="Mesure une copie Git, sinon le dossier actuel.")
     parser.add_argument("--rapport", type=Path, required=True)
+    parser.add_argument("--titres", type=Path, help="Bundle front-titres.js à inclure dans la copie mesurée.")
     parser.add_argument("--essais", type=int, default=3, choices=range(2, 8))
     parser.add_argument("--pages", nargs="+", choices=PAGES, default=("accueil", "activite", "famille", "groupe"))
     args = parser.parse_args()
@@ -95,6 +98,10 @@ def main():
     with TemporaryDirectory(prefix="karukera-mesures-") as folder:
         project = Path(folder)
         prepare(project, args.revision)
+        if args.titres:
+            target = project / ".local/aurum"
+            target.mkdir()
+            shutil.copyfile(args.titres, target / "front-titres.js")
         with helpers["serve"](project, php, env) as base, subprocess.Popen([
             os.environ["CHROME_EXECUTABLE"], "--headless", "--disable-gpu",
             "--remote-debugging-port=0", f"--user-data-dir={profile}", "about:blank",

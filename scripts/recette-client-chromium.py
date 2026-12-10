@@ -34,24 +34,39 @@ def goto(browser, path):
     previous = browser.js("performance.timeOrigin")
     target = browser.base + path.lstrip("/")
     browser.call("Page.navigate", {"url": target})
-    browser.until(f"location.href==={json.dumps(target)} && performance.timeOrigin>{previous} && document.readyState==='complete'")
+    try:
+        browser.until(f"location.href==={json.dumps(target)} && performance.timeOrigin>{previous} && document.readyState==='complete'")
+    except AssertionError:
+        raise AssertionError(f"Navigation incomplète sur {urlsplit(path).path}.") from None
 
 
 def keyboard(browser, key, code):
     for event in ("keyDown", "keyUp"):
-        browser.call("Input.dispatchKeyEvent", {"type": event, "key": key, "code": key, "windowsVirtualKeyCode": code})
+        params = {"type": event, "key": key, "code": key, "windowsVirtualKeyCode": code}
+        if event == "keyDown" and key == "Enter":
+            params["text"] = "\r"
+        browser.call("Input.dispatchKeyEvent", params)
 
 
 def point(browser, selector, touch=False):
     hit = browser.js(f"""(async () => {{
         const n = document.querySelector({json.dumps(selector)});
-        n.scrollIntoView({{block: 'center', behavior: 'instant'}});
-        await new Promise(requestAnimationFrame);
-        const bounds = n.getBoundingClientRect();
-        const x = bounds.x + bounds.width / 2, y = bounds.y + bounds.height / 2;
-        const target = document.elementFromPoint(x, y);
-        const animations = document.getAnimations().map(anim => anim.animationName);
-        return {{x, y, clickable: target && n.contains(target), hit: target?.outerHTML.slice(0, 140), animations}};
+        await document.fonts.ready;
+        const deadline = performance.now() + 1800;
+        let hit;
+        do {{
+            n.scrollIntoView({{block: 'center', behavior: 'instant'}});
+            await new Promise(requestAnimationFrame);
+            const first = n.getBoundingClientRect();
+            await new Promise(requestAnimationFrame);
+            const bounds = n.getBoundingClientRect();
+            const x = bounds.x + bounds.width / 2, y = bounds.y + bounds.height / 2;
+            const target = document.elementFromPoint(x, y);
+            hit = {{x, y, clickable: target && n.contains(target) && Math.abs(first.y-bounds.y)<1,
+                    hit: target?.tagName, classes: target?.className}};
+            if (hit.clickable) break;
+        }} while (performance.now() < deadline);
+        return hit;
     }})()""", True)
     assert hit["clickable"], (selector, hit)
     x, y = hit["x"], hit["y"]
@@ -144,8 +159,11 @@ def carnet_navigation(browser, project, report, axe_source):
     browser.check("document.querySelector('[data-carnet-image-message]').hidden", "visuel rétabli après une nouvelle sélection")
 
     goto(browser, "/")
-    point(browser, ".client-nav a[href='/client-vitrine.html?public=groupe']", touch=True)
-    browser.until("location.pathname==='/client-vitrine.html' && location.search==='?public=groupe' && document.readyState==='complete'")
+    point(browser, ".carnet-menu-trigger", touch=True)
+    point(browser, ".client-nav a[href='/client-vitrine.html']", touch=True)
+    browser.until("location.pathname==='/client-vitrine.html' && !!document.querySelector('.client-filters')")
+    point(browser, ".client-filters a[href*='public=groupe']", touch=True)
+    browser.until("location.search==='?public=groupe' && !!document.querySelector('[data-carnet-choice=ti]')")
     browser.check("document.querySelectorAll('[data-carnet-choice]').length===3", "navigation tactile vers le catalogue groupe")
     goto(browser, FILTERED)
     selection_matches(browser, "lekol")
@@ -215,7 +233,7 @@ def carnet_contrast(browser):
         const section = getComputedStyle(document.querySelector('.carnet-pause'));
         const text = [...document.querySelectorAll('.carnet-pause-media figcaption, .carnet-pause-copy :is(p,h2,em)')]
             .map(node => getComputedStyle(node).color);
-        const link = document.querySelector('.carnet-hero-copy a[href="#activites"]');
+        const link = document.querySelector('.carnet-opening .carnet-hero-copy a[href="/activites"]');
         return [section.backgroundColor, section.backgroundImage, text,
             getComputedStyle(link).backgroundColor, getComputedStyle(link.querySelector('span')).color];
     })()""")
@@ -231,6 +249,87 @@ def carnet_contrast(browser):
     arrow_ratio = contrast_ratio(css_rgb(arrow)[0], css_rgb(button)[0])
     assert gradient_ratio >= 4.5 and arrow_ratio >= 4.5, (gradient_ratio, arrow_ratio)
     return gradient_ratio, arrow_ratio
+
+
+def all_offer_roundtrips(browser, date):
+    family_form, group_form = "/client-reservation.html", "/client-groupes.html"
+    cases = (
+        ("chimen", "/la-rencontre", "&depuis=rencontre", "/la-rencontre#preparer-la-visite", family_form,
+         {"cavaliers": "6", "meneurs": "2", "visiteurs": "4"}),
+        ("balad", "/?apercu=balad#activites", "&depuis=accueil", "/?apercu=balad#activite-balad", family_form,
+         {"cavaliers": "3", "moment": "fin-journee", "aisance": "au-pas"}),
+        ("ti", "/activites", "&depuis=activites", "/activites#offre-ti", group_form,
+         {"enfants": "7", "tranche_age": "4-12"}),
+        ("lekol", "/groupes", "&depuis=groupes", "/groupes#offre-lekol", group_form,
+         {"enfants": "16", "accompagnateurs": "3", "type_groupe": "centre-loisirs", "moment": "apres-midi"}),
+        ("seminaire", CATALOGUE + "?public=groupe&apercu=seminaire#activites", "&public=groupe",
+         CATALOGUE + "?public=groupe&apercu=seminaire#activite-seminaire", group_form,
+         {"participants": "11", "non_montants": "4", "type_organisation": "association", "objectifs": "Rencontre fictive."}),
+    )
+    for width, height, native in ((1440, 960, False), (390, 844, True)):
+        browser.call("Emulation.setDeviceMetricsOverride", {"width": width, "height": height, "deviceScaleFactor": 1, "mobile": native})
+        browser.call("Network.setCacheDisabled", {"cacheDisabled": True})
+        browser.call("Network.setBlockedURLs", {"urls": ["*/js/*"] if native else []})
+        try:
+            for code, entry, context, back, form, fields in cases:
+                page = f"{CATALOGUE}?activite={code}{context}"
+                target = f"{form}?produit={code}{context}"
+                goto(browser, entry)
+                point(browser, f'main a[href="{page}"]', touch=native)
+                browser.until("!!document.querySelector('#titre-fiche')")
+                point(browser, f'main a[href="{target}"]', touch=native)
+                browser.until("!!document.querySelector('form[data-client-pending]') && document.readyState==='complete'")
+                if native:
+                    browser.check("document.querySelector('[data-client-status]').hidden", f"formulaire natif de {code}")
+                else:
+                    browser.until("!document.querySelector('[data-client-status]').hidden")
+                values = {"date": date, **fields}
+                for name, value in values.items():
+                    selector = "#client-" + name
+                    is_select = browser.js(f"document.querySelector({json.dumps(selector)}).tagName === 'SELECT'")
+                    browser.set(selector, value, "change" if is_select else "input")
+                if not native:
+                    # Les choix structurés reviennent après rechargement. Le texte libre reste hors du stockage du navigateur.
+                    other = browser.js("document.querySelector('.parcours-guide nav a:not([aria-current])').getAttribute('href')")
+                    point(browser, '.parcours-guide nav a:not([aria-current])')
+                    browser.until(f"location.pathname + location.search==={json.dumps(other)} && document.readyState==='complete'")
+                    previous_product = f'.parcours-guide nav a[href="{target}"]'
+                    point(browser, previous_product)
+                    browser.until(f"location.pathname + location.search==={json.dumps(target)} && document.readyState==='complete'")
+                    goto(browser, target)
+                    for name, value in fields.items():
+                        if name == "objectifs":
+                            browser.check("document.querySelector('#client-objectifs').value===''", "texte libre hors du brouillon automatique")
+                            browser.set("#client-objectifs", value)
+                        else:
+                            browser.check(f"document.querySelector('#client-{name}').value==={json.dumps(value)}", f"reprise de {code} après rechargement")
+                point(browser, 'form button[type="submit"]', touch=native)
+                browser.until("!!document.querySelector('[data-client-draft-clear]')")
+                browser.check(f"document.querySelector('[data-client-draft-clear]').dataset.clientDraftClear==={json.dumps(code)}", f"récapitulatif de {code} à {width} px")
+                browser.check("!document.querySelector('.demarche-photo')", "photo hors du récapitulatif imprimable")
+                reviewed = browser.js("document.querySelector('.client-review dl').textContent")
+                stamp = browser.js("performance.timeOrigin")
+                browser.call("Page.reload")
+                browser.until(f"performance.timeOrigin>{stamp} && !!document.querySelector('.client-review dl') && document.readyState==='complete'")
+                assert browser.js("document.querySelector('.client-review dl').textContent") == reviewed
+                point(browser, '.client-review a[href*="modifier=1"]', touch=native)
+                browser.until("!!document.querySelector('form[data-client-pending]')")
+                for name, value in values.items():
+                    browser.check(f"document.querySelector('#client-{name}').value==={json.dumps(value)}", f"{code} : valeur reprise à la modification")
+                point(browser, 'form .client-actions a', touch=native)
+                try:
+                    browser.until("!!document.querySelector('.client-review')")
+                except AssertionError as error:
+                    state = browser.js("({chemin: location.pathname, titre: document.title, action: document.activeElement?.textContent?.trim().slice(0,80)})")
+                    raise AssertionError(f"Retour au récapitulatif de {code}, largeur {width} : {state}") from error
+                point(browser, f'.client-review a[href="{page}"]', touch=native)
+                browser.until("!!document.querySelector('#titre-fiche')")
+                point(browser, f'.client-breadcrumbs a[href="{back}"]', touch=native)
+                browser.until("!!location.hash && !!document.getElementById(location.hash.slice(1))")
+                browser.check(f"location.pathname + location.search + location.hash==={json.dumps(back)}", f"retour au point de départ de {code}")
+        finally:
+            browser.call("Network.setBlockedURLs", {"urls": []})
+            browser.call("Network.setCacheDisabled", {"cacheDisabled": False})
 
 
 def scenarios(browser, captures, axe_source, project):
@@ -360,8 +459,8 @@ def scenarios(browser, captures, axe_source, project):
         && !!document.querySelector('[data-carnet-choice=ti][aria-current=true]')""")
     selection_matches(browser, "ti")
     goto(browser, DETAIL)
-    browser.click("a[data-client-dialog]")
-    browser.until("location.hash==='#roles-visite-famille' && !document.querySelector('dialog[open]')")
+    point(browser, "summary[data-client-dialog]")
+    browser.until("!!document.querySelector('#roles-visite-famille[open] dl dd') && !document.querySelector('dialog[open]')")
     goto(browser, GROUP)
     browser.check("document.querySelector('[data-client-status]').hidden", "amélioration JavaScript indisponible")
     browser.set("#client-date", date)
@@ -370,11 +469,13 @@ def scenarios(browser, captures, axe_source, project):
     browser.click("form[data-client-pending] button[type=submit]")
     browser.until("!!document.querySelector('.client-review')")
     browser.check("document.querySelector('.client-review').textContent.includes('12')", "résultat natif sans script public")
+    all_offer_roundtrips(browser, date)
     return report
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--php", type=Path, default=Path("C:/wamp64/bin/php/php8.4.28/php.exe"))
     parser.add_argument("--axe", type=Path, required=True)
     parser.add_argument("--captures", type=Path, required=True)
     args = parser.parse_args()
@@ -383,11 +484,11 @@ def main():
     axe_source = args.axe.read_text(encoding="utf-8")
     helpers = runpy.run_path(str(ROOT / "scripts/recette-montures.py"))
     quality = runpy.run_path(str(ROOT / "prototype/controle_qualite.py"))
-    php = ["C:/wamp64/bin/php/php8.4.28/php.exe", "-n"]
+    php = [str(args.php.resolve()), "-n"]
     env = {**os.environ, "KARUKERA_ENV": "local"}
-    profile = (captures.parent / f"chromium-recette-client-{os.getpid()}").resolve()
-    with TemporaryDirectory(prefix="karukera-recette-client-") as directory:
+    with TemporaryDirectory(prefix="karukera-recette-client-", dir=captures.parent) as directory:
         project = Path(directory)
+        profile = project / ".chromium"
         for name in ("app", "public", "prototype", "migrations"):
             shutil.copytree(ROOT / name, project / name)
         (project / ".local").mkdir()
@@ -409,10 +510,13 @@ if (preg_match('~\\A/assets/anniversaire(?:-600)?\\.webp\\z~', parse_url($_SERVE
                 for _ in range(100):
                     if marker.is_file():
                         break
+                    if chrome.poll() is not None:
+                        raise RuntimeError(f"Chromium s’est arrêté avant le démarrage du contrôle ({chrome.returncode}).")
                     time.sleep(0.1)
                 port = marker.read_text().splitlines()[0]
                 browser = quality["Browser"](f"http://127.0.0.1:{port}", base + "/")
                 try:
+                    browser.call("Emulation.setTouchEmulationEnabled", {"enabled": True})
                     browser.call("Page.addScriptToEvaluateOnNewDocument", {"source": TRANSITION_PROBE})
                     report = scenarios(browser, captures, axe_source, project)
                     print(f"{browser.checks} contrôles Chromium.")

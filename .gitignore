@@ -1,4 +1,20 @@
 /.local/
+/php.log
 /.codex-attachments/
+/app/aurum/V0_BLENDER/REFERENCE_IGN/
+/app/aurum/VISITE_INTERACTIVE/node_modules/
+# Les sources du terrain réel sont extraites par le constructeur dans .local.
+/app/aurum/VISITE_INTERACTIVE/assets/*.glb
+/app/aurum/VISITE_INTERACTIVE/assets/relief_detail.json
+/app/aurum/VISITE_INTERACTIVE/assets/saloon.jpg
+/app/aurum/VISITE_INTERACTIVE/formesBatiments.data.json
+/app/aurum/VISITE_INTERACTIVE/inventaireStructures.js
+/app/aurum/VISITE_INTERACTIVE/lectureCarte.js
+/app/aurum/VISITE_INTERACTIVE/structures3D.js
+/app/aurum/VISITE_INTERACTIVE/reseauSite.js
+/app/aurum/VISITE_INTERACTIVE/parcours.js
+/app/aurum/VISITE_INTERACTIVE/Visite_Village_Equestre.html
+/app/aurum/VISITE_INTERACTIVE/visite-public.html
+/prototype/assets/visite-relief*.webp
 /php-local.stdout.log
 /php-local.stderr.log

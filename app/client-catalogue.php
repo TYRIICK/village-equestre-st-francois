@@ -79,9 +79,43 @@ function clientOffers(): array
     ];
 }
 
+function clientOfferOrigin(mixed $source, string $code, array $offer): array
+{
+    $page = match ($source) {
+        'accueil' => '/',
+        'activites' => '/activites',
+        'groupes' => $offer['public'] === 'groupe' ? '/groupes' : null,
+        'rencontre' => in_array($code, ['chimen', 'balad'], true) ? '/la-rencontre' : null,
+        default => null,
+    };
+    return [$page, $page === null ? '' : '&depuis=' . $source];
+}
+
+function clientOfferReturn(string $code, string $audience, ?string $originPage): array
+{
+    $item = rawurlencode($code);
+    $filter = $audience === '' || $audience === 'toutes' ? '' : 'public=' . rawurlencode($audience) . '&';
+    return match ($originPage) {
+        '/' => ['/?apercu=' . $item . '#activite-' . $item, 'Revenir à la sélection de l’accueil'],
+        '/activites' => ['/activites#offre-' . $item, 'Revenir aux activités'],
+        '/groupes' => ['/groupes#offre-' . $item, 'Revenir aux sorties en groupe'],
+        '/la-rencontre' => ['/la-rencontre#preparer-la-visite', 'Revenir à la rencontre'],
+        default => ['/client-vitrine.html?' . $filter . 'apercu=' . $item . '#activite-' . $item, 'Revenir au catalogue'],
+    };
+}
+
 function renderClientCatalogue(string $route): void
 {
     $offers = clientOffers();
+    $hasAurumVisit = aurumStudyEnabled() && is_file(localDirectory() . '/aurum/visite-public.html');
+    if ($route !== '/client-vitrine.html' && isset(CLIENT_MENU_PAGES[$route])) {
+        renderClient(CLIENT_MENU_PAGES[$route][0], 'page-' . substr($route, 1), [
+            'offers' => $offers,
+            'navigationPath' => $route,
+            'hasAurumVisit' => $hasAurumVisit,
+        ]);
+        return;
+    }
     $audiences = [
         'toutes' => 'Toutes les activités',
         'famille' => 'Familles',
@@ -94,7 +128,9 @@ function renderClientCatalogue(string $route): void
     $mode = $route === '/client-vitrine.html' ? 'catalogue' : 'accueil';
     $offerCode = null;
     $offer = null;
-    $title = $mode === 'accueil' ? 'Le Haras de Saint-François' : 'Activités du haras';
+    $title = $mode === 'accueil' ? 'Le Haras de Saint-François' : 'Catalogue des activités';
+    $originPage = null;
+    $originQuery = '';
     if ($mode === 'catalogue' && array_key_exists('activite', $_GET)) {
         $requestedOffer = $_GET['activite'];
         if (!is_string($requestedOffer) || !isset($offers[$requestedOffer])) {
@@ -106,6 +142,7 @@ function renderClientCatalogue(string $route): void
             $offerCode = $requestedOffer;
             $offer = $offers[$offerCode];
             $title = $offer['nom'];
+            [$originPage, $originQuery] = clientOfferOrigin($_GET['depuis'] ?? null, $offerCode, $offer);
             if ($audience !== $offer['public']) {
                 $audience = 'toutes';
             }
@@ -120,6 +157,16 @@ function renderClientCatalogue(string $route): void
         ? $requestedPreview
         : array_key_first($visibleOffers);
 
+    $relatedCode = null;
+    if ($mode === 'fiche' && $originPage !== '/la-rencontre') {
+        $relatedAudience = $originPage === '/groupes' ? 'groupe' : $audience;
+        $related = array_keys($relatedAudience === 'toutes' ? $offers
+            : array_filter($offers, static fn(array $item): bool => $item['public'] === $relatedAudience));
+        if (count($related) > 1) {
+            $relatedCode = $related[(array_search($offerCode, $related, true) + 1) % count($related)];
+        }
+    }
+
     renderClient($title, 'client-catalogue', [
         'mode' => $mode,
         'offers' => $offers,
@@ -129,5 +176,9 @@ function renderClientCatalogue(string $route): void
         'offer' => $offer,
         'visibleOffers' => $visibleOffers,
         'previewCode' => $previewCode,
+        'relatedCode' => $relatedCode,
+        'navigationPath' => $originPage ?? ($mode === 'accueil' ? '/' : '/client-vitrine.html'),
+        'originQuery' => $originQuery,
+        'hasAurumVisit' => $hasAurumVisit,
     ]);
 }

@@ -67,7 +67,7 @@
 
 .client-carnet .carnet-hero {
   display: grid;
-  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.28fr);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   align-items: center;
   gap: var(--carnet-gap);
   isolation: isolate;
@@ -187,7 +187,7 @@
   margin-block-start: clamp(1.6rem, 4vw, 4.25rem);
 }
 
-.client-carnet :where(.carnet-section-head, .carnet-pause-copy) :is(h1, h2) {
+.client-carnet :where(.carnet-section-head, .carnet-pause-heading) :is(h1, h2) {
   max-width: 19ch;
   font-size: clamp(2.4rem, 5.4vw, 5.15rem);
   line-height: 0.98;
@@ -201,7 +201,7 @@
 
 .client-carnet .carnet-explorer-layout {
   display: grid;
-  grid-template-columns: minmax(0, 0.87fr) minmax(0, 1.23fr);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   align-items: start;
   gap: var(--carnet-gap);
 }
@@ -334,7 +334,10 @@
 }
 
 .client-carnet .carnet-pause {
-  padding-block: clamp(2.5rem, 7vw, 7rem);
+  --carnet-pause-inset: clamp(2.25rem, 5vw, 5rem);
+  position: relative;
+  margin-block-start: clamp(2rem, 4.5vw, 4.5rem);
+  padding-block: var(--carnet-pause-inset);
   background:
     radial-gradient(ellipse at 92% -12%, #50734e52 0%, transparent 58%),
     radial-gradient(ellipse at 8% 122%, #50734e2e 0%, transparent 58%),
@@ -342,29 +345,74 @@
   color: var(--client-paper);
 }
 
+.carnet-pause-lisiere {
+  position: absolute;
+  inset: -1px 0 auto;
+  height: var(--carnet-pause-inset);
+  border-end-end-radius: 100% 100%;
+  background: var(--carnet-paper);
+  transform: scaleY(0);
+  transform-origin: center top;
+  pointer-events: none;
+}
+
 .client-carnet .carnet-pause-layout {
-  position: relative;
-  isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.88fr);
-  gap: var(--carnet-gap);
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  grid-template-areas: "image ." "image heading" "image story" "image .";
+  grid-template-rows: 1fr auto auto 1fr;
+  column-gap: var(--carnet-gap);
+}
+
+.carnet-pause-heading {
+  grid-area: heading;
+}
+
+.carnet-pause-signature {
+  display: flex;
   align-items: center;
+  gap: 1rem;
+  margin-block-end: 0.35rem;
 }
 
-.client-carnet .carnet-pause-layout > :not(.carnet-trait) {
-  position: relative;
-  z-index: 1;
+.carnet-pause-signature .client-kicker {
+  margin: 0;
 }
 
-.client-carnet .carnet-trait-pause {
-  inset: auto 0 -2rem auto;
+.carnet-pause-media {
+  grid-area: image;
+}
+
+.carnet-pause-copy {
+  grid-area: story;
+}
+
+.client-carnet .carnet-pause-signature .carnet-trait-pause {
+  position: static;
+  display: block;
+  width: clamp(3.75rem, 8vw, 7.5rem);
+  margin: 0;
   color: var(--carnet-straw);
-  opacity: 0.54;
+  opacity: 0.8;
 }
 
-.client-carnet .carnet-pause-media img {
-  aspect-ratio: 1.05;
-  object-position: 53% 44%;
+.carnet-grooming-shot {
+  position: relative;
+  aspect-ratio: 1.45;
+  overflow: hidden;
+  border-start-end-radius: clamp(2.5rem, 7vw, 7.5rem);
+  background: var(--carnet-forest);
+}
+
+.client-carnet .carnet-grooming-shot img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-position: 65% 62%;
+  /* Le cadrage fixe et l’arrivée du travelling visent le même geste de pansage. */
+  transform-origin: 81% 92%;
+  transform: scale(2.24);
 }
 
 .client-carnet .carnet-pause-media figcaption {
@@ -568,8 +616,18 @@
     aspect-ratio: 3 / 2;
   }
 
-  .client-carnet .carnet-pause-media img {
-    aspect-ratio: 4 / 3;
+  .client-carnet .carnet-pause-layout {
+    grid-template-areas: "heading" "image" "story";
+    grid-template-rows: auto;
+    row-gap: 1rem;
+  }
+
+  .carnet-pause-copy > p:first-child {
+    margin-block-start: 0;
+  }
+
+  .carnet-grooming-shot {
+    aspect-ratio: 1.74;
   }
 
   .client-carnet :is(.carnet-recit-alt:has(.carnet-recit-media) .carnet-recit-copy, .carnet-recit-alt .carnet-recit-media) {
@@ -610,5 +668,597 @@
 @keyframes carnet-trait {
   from {
     opacity: 0.25;
+  }
+}
+
+.client-carnet .carnet-opening > .carnet-hero {
+  width: var(--carnet-frame);
+}
+
+.carnet-opening-shot {
+  overflow: hidden;
+}
+
+.carnet-opening-shot img {
+  transform-origin: 77% 48%;
+}
+
+@media (min-width: 860px) and (min-height: 560px) {
+  .client-carnet .carnet-opening {
+    --opening-scroll: clamp(16rem, 58svh, 34rem);
+    background: #151f17;
+  }
+
+  .client-carnet .carnet-opening.is-scrubbed {
+    min-height: calc(100svh + var(--opening-scroll));
+  }
+
+  .client-carnet .carnet-opening > .carnet-hero {
+    width: 100%;
+    min-height: 100svh;
+    grid-template-columns: minmax(0, 1fr);
+    margin-block-start: 0;
+  }
+
+  .client-carnet .carnet-opening.is-scrubbed > .carnet-hero {
+    position: sticky;
+    top: 0;
+  }
+
+  .client-carnet .carnet-opening .carnet-hero-media,
+  .carnet-opening-shot {
+    position: absolute;
+    inset: 0;
+  }
+
+  .carnet-opening-shot {
+    clip-path: inset(5% 3.5% 5% 28% round 2px);
+  }
+
+  .client-carnet .carnet-opening .carnet-opening-shot img {
+    height: 100%;
+    aspect-ratio: auto;
+    object-position: 86% 48%;
+  }
+
+  .carnet-opening-shot::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+    background:
+      linear-gradient(90deg, #151f17 13%, rgb(21 31 23 / 91%) 35%, rgb(21 31 23 / 24%) 58%, transparent 76%),
+      linear-gradient(0deg, rgb(15 22 17 / 62%), transparent 23%);
+    pointer-events: none;
+  }
+
+  .client-carnet .carnet-opening .carnet-hero-copy {
+    width: min(55%, 49rem);
+    margin-inline-start: clamp(2rem, 5.2vw, 6.5rem);
+    padding-block: 2rem;
+  }
+
+  .client-carnet .carnet-opening .carnet-hero h1 {
+    color: var(--carnet-paper);
+    font-size: clamp(3.5rem, min(7.8vw, 16svh), 8rem);
+  }
+
+  .client-carnet .carnet-opening :is(h1 em, .client-kicker) {
+    color: var(--carnet-straw);
+  }
+
+  .client-carnet .carnet-opening :is(.client-lede, .client-button-secondary) {
+    color: var(--carnet-paper);
+  }
+
+  .client-carnet .carnet-opening .client-button:first-child {
+    background: var(--carnet-straw);
+    border-color: var(--carnet-straw);
+    color: #172519;
+  }
+
+  .client-carnet .carnet-opening .client-button:first-child:hover {
+    background: var(--carnet-paper);
+    border-color: var(--carnet-paper);
+  }
+
+  .client-carnet .carnet-opening .carnet-hero-media figcaption {
+    position: absolute;
+    inset: auto max(1.25rem, 4vw) max(1.2rem, 6svh) auto;
+    margin: 0;
+    padding: 0.3rem 0.65rem;
+    border: 0;
+    border-radius: 0.2rem;
+    background: rgb(15 22 17 / 82%);
+    color: var(--carnet-paper);
+    font-size: 0.74rem;
+  }
+
+  .client-carnet .carnet-opening .carnet-trait-hero {
+    display: none;
+  }
+}
+
+.client-carnet .carnet-activities {
+  margin-block-start: 0;
+  padding-block: clamp(2rem, 4.5vw, 4.25rem) clamp(.6rem, 1.5vw, 1.3rem);
+}
+
+.client-carnet .carnet-activities-spread {
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas: "intro feature" "index feature";
+  align-items: start;
+  gap: clamp(1.3rem, 2.4vw, 2rem) clamp(2rem, 4.8vw, 4.5rem);
+}
+
+.client-carnet .carnet-activities-intro {
+  grid-area: intro;
+  margin: 0;
+}
+
+.client-carnet .carnet-activities-intro h2 {
+  margin: 0;
+  max-width: 13ch;
+  font-size: clamp(2.6rem, 5vw, 4.9rem);
+  line-height: .96;
+}
+
+.carnet-activities-intro h2 em {
+  display: block;
+}
+
+.client-carnet .carnet-activities-intro .client-lede {
+  margin: .75rem 0 0;
+  max-width: 37ch;
+  font-size: clamp(.98rem, 1.3vw, 1.08rem);
+  text-wrap: balance;
+}
+
+.carnet-choice-index {
+  min-width: 0;
+}
+
+.carnet-activities .carnet-choice-index {
+  grid-area: index;
+}
+
+.client-carnet .carnet-activities .carnet-choice {
+  grid-template-columns: clamp(3rem, 4.6vw, 4rem) minmax(0, 1fr) auto;
+  grid-template-areas: "thumbnail audience arrow" "thumbnail name arrow";
+  gap: .13rem clamp(.65rem, 1.2vw, 1rem);
+  align-items: center;
+  min-height: 3.7rem;
+  padding: .5rem .85rem .5rem .6rem;
+}
+
+.carnet-choice-thumbnail {
+  grid-area: thumbnail;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.client-carnet .carnet-activities .carnet-choice-meta {
+  grid-area: audience;
+  align-self: end;
+  font-size: .75rem;
+}
+
+.client-carnet .carnet-activities .carnet-choice-title {
+  grid-area: name;
+  align-self: start;
+  font-size: clamp(1.2rem, 2.05vw, 1.88rem);
+}
+
+.client-carnet .carnet-activities .carnet-choice-arrow {
+  grid-area: arrow;
+  color: var(--carnet-terracotta);
+}
+
+.client-carnet .carnet-activities .carnet-choice[aria-current="true"] {
+  border-inline-start-color: var(--carnet-terracotta);
+  background: #e7e8d9;
+}
+
+.client-carnet .carnet-activities .carnet-preview {
+  grid-area: feature;
+  display: grid;
+  grid-template-areas: "picture" "copy";
+  align-content: start;
+  min-width: 0;
+  background: var(--carnet-forest);
+  color: var(--carnet-paper);
+}
+
+.client-carnet .carnet-activities .carnet-preview-media {
+  grid-area: picture;
+  display: grid;
+  grid-template-areas: "picture";
+  aspect-ratio: 1.73;
+  overflow: hidden;
+  background: var(--carnet-moss);
+}
+
+.client-carnet .carnet-activities .carnet-preview-media::before {
+  content: none;
+}
+
+.carnet-activities-panorama {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.carnet-activities-camera {
+  width: 100%;
+  height: 100%;
+  transform-origin: 60% 48%;
+}
+
+.client-carnet .carnet-activities .carnet-preview-media img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: cover;
+  object-position: center 45%;
+}
+
+.client-carnet .carnet-activities .carnet-preview-media figcaption {
+  position: absolute;
+  right: .7rem;
+  bottom: .55rem;
+  margin: 0;
+  padding: .18rem .45rem;
+  border: 0;
+  background: rgb(14 31 24 / 85%);
+  color: #fff9eb;
+  font-size: .72rem;
+}
+
+.client-carnet .carnet-activities .carnet-preview-media [data-carnet-image-message] {
+  grid-area: picture;
+}
+
+.client-carnet .carnet-activities .carnet-preview-copy {
+  grid-area: copy;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 1rem;
+  padding: clamp(1.15rem, 2.4vw, 2rem);
+}
+
+.carnet-activities .carnet-preview-copy .client-kicker {
+  margin: 0 0 .45rem;
+  color: var(--carnet-straw);
+  font-size: .72rem;
+}
+
+.client-carnet .carnet-activities .carnet-preview-copy h3 {
+  margin: 0;
+  color: var(--carnet-paper);
+  font-size: clamp(1.7rem, 2.8vw, 2.55rem);
+}
+
+.carnet-activities .carnet-preview-copy [data-carnet-description] {
+  max-width: 54ch;
+  margin: .6rem 0 0;
+  color: #e1e9de;
+  font-size: .96rem;
+  line-height: 1.5;
+}
+
+.client-carnet .carnet-activities .carnet-preview-copy .client-button {
+  min-height: 44px;
+  padding: .5rem .8rem;
+  border: 1px solid #b8c2ac;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--carnet-paper);
+  white-space: nowrap;
+}
+
+.client-carnet .carnet-activities .carnet-preview-copy .client-button:is(:hover, :focus-visible) {
+  background: var(--carnet-straw);
+  color: var(--carnet-forest);
+  outline-color: var(--carnet-straw);
+}
+
+.client-carnet .carnet-arrival {
+  margin-block-start: 0;
+  padding-block-start: clamp(2.4rem, 5.4vw, 5rem);
+}
+
+.carnet-arrival-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: center;
+  gap: var(--carnet-gap);
+}
+
+.client-carnet .carnet-arrival-intro {
+  margin: 0;
+}
+
+.client-carnet .carnet-arrival h2 {
+  margin: 0;
+  font-size: clamp(3rem, 5.4vw, 5.4rem);
+  letter-spacing: -.038em;
+}
+
+.carnet-arrival h2 em {
+  display: block;
+}
+
+.client-carnet .carnet-arrival-intro p {
+  max-width: 32ch;
+  margin: 1rem 0 0;
+  color: var(--client-muted);
+  font-size: clamp(1rem, 1.4vw, 1.16rem);
+  line-height: 1.55;
+}
+
+.carnet-atlas {
+  min-width: 0;
+  margin: 0;
+}
+
+.carnet-atlas .carnet-plan-link {
+  position: relative;
+  display: block;
+  color: var(--carnet-paper);
+  background: #d9decc;
+  text-decoration: none;
+}
+
+.carnet-plan-window,
+.carnet-plan-print,
+.carnet-plan-print img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.carnet-plan-window {
+  height: auto;
+  aspect-ratio: 1.96;
+}
+
+.carnet-plan-print img {
+  object-fit: cover;
+  object-position: 50% 54%;
+  transform-origin: 50% 54%;
+}
+
+.carnet-plan-action {
+  position: absolute;
+  left: clamp(.85rem, 2vw, 1.6rem);
+  bottom: clamp(.85rem, 2vw, 1.6rem);
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(1.3rem, 2.8vw, 2.4rem);
+  min-height: 48px;
+  padding: .65rem 1.1rem;
+  background: var(--carnet-forest);
+  color: var(--carnet-paper);
+  font-weight: 700;
+}
+
+.carnet-plan-action > .haras-picto {
+  color: var(--carnet-straw);
+}
+
+.carnet-plan-link:is(:hover, :focus-visible) .carnet-plan-action {
+  background: #102b24;
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+
+.carnet-atlas figcaption {
+  margin-top: .5rem;
+  color: var(--client-muted);
+  font-size: .79rem;
+  line-height: 1.4;
+}
+
+.carnet-plan-fallback {
+  justify-self: start;
+}
+
+.client-carnet .carnet-arrival .carnet-pratique-grid {
+  margin-block-start: clamp(2rem, 4vw, 3.5rem);
+  gap: var(--carnet-gap);
+}
+
+.client-carnet .carnet-arrival .carnet-pratique-grid article {
+  padding-block: 1.15rem 0;
+  border-top: 1px solid var(--carnet-outline);
+}
+
+.client-carnet .carnet-arrival .client-note {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--client-muted);
+  font-size: .9rem;
+  max-width: 48ch;
+}
+
+.carnet-location-code {
+  color: var(--client-muted);
+  font-size: 0.86rem;
+}
+
+.carnet-location-code strong {
+  margin-inline-start: .45rem;
+  color: var(--carnet-forest);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.carnet-catalogue-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  color: var(--carnet-forest);
+  font-weight: 650;
+  text-underline-offset: .2em;
+}
+
+@media (min-width: 701px) and (orientation: portrait) {
+  .carnet-arrival-feature {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  .client-carnet .carnet-arrival-intro {
+    display: grid;
+    grid-template-columns: 1fr .9fr;
+    align-items: end;
+    column-gap: var(--carnet-gap);
+  }
+
+  .carnet-plan-window {
+    aspect-ratio: 16 / 9;
+  }
+}
+
+@media (max-width: 700px) {
+  .carnet-arrival-feature {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  .client-carnet .carnet-arrival h2 {
+    font-size: clamp(2.55rem, 8.5vw, 3.9rem);
+  }
+
+  .carnet-arrival h2 em {
+    display: inline;
+  }
+
+  .client-carnet .carnet-arrival-intro p {
+    margin-top: .65rem;
+  }
+
+  .carnet-atlas .carnet-plan-link {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+
+  .carnet-plan-action {
+    position: static;
+  }
+
+  .client-carnet .carnet-arrival .carnet-pratique-grid {
+    gap: 1.5rem;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .carnet-activities .carnet-choice-arrow {
+    transition: transform 160ms ease-out;
+  }
+
+  .carnet-activities .carnet-choice:is(:hover, :focus-visible) .carnet-choice-arrow {
+    transform: translateX(0.25rem);
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1030px) {
+  .client-carnet .carnet-activities .carnet-preview-copy {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .client-carnet .carnet-activities-spread {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "intro" "index" "feature";
+    grid-template-rows: auto;
+    gap: 1rem;
+  }
+
+  .client-carnet .carnet-activities-intro h2 {
+    max-width: 16ch;
+    font-size: clamp(2.4rem, 8.7vw, 3.2rem);
+  }
+
+  .carnet-activities-intro h2 em {
+    display: inline;
+  }
+
+  .carnet-choice-index {
+    display: grid;
+  }
+
+  .carnet-activities .carnet-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem;
+  }
+
+  .client-carnet .carnet-activities .carnet-choices li {
+    flex: 1 1 28%;
+    min-width: 0;
+    border: 0;
+  }
+
+  .client-carnet .carnet-activities .carnet-choice {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-areas: "name";
+    place-items: center;
+    height: 100%;
+    min-height: 48px;
+    padding: .45rem .25rem;
+    border: 1px solid var(--carnet-outline);
+    text-align: center;
+  }
+
+  .client-carnet .carnet-activities .carnet-choice[aria-current="true"] {
+    background: var(--carnet-forest);
+    border-color: var(--carnet-forest);
+    color: var(--carnet-paper);
+  }
+
+  .client-carnet .carnet-activities .carnet-choice-title {
+    align-self: center;
+    font-size: clamp(1rem, 3.4vw, 1.24rem);
+    line-height: 1.14;
+    text-wrap: balance;
+  }
+
+  .client-carnet .carnet-activities :is(.carnet-choice-thumbnail, .carnet-choice-meta, .carnet-choice-arrow) {
+    display: none;
+  }
+
+  .client-carnet .carnet-activities .carnet-preview-jump {
+    display: inline-flex;
+    align-items: center;
+    justify-self: end;
+    gap: .4rem;
+    min-height: 44px;
+    color: var(--carnet-forest);
+    font-size: .82rem;
+    text-decoration: underline;
+    text-underline-offset: .22em;
+  }
+
+  .client-carnet .carnet-activities .carnet-preview {
+    grid-template-areas: "copy" "picture";
+    margin-block-start: -.4rem;
+  }
+
+  .client-carnet .carnet-activities .carnet-preview-copy {
+    grid-template-columns: 1fr;
+    gap: .7rem;
+    padding: 1rem 1.15rem;
   }
 }

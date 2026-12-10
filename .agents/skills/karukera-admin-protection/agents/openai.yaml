@@ -1,0 +1,3 @@
+interface:
+  display_name: "Protection de l’administration"
+  short_description: "Vérifier les rôles, les routes et les registres"

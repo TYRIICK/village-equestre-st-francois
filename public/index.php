@@ -45,6 +45,15 @@ header("Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-in
 $prototype = dirname(__DIR__) . '/prototype';
 $path = explode('?', $_SERVER['REQUEST_URI'], 2)[0];
 $method = $_SERVER['REQUEST_METHOD'];
+$canonical = rtrim($path, '/');
+if ($canonical !== $path && in_array($method, ['GET', 'HEAD'], true)
+    && (isset(CLIENT_MENU_PAGES[$canonical]) || in_array($canonical, [
+        '/index.html', '/client-reservation.html', '/client-groupes.html', '/visite-aurum', '/visite-village',
+    ], true))) {
+    $query = $_SERVER['QUERY_STRING'] ?? '';
+    header('Location: ' . $canonical . ($query === '' ? '' : '?' . $query), true, 308);
+    exit;
+}
 $modules = [
     '/admin/coordination/aujourd-hui' => ['Aujourd’hui', 'Tâches, échéances, blocages et signalements.'],
     '/admin/coordination/agenda' => ['Agenda des tâches', 'Échéances enregistrées dans la coordination.'],
@@ -67,9 +76,34 @@ $coordinationRoute = preg_match('~\A/admin/coordination/(aujourd-hui|mon-travail
 $planRoute = in_array($path, ['/admin/vue-haras', '/admin/vue-haras/fond'], true);
 $demandeRoute = preg_match('~\A/admin/demandes(?:/(nouvelle|fiche|modifier|dictee))?\z~', $path, $demandeMatch);
 $saisieRoute = in_array($path, ['/admin/contacts', '/admin/dictee'], true);
+$visitModules = [
+    '/admin/visite/suivi.js' => 'suivi.js',
+    '/admin/visite/suiviDonnees.js' => 'suiviDonnees.js',
+];
+$adminAurum = $path === '/admin/visite-aurum';
+$adminVisit = $adminAurum || $path === '/admin/visite-village' || isset($visitModules[$path]);
 
 try {
-    $clientCatalogue = in_array($path, ['/', '/index.html', '/client-vitrine.html'], true);
+    if ($path === '/visite-village' || $path === '/visite-aurum') {
+        if (!in_array($method, ['GET', 'HEAD'], true)) {
+            header('Allow: GET, HEAD');
+            abortRequest(405, 'Méthode interdite.');
+        }
+        [$visitReturn, $visitReturnLabel] = match ($_GET['depuis'] ?? '') {
+            'pratique' => ['/plan-et-acces', 'Retour au plan et accès'],
+            'accueil' => ['/#infos-pratiques', 'Retour à l’accueil'],
+            default => ['/client-vitrine.html#parcours', 'Retour aux activités'],
+        };
+        if ($path === '/visite-aurum' && aurumStudyEnabled()) {
+            require dirname(__DIR__) . '/app/views/visite-aurum.php';
+            exit;
+        }
+        header('Content-Type: text/html; charset=UTF-8');
+        $visitAdmin = false;
+        require dirname(__DIR__) . '/app/views/visite-village.php';
+        exit;
+    }
+    $clientCatalogue = in_array($path, ['/', '/index.html'], true) || isset(CLIENT_MENU_PAGES[$path]);
     $clientDemarche = in_array($path, ['/client-reservation.html', '/client-groupes.html'], true);
     if ($clientCatalogue || $clientDemarche || $organizer) {
         $allowed = $clientDemarche ? ['GET', 'HEAD', 'POST'] : ['GET', 'HEAD'];
@@ -86,7 +120,7 @@ try {
         }
         exit;
     }
-    if ($saisieRoute || $demandeRoute || $planRoute || $coordinationRoute || $monturesRoute || $internalModule || in_array($path, ['/admin', '/admin/connexion', '/admin/deconnexion'], true)) {
+    if ($adminVisit || $saisieRoute || $demandeRoute || $planRoute || $coordinationRoute || $monturesRoute || $internalModule || in_array($path, ['/admin', '/admin/connexion', '/admin/deconnexion'], true)) {
         $allowed = match (true) {
             $saisieRoute, $path === '/admin/connexion', $path === '/admin/seances', $monturesForm => ['GET', 'HEAD', 'POST'],
             $coordinationRoute && in_array($coordinationMatch[1], ['equipe', 'equipements', 'signalement', 'tache'], true) => ['GET', 'HEAD', 'POST'],
@@ -181,6 +215,27 @@ try {
             traiterSeances($method, $user);
             exit;
         }
+        if ($adminAurum && aurumStudyEnabled()) {
+            $visitReturn = adminReturnUrl($_GET['retour'] ?? null, '/admin/vue-haras');
+            $visitScope = hash('sha256', realpath(localDirectory()) . "\0" . $user['username']);
+            require dirname(__DIR__) . '/app/views/visite-aurum.php';
+            exit;
+        }
+        if ($adminVisit) {
+            if (isset($visitModules[$path])) {
+                header('Content-Type: text/javascript; charset=UTF-8');
+                if ($method === 'GET') {
+                    readfile(dirname(__DIR__) . '/app/visite/' . $visitModules[$path]);
+                }
+                exit;
+            }
+            header('Content-Type: text/html; charset=UTF-8');
+            $visitAdmin = true;
+            $visitReturn = adminReturnUrl($_GET['retour'] ?? null, '/admin/vue-haras');
+            $visitScope = hash('sha256', realpath(localDirectory()) . "\0" . $user['username']);
+            require dirname(__DIR__) . '/app/views/visite-village.php';
+            exit;
+        }
         if ($planRoute) {
             if ($path === '/admin/vue-haras/fond') {
                 servePlanBackground($method);
@@ -218,9 +273,13 @@ try {
         exit;
     }
 
-    $asset = preg_match('~\A/(?:assets/(?:fonts/)?[a-z0-9.-]+\.(?:css|svg|webp|woff2?|txt)|js/[a-z-]+\.js|styles\.css|mock-data\.js)\z~i', $path);
-    $file = $prototype . $path;
+    $asset = preg_match('~\A/(?:assets/(?:fonts/)?[a-z0-9.-]+\.(?:css|svg|webp|woff2?|txt)|assets/embleme-etrier-houle\.png|js/[a-z-]+\.js|styles\.css|mock-data\.js)\z~i', $path);
+    $file = $asset ? publicAssetFile($path) : '';
     if (!$asset || !is_file($file)) {
+        if (in_array($method, ['GET', 'HEAD'], true) && str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'text/html')
+            && !preg_match('~\A/(?:admin|assets/|js/)~', $path) && !preg_match('~\.(?!html\z)[^/]+\z~i', $path)) {
+            renderClientNotFound();
+        }
         abortRequest(404, 'Page introuvable.');
     }
     if (!in_array($method, ['GET', 'HEAD'], true)) {
@@ -231,13 +290,16 @@ try {
         'css' => 'text/css; charset=UTF-8',
         'js' => 'text/javascript; charset=UTF-8',
         'svg' => 'image/svg+xml',
+        'png' => 'image/png',
         'webp' => 'image/webp',
         'woff' => 'font/woff',
         'woff2' => 'font/woff2',
         'txt' => 'text/plain; charset=UTF-8',
     ];
     header('Content-Type: ' . $types[pathinfo($file, PATHINFO_EXTENSION)]);
-    if (($_SERVER['QUERY_STRING'] ?? '') === 'v=' . filemtime($file)) {
+    if (in_array($path, ['/assets/visite-relief.webp', '/assets/visite-relief-600.webp'], true)) {
+        header('Cache-Control: no-store');
+    } elseif (($_SERVER['QUERY_STRING'] ?? '') === 'v=' . filemtime($file)) {
         header('Cache-Control: public, max-age=31536000, immutable');
     }
     if ($method === 'GET') {

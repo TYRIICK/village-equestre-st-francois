@@ -19,7 +19,7 @@
   <?php if ($view === 'dashboard'): ?>
     <div class="wrap adm-filter-feedback" role="status" aria-live="polite"></div>
     <?php require __DIR__ . '/dashboard.php'; else: ?>
-  <main id="contenu" class="wrap admin-content">
+  <main id="contenu" tabindex="-1" class="wrap admin-content">
     <section class="paper-panel" style="margin-block: 2rem">
       <div class="eyebrow"><i></i>Développement local</div>
       <h1><?= escape($title) ?></h1>

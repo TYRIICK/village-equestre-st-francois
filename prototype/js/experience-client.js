@@ -121,14 +121,18 @@
       return;
     }
 
-    const link = event.target.closest("a[data-client-dialog]");
+    const link = event.target.closest("summary[data-client-dialog]");
     if (!link || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey ||
         event.shiftKey || (link.target && link.target !== "_self") ||
         link.hasAttribute("download")) return;
     const dialog = document.getElementById(link.dataset.clientDialog);
     if (dialog?.tagName !== "DIALOG" || !experience.contains(dialog) ||
         typeof dialog.showModal !== "function" || experience.querySelector("dialog[open]")) return;
+    const inline = link.parentElement?.querySelector("dl");
+    const body = dialog.querySelector("[data-client-dialog-body]");
+    if (!inline || !body) return;
     try {
+      if (!body.hasChildNodes()) body.append(inline.cloneNode(true));
       dialog.showModal();
     } catch {
       return;

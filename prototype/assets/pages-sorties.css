@@ -1,0 +1,278 @@
+.client-editorial {
+  --sorties-encre: #173a2d;
+  --sorties-cuivre: #82452e;
+  --sorties-or: #eed1a1;
+  --sorties-ligne: #b7baa8;
+  --sorties-espace: clamp(2.5rem, 6vw, 6rem);
+  color: var(--sorties-encre);
+}
+
+.client-editorial .sorties-format {
+  width: min(calc(100% - clamp(2rem, 7vw, 7rem)), 78rem);
+  margin-inline: auto;
+}
+
+.client-editorial :is(.rencontre-titre, .groupes-entete) h1 {
+  margin: 0;
+  font: 610 clamp(3.2rem, 7vw, 7.2rem)/.95 var(--serif);
+  letter-spacing: -.055em;
+}
+
+.client-editorial :is(.rencontre-recit, .rencontre-preparer) h2 {
+  margin: 0;
+  font: 580 clamp(2.1rem, 3.8vw, 4.2rem)/1.02 var(--serif);
+  letter-spacing: -.045em;
+}
+
+.client-editorial .sorties-repere {
+  font: 720 .78rem/1.5 var(--sans);
+  letter-spacing: .085em;
+  text-transform: uppercase;
+}
+
+.client-editorial .sorties-lien,
+.client-editorial .groupes-sommaire a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: .75rem;
+  color: inherit;
+  font-weight: 720;
+  text-decoration: underline;
+  text-underline-offset: .26em;
+}
+
+.client-editorial .sorties-photo {
+  min-width: 0;
+  margin: 0;
+}
+
+.client-editorial .sorties-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  background: #dce5d2;
+}
+
+.client-editorial .sorties-photo figcaption {
+  margin-block-start: .45rem;
+  color: var(--client-muted);
+  font: 500 .78rem/1.45 var(--sans);
+}
+
+.client-editorial .rencontre-ouverture {
+  padding-block: clamp(2rem, 4.5vw, 4.5rem);
+  background: #15362b;
+  color: #fff6e6;
+}
+
+.client-editorial .rencontre-couverture {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5rem);
+}
+
+.client-editorial .rencontre-titre h1 {
+  max-width: 9ch;
+  margin-block: .9rem 1.25rem;
+  color: #fff6e6;
+}
+
+.client-editorial .rencontre-titre :is(.sorties-repere, h1 em, .sorties-lien) {
+  color: var(--sorties-or);
+}
+
+.client-editorial .rencontre-titre p:not(.sorties-repere) {
+  max-width: 38ch;
+  color: #f7f1e2;
+  font-size: clamp(1.05rem, 1.45vw, 1.3rem);
+  line-height: 1.52;
+}
+
+.client-editorial .rencontre-titre .sorties-lien {
+  margin-block-start: .8rem;
+}
+
+.client-editorial .rencontre-titre a:focus-visible {
+  outline-color: var(--sorties-or);
+}
+
+.client-editorial .rencontre-photo img {
+  aspect-ratio: 1.38;
+  object-position: 54% 55%;
+  border-start-end-radius: clamp(3rem, 9vw, 9rem);
+}
+
+.client-editorial .rencontre-photo figcaption {
+  color: #d7ddcb;
+}
+
+.client-editorial .rencontre-recit,
+.client-editorial .rencontre-preparer {
+  padding-block: var(--sorties-espace);
+}
+
+.client-editorial .rencontre-gestes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.5rem, 4vw, 4rem);
+  margin: clamp(1.4rem, 3vw, 3rem) 0 0;
+  padding: 0;
+  list-style-position: inside;
+}
+
+.client-editorial .rencontre-gestes li {
+  padding-block-start: .6rem;
+  border-top: 1px solid var(--sorties-ligne);
+}
+
+.client-editorial .rencontre-gestes li::marker {
+  color: var(--sorties-cuivre);
+  font: italic 500 1.5rem/1 var(--serif);
+}
+
+.client-editorial .rencontre-gestes h3 {
+  display: inline;
+  font: 580 clamp(1.35rem, 2.3vw, 2.2rem)/1.12 var(--serif);
+}
+
+.client-editorial .rencontre-gestes p,
+.client-editorial .rencontre-preparer h2 + p {
+  margin-block-start: .7rem;
+}
+
+.client-editorial .rencontre-preparer {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 6vw, 6rem);
+  align-items: start;
+  border-top: 2px solid var(--sorties-encre);
+  padding-block-end: 0;
+}
+
+.client-editorial .rencontre-demande {
+  display: grid;
+  justify-items: start;
+  gap: .5rem;
+}
+
+.client-editorial .rencontre-demande p {
+  max-width: 48ch;
+  color: var(--client-muted);
+  font-size: .9rem;
+}
+
+.client-editorial .groupes-entete {
+  padding-block: var(--sorties-espace) clamp(1.25rem, 3.5vw, 3.2rem);
+}
+
+.client-editorial .groupes-entete > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, .85fr);
+  align-items: end;
+  gap: clamp(1rem, 4vw, 4rem);
+}
+
+.client-editorial .groupes-entete p {
+  max-width: 42ch;
+  font-size: clamp(1.02rem, 1.4vw, 1.22rem);
+}
+
+.client-editorial .groupes-sommaire {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(1.2rem, 4vw, 4rem);
+  margin-block-start: clamp(1rem, 2.5vw, 2rem);
+  border-block-end: 1px solid var(--sorties-ligne);
+}
+
+.client-editorial .groupes-sommaire a {
+  color: var(--sorties-cuivre);
+}
+
+.client-editorial .groupes-formule {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
+  gap: 1.2rem clamp(1.5rem, 3.3vw, 3.2rem);
+  padding-block: clamp(1.7rem, 3.6vw, 3.8rem);
+  border-top: 2px solid var(--sorties-encre);
+  scroll-margin-block-start: 1rem;
+}
+
+.client-editorial .groupes-formule:first-child {
+  padding-block-start: 0;
+  border-top: 0;
+}
+
+.client-editorial .groupes-photo img {
+  aspect-ratio: 3 / 2;
+}
+
+@media (min-width: 700px) {
+  .client-editorial .groupes-photo {
+    grid-row: span 2;
+  }
+}
+
+.client-editorial .groupes-proposition .sorties-repere {
+  color: var(--sorties-cuivre);
+}
+
+.client-editorial .groupes-proposition h2 {
+  margin-block: .45rem .7rem;
+  font: 600 clamp(2rem, 3.5vw, 3.6rem)/1.03 var(--serif);
+  letter-spacing: -.045em;
+}
+
+.client-editorial .groupes-devis {
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--sorties-ligne);
+}
+
+.client-editorial .groupes-devis h3 {
+  font: 570 clamp(1.4rem, 2vw, 2rem)/1.12 var(--serif);
+}
+
+.client-editorial .groupes-devis h3 em {
+  color: var(--sorties-cuivre);
+  font-weight: 500;
+}
+
+.client-editorial .groupes-formule :is(.sorties-lien, .client-button) {
+  margin-block-start: .75rem;
+}
+
+@media (max-width: 759px) {
+  .client-editorial .rencontre-couverture,
+  .client-editorial .rencontre-gestes,
+  .client-editorial .rencontre-preparer,
+  .client-editorial .groupes-entete > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .client-editorial .rencontre-couverture {
+    gap: 1.4rem;
+  }
+
+  .client-editorial .rencontre-photo img {
+    aspect-ratio: 1.65;
+  }
+}
+
+@media (max-width: 699px) {
+  .client-editorial .groupes-formule {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .client-editorial .groupes-photo img {
+    aspect-ratio: 1.9;
+  }
+
+  .client-editorial .groupes-devis {
+    border-color: var(--sorties-cuivre);
+  }
+}

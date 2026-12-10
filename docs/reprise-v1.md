@@ -1,5 +1,9 @@
 # Reprise technique V1
 
+## Fusion test 2 · 9 décembre 2026
+
+Le [dossier de fusion AURUM × DK](fusion-test-2/00-EXECUTIVE-SUMMARY.md) relie le commit artistique `c7f7dd7` au socle métier local `2a4daee`. La [décision de livraison](fusion-test-2/12-RELEASE-DECISION.md) décrit les profils disponibles, la protection des données de travail et les limites de recette. Les constats ci-dessous retracent les sprints qui précèdent cette intégration.
+
 ## Point de reprise du programme · 9 décembre 2026
 
 **Sprint actif S01 · Une seule saisie de l’appel à la consultation du moniteur.** La réalisation locale a commencé le 8 décembre. La fenêtre de revue proposée va du 9 au 22 décembre, heure de Guadeloupe. L’[audit S01, les sources et les treize fenêtres du programme](20-sprint-s01.md) et la [recette détaillée](21-recette-s01.md) servent de backlog et de journal de vérification.

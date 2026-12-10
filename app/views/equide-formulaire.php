@@ -42,7 +42,7 @@ $editAction = adminContextUrl($equideUrl === null ? $newEquideUrl : $equideUrl .
     </label>
   <?php endif; ?>
   <div class="actions">
-    <a class="btn outline" href="<?= escape(adminContextUrl($equideUrl ?? $registryUrl, $returnUrl)) ?>">Annuler</a>
+    <a class="btn outline" href="<?= escape($equideUrl === null ? ($returnUrl ?: $registryUrl) : adminContextUrl($equideUrl, $returnUrl)) ?>">Annuler</a>
     <button type="submit" class="btn solid">Enregistrer la monture</button>
   </div>
   <p data-fiche-status role="status"></p>

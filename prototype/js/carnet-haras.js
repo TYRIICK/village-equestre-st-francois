@@ -18,6 +18,8 @@
         const byId = new Map(choices.map((choice) => [choice.dataset.carnetChoice, choice]));
         const defaultChoice = byId.get(explorer.dataset.carnetDefault) ?? choices[0];
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const homeHeader = explorer.classList.contains('carnet-activities')
+            ? document.querySelector('.client-header') : null;
         const imageFrame = {
             className: image.className,
             width: image.getAttribute('width'),
@@ -101,6 +103,19 @@
             }
         }
 
+        function keepPreviewInView() {
+            if (!homeHeader) return;
+            const inset = Math.max(0, homeHeader.getBoundingClientRect().bottom) + 12;
+            const titleTop = title.getBoundingClientRect().top;
+            const actionBottom = destination.getBoundingClientRect().bottom;
+            const distance = titleTop < inset
+                ? titleTop - inset
+                : Math.min(Math.max(0, actionBottom - window.innerHeight + 12), titleTop - inset);
+            if (Math.abs(distance) > 2) {
+                window.scrollBy({top: distance, behavior: reducedMotion.matches ? 'instant' : 'smooth'});
+            }
+        }
+
         for (const [index, choice] of choices.entries()) {
             choice.addEventListener('click', (event) => {
                 if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey
@@ -124,6 +139,7 @@
                     setImage(choice);
                 }
                 event.preventDefault();
+                requestAnimationFrame(keepPreviewInView);
             });
 
             choice.addEventListener('keydown', (event) => {

@@ -120,8 +120,10 @@ def exercise(browser, credentials, admin, reader_id, axe, captures):
     tab_to(browser, "#contact_nom")
     browser.call("Input.insertText", {"text": "Parent de démonstration"})
     browser.set("#activite", "balade_main", "change")
+    avant_activite = browser.js("performance.timeOrigin")
     activate(browser, "[value=actualiser_activite]")
-    browser.until("!!document.querySelector('[value=ajouter_adulte]')")
+    browser.until(f"performance.timeOrigin > {avant_activite} && document.readyState === 'complete' "
+                  "&& !!document.querySelector('[value=ajouter_adulte]')")
     activate(browser, "[value=contact_accompagne]")
     browser.until("!!document.querySelector('[name=\"adultes[0][nom]\"]')")
     browser.check("document.querySelector('[name=\"adultes[0][nom]\"]').value==='Parent de démonstration'",

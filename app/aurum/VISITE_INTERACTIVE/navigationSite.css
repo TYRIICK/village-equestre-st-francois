@@ -1,0 +1,90 @@
+.masthead {position:sticky;top:0;z-index:10}
+.site-menu {position:relative}
+.site-menu-toggle[aria-expanded="true"] {background:var(--sage);border-color:#9bb39e}
+.site-menu-panel {
+  position:absolute;
+  top:calc(100% + 10px);
+  right:0;
+  width:min(418px,calc(100vw - 30px));
+  max-height:calc(100dvh - 83px);
+  overflow:auto;
+  overscroll-behavior:contain;
+  padding:12px;
+  border:1px solid #c9d7c9;
+  border-radius:14px;
+  background:var(--paper);
+  box-shadow:0 14px 36px #142b2540;
+}
+.site-menu-header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:6px 10px;
+  margin-bottom:9px;
+  padding:3px 4px 10px;
+  border-bottom:1px solid var(--line);
+}
+.site-menu-header strong {font:500 19px/1.1 var(--display)}
+.site-menu-version {background:#e8f0e5;color:#2c533c;border-radius:6px;padding:4px 7px;font-size:11px;font-weight:700}
+.site-menu-group + .site-menu-group {margin-top:11px}
+.site-menu-group h2 {margin:0 0 5px 3px;color:#425d4e;font-size:11px;font-weight:700}
+.site-menu-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.site-menu-layers {display:flex;flex-wrap:wrap;gap:5px}
+.site-menu-action {
+  display:flex;
+  width:100%;
+  min-width:0;
+  min-height:42px;
+  align-items:center;
+  gap:7px;
+  padding:7px 8px;
+  border:1px solid #dfe7db;
+  border-radius:7px;
+  background:#f6f8f2;
+  color:#274b38;
+  text-align:left;
+  font-size:12px;
+  font-weight:700;
+  line-height:1.2;
+}
+.site-menu-action .ui-icon {width:17px;height:17px}
+.site-menu-layers .site-menu-action {width:auto;min-height:37px}
+.site-menu-action:hover:not(:disabled) {background:#e7efe4;border-color:#a8bfa9}
+.site-menu-action[aria-current="true"] {background:#244c38;color:#fffefa;border-color:#244c38}
+.site-menu-action[aria-current="true"]:hover {background:#1f412f}
+.site-menu-action:disabled {opacity:.48}
+.site-menu-action:focus-visible {outline-offset:-1px}
+#accueil,#phase-panel,#viewer,#project-followup,#plan-affaires {scroll-margin-top:87px}
+.options-panel {max-height:calc(var(--viewer-height) - 74px);overflow:auto;overscroll-behavior:contain}
+.options-panel > p {font-size:11px;color:#3b6250}
+.options-panel > p:not(:first-child) {margin-top:4px;border-top:1px solid var(--line)}
+.map-options summary span {display:none}
+.map-inspection-link {
+  display:none;
+  position:absolute;
+  bottom:53px;
+  left:14px;
+  max-width:calc(100% - 74px);
+  min-height:31px;
+  overflow:hidden;
+  justify-content:start;
+  text-overflow:ellipsis;
+  padding:5px 9px;
+  z-index:2;
+  background:#fffefaed;
+  font-size:12px;
+}
+@media (min-width:1101px) {
+  .map-options summary {width:auto;display:flex;gap:5px;padding:0 8px;font-size:11px;font-weight:700}
+  .map-options summary span {display:inline}
+}
+@media (max-width:760px) {
+  .site-menu-panel {top:calc(100% + 7px);max-height:calc(100dvh - 66px)}
+  .mast-actions .site-menu-action {min-height:42px}
+  .mast-actions .site-menu-layers .site-menu-action {min-height:40px}
+  #accueil,#phase-panel,#viewer,#project-followup,#plan-affaires {scroll-margin-top:72px}
+  .map-inspection-link {display:block;left:8px;bottom:57px}
+  .viewer[data-walking="true"] .map-inspection-link {display:none}
+  .options-panel {max-height:calc(clamp(270px,52vh,470px) - 65px)}
+}

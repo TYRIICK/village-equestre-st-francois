@@ -1,0 +1,16 @@
+{
+  "name": "visite-village-equestre-saint-francois",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "python ../../../scripts/reconstruire-aurum.py --etude",
+    "build:titres": "python ../../../scripts/reconstruire-aurum.py"
+  },
+  "devDependencies": {
+    "@fontsource/dm-sans": "5.3.1",
+    "@fontsource/lora": "5.3.1",
+    "esbuild": "0.28.2",
+    "gsap": "3.15.1",
+    "three": "0.187.0"
+  }
+}

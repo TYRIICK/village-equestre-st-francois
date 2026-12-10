@@ -135,14 +135,19 @@ function handleClientDemarche(string $path, string $method): void
     $code = $method === 'POST' ? ($_POST['produit'] ?? null) : ($_GET['produit'] ?? $codes[0]);
     $offers = clientOffers();
     if (!is_string($code) || !in_array($code, $codes, true) || !isset($offers[$code])) {
+        if (in_array($method, ['GET', 'HEAD'], true) && str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'text/html')) {
+            renderClientNotFound();
+        }
         abortRequest(404, 'Cette expérience est introuvable.');
     }
 
     $fields = clientDemarcheFields($code);
     $candidate = $_GET['public'] ?? '';
-    $filter = is_string($candidate) && in_array($candidate, ['famille', 'cavalier', 'groupe'], true) ? $candidate : '';
+    $filter = $candidate === $offers[$code]['public'] ? $candidate : '';
     $filterQuery = $filter === '' ? '' : '&public=' . rawurlencode($filter);
-    $formUrl = $path . '?produit=' . rawurlencode($code) . $filterQuery;
+    $source = $_GET['depuis'] ?? null;
+    [$originPage, $originQuery] = clientOfferOrigin($source, $code, $offers[$code]);
+    $formUrl = $path . '?produit=' . rawurlencode($code) . $filterQuery . $originQuery;
     $drafts = $_SESSION['client_brouillons'] ?? [];
     $now = time();
     $drafts = array_filter($drafts, static fn (array $draft): bool => $draft['expire'] > $now);
@@ -193,6 +198,8 @@ function handleClientDemarche(string $path, string $method): void
         'seminaire' => 'Préparer une journée de groupe',
     };
     renderClient($title, 'client-demarches.php', [
+        'source' => $source, 'originPage' => $originPage, 'originQuery' => $originQuery,
+        'navigationPath' => $originPage ?? '/client-vitrine.html',
         'title' => $title, 'isGroup' => $isGroup, 'code' => $code, 'codes' => $codes, 'offers' => $offers, 'filterQuery' => $filterQuery,
         'fields' => $fields, 'formUrl' => $formUrl, 'path' => $path, 'values' => $values, 'errors' => $errors, 'formError' => $formError,
         'reference' => $reference, 'review' => $review, 'previousUrl' => $previousUrl, 'notice' => $notice,

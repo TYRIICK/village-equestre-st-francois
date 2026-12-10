@@ -1,0 +1,3 @@
+interface:
+  display_name: "Isolation de la visite AURUM"
+  short_description: "Séparer la carte publique du suivi interne en 3D"
