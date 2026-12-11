@@ -127,11 +127,16 @@ function clientDraftReference(mixed $value): ?string
 
 function handleClientDemarche(string $path, string $method): void
 {
-    startClientSession();
     header('Cache-Control: no-store');
 
     $isGroup = $path === '/client-groupes.html';
     $useAgendaDemo = !$isGroup && ($_GET['simulation'] ?? null) === 'agenda';
+    $useSimulation = !$useAgendaDemo && in_array($method, ['GET', 'HEAD'], true)
+        && ($_GET['mode'] ?? null) !== 'classique' && !array_key_exists('brouillon', $_GET)
+        && (!$isGroup || ($_GET['simulation'] ?? null) === '1');
+    if (!$useSimulation) {
+        startClientSession();
+    }
     $codes = $isGroup ? ['ti', 'lekol', 'seminaire'] : ['chimen', 'balad'];
     $code = $method === 'POST' && !$useAgendaDemo ? ($_POST['produit'] ?? null) : ($_GET['produit'] ?? $codes[0]);
     $offers = clientOffers();
@@ -164,7 +169,9 @@ function handleClientDemarche(string $path, string $method): void
     $drafts = $_SESSION['client_brouillons'] ?? [];
     $now = time();
     $drafts = array_filter($drafts, static fn (array $draft): bool => $draft['expire'] > $now);
-    $_SESSION['client_brouillons'] = $drafts;
+    if (!$useSimulation) {
+        $_SESSION['client_brouillons'] = $drafts;
+    }
     $requested = clientDraftReference($_GET['brouillon'] ?? null);
     $draft = $requested === null ? null : ($drafts[$requested] ?? null);
     if ($draft !== null && $draft['produit'] !== $code) {
@@ -208,7 +215,7 @@ function handleClientDemarche(string $path, string $method): void
         'balad' => 'Préparer une balade à cheval',
         'ti' => 'Préparer un anniversaire',
         'lekol' => 'Préparer une sortie scolaire',
-        'seminaire' => 'Préparer une journée de groupe',
+        'seminaire' => 'Préparer un séminaire',
     };
     renderClient($title, 'client-demarches.php', [
         'source' => $source, 'originPage' => $originPage, 'originQuery' => $originQuery,
@@ -216,6 +223,6 @@ function handleClientDemarche(string $path, string $method): void
         'title' => $title, 'isGroup' => $isGroup, 'code' => $code, 'codes' => $codes, 'offers' => $offers, 'filterQuery' => $filterQuery,
         'fields' => $fields, 'formUrl' => $formUrl, 'path' => $path, 'values' => $values, 'errors' => $errors, 'formError' => $formError,
         'reference' => $reference, 'review' => $review, 'previousUrl' => $previousUrl, 'notice' => $notice,
-        'agendaDemo' => $agendaDemo,
+        'agendaDemo' => $agendaDemo, 'useSimulation' => $useSimulation,
     ]);
 }

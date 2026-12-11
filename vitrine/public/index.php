@@ -4,6 +4,8 @@ declare(strict_types=1);
 $root = dirname(__DIR__);
 require $root . '/app/client-local.php';
 require $root . '/app/client-shell.php';
+require $root . '/app/client-evenements.php';
+require $root . '/app/client-catalogue.php';
 
 function escape(string $value): string
 {
@@ -29,15 +31,23 @@ if (PHP_SAPI !== 'cli-server' || getenv('KARUKERA_ENV') !== 'local'
     abortRequest(404, 'Page introuvable.');
 }
 
+$path = explode('?', $_SERVER['REQUEST_URI'], 2)[0];
+$mapFramePolicy = in_array($path, ['/', '/index.html'], true)
+    ? " frame-src 'self' https://www.google.com;"
+    : '';
+
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: same-origin');
-header("Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+header('X-Robots-Tag: noindex, nofollow');
+header("Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self';" . $mapFramePolicy);
 
-$path = explode('?', $_SERVER['REQUEST_URI'], 2)[0];
 $method = $_SERVER['REQUEST_METHOD'];
-$catalogueRoutes = ['/', '/index.html', ...array_keys(CLIENT_MENU_PAGES)];
+$catalogueRoutes = ['/', '/index.html', '/mentions-legales', ...array_keys(CLIENT_MENU_PAGES), CLIENT_NOEL_PATH, CLIENT_NOEL_REQUEST_PATH];
+if (getenv('HARAS_GOOGLE_RESERVATION_PREVIEW') === '1') {
+    $catalogueRoutes[] = '/demande-reservation';
+}
 $formRoutes = ['/client-reservation.html', '/client-groupes.html'];
-$visitRoutes = ['/visite-village', '/visite-aurum'];
+$visitRoutes = ['/visite-village', '/visite-aurum', '/visite-integree'];
 $canonical = rtrim($path, '/');
 if ($canonical !== $path && in_array($method, ['GET', 'HEAD'], true)
     && in_array($canonical, [...$catalogueRoutes, ...$formRoutes, ...$visitRoutes], true)) {
@@ -55,21 +65,29 @@ if (!in_array($method, $allowed, true)) {
 
 try {
     if (in_array($path, $visitRoutes, true)) {
-        [$visitReturn, $visitReturnLabel] = match ($_GET['depuis'] ?? '') {
+        $visitEmbedded = $path === '/visite-integree';
+        $visitOrigin = $_GET['depuis'] ?? ($visitEmbedded ? 'accueil' : '');
+        [$visitReturn, $visitReturnLabel] = match ($visitOrigin) {
             'pratique' => ['/plan-et-acces', 'Retour au plan et accès'],
             'accueil' => ['/#infos-pratiques', 'Retour à l’accueil'],
             default => ['/client-vitrine.html#parcours', 'Retour aux activités'],
         };
         header('Content-Type: text/html; charset=UTF-8');
-        require $root . '/app/views/' . basename($path) . '.php';
+        $visitTemplate = $visitEmbedded ? 'visite-aurum' : basename($path);
+        require $root . '/app/views/' . $visitTemplate . '.php';
         exit;
     }
 
     if ($form || in_array($path, $catalogueRoutes, true)) {
-        require $root . '/app/client-catalogue.php';
         if ($form) {
             require $root . '/app/client-demarches.php';
             handleClientDemarche($path, $method);
+        } elseif ($path === '/mentions-legales') {
+            renderClient('Mentions légales', 'page-mentions-legales', ['navigationPath' => $path]);
+        } elseif ($path === '/demande-reservation') {
+            renderClient('Demander une réservation', 'page-demande-reservation', ['navigationPath' => $path]);
+        } elseif (in_array($path, ['/evenements', CLIENT_NOEL_PATH, CLIENT_NOEL_REQUEST_PATH], true)) {
+            renderClientEvents($path);
         } else {
             renderClientCatalogue($path);
         }

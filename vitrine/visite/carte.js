@@ -29,7 +29,10 @@ function svg(tag, attributes = {}) {
   return el;
 }
 
-export function createMap(survey, phases, stops, zones, publicSite, onStop, motion, projectActions) {
+export function createMap(survey, phases, stops, zones, publicSite, onStop, motion, projectActions, dressModel, {
+  initialView = "three",
+  initialStop = 0,
+} = {}) {
   const surface = byId("surface");
   const markers = byId("markers");
   const statusMarkers = byId("map-status-markers");
@@ -56,8 +59,8 @@ export function createMap(survey, phases, stops, zones, publicSite, onStop, moti
   const boundaryCheck = byId("option-boundary");
   const zoneCheck = byId("option-zones");
   let view = "plan";
-  let preferredView = "three";
-  let visitView = "three";
+  let preferredView = initialView;
+  let visitView = initialView;
   let readingTarget;
   let phase = 0;
   let step = 0;
@@ -197,7 +200,7 @@ export function createMap(survey, phases, stops, zones, publicSite, onStop, moti
     : null;
 
   const poolSites = [
-    { key: "pool", label: "P", name: "Piscine", point: publicSite.pool, state: "observed" },
+    { key: "pool", label: "≋", name: "Piscine", point: publicSite.pool, state: "observed" },
     { key: "building", label: "B", name: "Bâtiment", point: publicSite.building, state: "observed" },
     { key: "stage", label: "S", name: "Scène · provisoire", point: publicSite.stage, state: "check" },
   ];
@@ -464,7 +467,7 @@ export function createMap(survey, phases, stops, zones, publicSite, onStop, moti
   function orient(animate) {
     if (!view3d || view === "plan") return;
     const stop = readingTarget || details[inspectTarget.value] || stops[step];
-    const point = stop.focus || stop.point || [0, 0];
+    const point = stop.aerialFocus ?? stop.focus ?? stop.point ?? [0, 0];
     if (view === "ground") view3d.lookFromGround(stop.ground || stops[0].ground);
     else view3d.focus(point, stop.eye, animate && motion.enabled());
   }
@@ -538,10 +541,9 @@ export function createMap(survey, phases, stops, zones, publicSite, onStop, moti
       else orient(true);
       return;
     }
-    inspectTarget.value = "0";
-    setPlan([0, 0], 1);
-    if (view === "ground") setView("three");
-    if (view === "three") view3d.focus([0, 0], stops[0].eye, motion.enabled());
+    const returnToAerial = view === "ground";
+    setStop(0, !returnToAerial);
+    if (returnToAerial) setView("three");
   });
   byId("zoom-in").addEventListener("click", () => {
     if (view !== "plan") view3d.zoom(.80);
@@ -598,7 +600,7 @@ export function createMap(survey, phases, stops, zones, publicSite, onStop, moti
   try {
     view3d = create3d(survey, phases, pinSites, zones, mapReadings, surface, setMarkers, featureStatuses, showAngles,
       () => view !== "plan", onUnavailable, motion.enabled,
-      projectActions ? item => readings.inspectItem(item) : undefined);
+      projectActions ? item => readings.inspectItem(item) : undefined, dressModel);
     renderOverlays();
     status.hidden = false;
     status.textContent = "Chargement de la maquette 3D…";
@@ -618,17 +620,18 @@ export function createMap(survey, phases, stops, zones, publicSite, onStop, moti
     if (view3d) view3d.resize();
     updatePlanMarkers();
   }).observe(surface);
-  setStop(0, false);
+  setStop(initialStop, false);
   return {
     setStop,
     navigationState() {
       return { perspective: view, reading: readings.mode, ready: Boolean(view3d?.ready && !toggle3d.disabled), walking };
     },
     openView(action) {
-      if (action === "walk" && view3d?.ready && !toggleGround.disabled) {
+      if ((action === "walk" || action === "ground") && view3d?.ready && !toggleGround.disabled) {
         setView("ground");
-        setWalking(true);
-        return byId("stage3d").querySelector("canvas");
+        const shouldWalk = action === "walk";
+        setWalking(shouldWalk);
+        return shouldWalk ? byId("stage3d").querySelector("canvas") : toggleGround;
       }
       if (action === "three" && view3d?.ready && !toggle3d.disabled) {
         setView("three");
@@ -741,7 +744,7 @@ function zoneMesh(zone, color, ground) {
   return group;
 }
 
-function create3d(survey, phases, stops, zones, readings, surface, setMarkers, featureStatuses, showAngles, isActive, onUnavailable, allowMotion, onInspect) {
+function create3d(survey, phases, stops, zones, readings, surface, setMarkers, featureStatuses, showAngles, isActive, onUnavailable, allowMotion, onInspect, dressModel) {
   const target = byId("stage3d");
   const ground = (x, z) => heightAtGrid(survey.grid, x, z);
   const groundReadout = byId("ground-readout");
@@ -892,13 +895,22 @@ function create3d(survey, phases, stops, zones, readings, surface, setMarkers, f
   }
 
   async function load() {
-    const source = byId("site-geometry").textContent.trim();
-    const bytes = Uint8Array.fromBase64 ? Uint8Array.fromBase64(source) : Uint8Array.from(atob(source), character => character.charCodeAt(0));
-    const [artifact, sand] = await Promise.all([
-      new GLTFLoader().parseAsync(bytes.buffer, ""),
+    const loader = new GLTFLoader();
+    async function readScene(id) {
+      const source = byId(id).textContent.trim();
+      const bytes = Uint8Array.fromBase64 ? Uint8Array.fromBase64(source) : Uint8Array.from(atob(source), character => character.charCodeAt(0));
+      return (await loader.parseAsync(bytes.buffer, "")).scene;
+    }
+
+    const [site, sand, gallery] = await Promise.all([
+      readScene("site-geometry"),
       loadSandMaps(survey.sand, renderer, survey.grid),
+      readScene("gallery-geometry").catch(error => {
+        console.warn("Détail de la galerie indisponible.", error);
+        return null;
+      }),
     ]);
-    model = artifact.scene;
+    model = site;
     const buildings = model.getObjectByName("Batiments");
     const trees = model.getObjectByName("Arbres");
     const fences = model.getObjectByName("Clotures");
@@ -913,12 +925,22 @@ function create3d(survey, phases, stops, zones, readings, surface, setMarkers, f
     detailMaterials(model, renderer, survey.grid, sand);
     accentuateTerrainRelief(model, survey.grid);
     detailBuildings(buildings, renderer);
+    dressModel?.(model);
+    if (gallery) {
+      gallery.traverse(object => {
+        if (!object.isMesh) return;
+        object.castShadow = true;
+        object.receiveShadow = true;
+      });
+      model.add(gallery);
+    }
     vegetation = createDetailedVegetation(trees, renderer, ground, survey.crowns);
     const structures = createPhysicalStructures(ground);
     model.add(structures);
     scene.add(model);
     buildingCollision = walkingCollision([buildings]);
-    fenceCollision = walkingCollision([fences]);
+    const galleryRailings = gallery?.children.filter(object => object.name.startsWith("Garde-corps")) ?? [];
+    fenceCollision = walkingCollision([fences, ...galleryRailings]);
     project = createProjectOverlay(scene, ground, [buildings, trees, structures, surfaceStudies]);
     setInspectionTargets([
       [buildings, "building"], [structures, "pool"], [surfaceStudies, "study"], [trees, "tree"],

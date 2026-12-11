@@ -1,3 +1,8 @@
+/* WebKit peut interrompre ce formulaire pendant une transition entre pages. */
+@view-transition {
+  navigation: none;
+}
+
 .sim-layout {
   padding-block: clamp(.85rem, 2vw, 1.5rem) clamp(2rem, 6vw, 6rem);
 }
@@ -16,7 +21,7 @@
   min-width: 0;
   padding: clamp(1rem, 3vw, 2.25rem);
   border-radius: var(--client-media-radius);
-  background: #f0eddf;
+  background: #f1e4e7;
 }
 .sim-panel [hidden] { display: none; }
 .sim-panel :is(h2, label, .client-facts) { margin-block: .4rem; }
@@ -38,10 +43,10 @@
   width: 100%;
   min-height: 46px;
   padding: .6rem .75rem;
-  border: 1px solid #878c76;
+  border: 1px solid #9c7582;
   border-radius: .25rem;
   background: #fffdf6;
-  color: #173a2d;
+  color: var(--haras-carmin);
   font: inherit;
 }
 .sim-panel .client-actions { margin-top: 1.35rem; }

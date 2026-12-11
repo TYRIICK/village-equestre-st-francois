@@ -19,7 +19,7 @@ $offerLink = static fn(string $code): string =>
       <p>Rencontrer les poneys, partir à cheval vers le bord de mer ou se retrouver au haras en groupe.</p>
     <?php else: ?>
       <h1 id="titre-activites">Les activités <em>du haras.</em></h1>
-      <p>Consultez les tarifs affichés et les informations pour préparer votre visite à Saint-François.</p>
+      <p>Tarifs et informations pour préparer votre visite à Saint‑François.</p>
     <?php endif; ?>
   </header>
 

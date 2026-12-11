@@ -1,18 +1,222 @@
-/* Fraunces Italic, source variable locale sous SIL OFL (fonts/Fraunces-OFL.txt). */
+/* Archivo variable, source Google Fonts sous SIL OFL (fonts/Archivo-OFL.txt). */
 @font-face {
-  font-family: "Fraunces Finitions";
-  src: url("fonts/fraunces-italique.woff") format("woff");
-  font-style: italic;
-  font-weight: 100 900;
+  font-family: "Archivo";
+  src: url("fonts/archivo-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 900;
+  font-stretch: 62% 125%;
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Archivo";
+  src: url("fonts/archivo-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 400 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+
+:is(.client-experience, .public-visit, .visite-publique) {
+  --haras-titrage: "Archivo", "Arial Narrow", Arial, sans-serif;
+  --haras-carmin: #a61030;
+  --haras-carmin-profond: #780c23;
+  --haras-rose: #f7dce2;
+  --haras-noir: #20181b;
+  --haras-or-fonce: #79531b;
+  --haras-or-clair: #efd39e;
+  --haras-logo-reflets: grayscale(1) contrast(1.48) sepia(1) saturate(2.2) brightness(1.18);
+  --haras-or-lumiere: #fff0cc;
+  --haras-or-bord: #a47b3d;
+  --haras-or-titre: var(--haras-or-fonce);
+  --haras-or-icone: var(--haras-or-fonce);
+  --haras-or-poli-clair: linear-gradient(164deg, #f8d993 7%, #fff1bd 37%, #e1b467 52%, #ffebaf 73%, #e9bd73 96%);
+  --haras-or-metal: url("#haras-or-icone-ambre");
+  --haras-or-biseau: #724718;
+  --haras-or-poli: linear-gradient(164deg, #6a410e 8%, #a3742c 39%, #784916 53%, #986625 73%, #67400f 96%);
+  --reflet-lumiere: #d7a065;
+  --reflet-intensite: 28%;
+  --reflet-ombre: #25191d;
+  --reflet-ombre-intensite: 26%;
+  --haras-or-bouton: linear-gradient(110deg, #d7ad65 4%, #f6e2b9 38%, #e8c384 65%, #efdaaa 95%) 0 50% / 175% 100% #ebcf98;
+}
+
+.client-experience {
+  --serif: var(--haras-titrage);
+}
+
+:is(.client-experience, .public-visit) :is(.carnet-navigation, .client-footer, .carnet-prologue, .masthead) {
+  --haras-or-metal: url("#haras-or-icone-clair");
+  --haras-or-biseau: #9d6628;
+  --haras-or-poli: var(--haras-or-poli-clair);
+  --reflet-lumiere: #fff3d4;
+  --reflet-intensite: 86%;
+  --reflet-ombre-intensite: 10%;
+}
+
+.haras-pictogrammes {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.client-experience .haras-picto {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 .55px .25px #20181b44);
+}
+
+.haras-picto-relief {
+  stroke: var(--haras-or-biseau);
+  stroke-width: 2.85;
+}
+
+.haras-picto-metal {
+  stroke: var(--haras-or-metal) var(--haras-or-icone);
+  stroke-width: 1.85;
+}
+
+.haras-picto-reflet {
+  stroke: #fff5d2;
+  stroke-width: 1.55;
+  opacity: 0;
+}
+
+@media (forced-colors: active) {
+  .haras-picto-relief, .haras-picto-metal {
+    stroke: CanvasText;
+  }
+}
+
+@supports ((background-clip: text) or (-webkit-background-clip: text)) and (-webkit-text-fill-color: transparent) {
+  @media screen and (forced-colors: none) {
+    :is(.client-experience, .public-visit) :is(
+      .carnet-prologue-lieu,
+      .client-brand strong,
+      .carnet-footer-identity strong,
+      .masthead .brand span,
+      main :is(h1, h2, h3) em
+    ):not(.titre-reflet, :has(.titre-reflet, .titre-mot)) {
+      background-image: var(--haras-or-poli);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    :is(.client-experience, .public-visit) :is(
+      .carnet-prologue-lieu,
+      .client-brand strong,
+      .carnet-footer-identity strong,
+      .masthead .brand span,
+      main :is(h1, h2, h3) em
+    )::selection {
+      -webkit-text-fill-color: currentColor;
+    }
+  }
+}
+
+.client-experience :is(.client-brand strong, .carnet-prologue-nom, .carnet-footer-identity strong),
+.public-visit .masthead .brand span,
+.visite-publique .visit-header span {
+  font-family: var(--haras-titrage);
+  font-weight: 850;
+  font-stretch: 90%;
+  letter-spacing: -.025em;
+}
+
+.client-experience .carnet-prologue-nom {
+  width: fit-content;
+  font-weight: 900;
+  font-stretch: 86%;
+  letter-spacing: -.04em;
+}
+
+.client-experience :is(.carnet-pause, .rencontre-ouverture, .carnet-prologue) {
+  --haras-or-titre: var(--haras-or-clair);
+  --haras-or-metal: url("#haras-or-icone-clair");
+  --haras-or-biseau: #9d6628;
+  --haras-or-poli: var(--haras-or-poli-clair);
+  --reflet-lumiere: #fff3da;
+  --reflet-intensite: 66%;
+  --reflet-ombre-intensite: 12%;
+}
+
+@media (min-width: 860px) and (min-height: 560px) {
+  .client-experience .carnet-opening {
+    --haras-or-titre: var(--haras-or-clair);
+    --haras-or-poli: var(--haras-or-poli-clair);
+    --reflet-lumiere: #fff3da;
+    --reflet-intensite: 66%;
+    --reflet-ombre-intensite: 12%;
+  }
+}
+
+.client-experience .client-main :is(h1, h2, h3),
+:is(.public-visit, .visite-publique) main :is(h1, h2, h3) {
+  font-family: var(--haras-titrage);
+  font-weight: 790;
+  font-stretch: 88%;
+  letter-spacing: -.03em;
+}
+
+.client-experience .client-main h1,
+:is(.public-visit, .visite-publique) main h1 {
+  font-weight: 860;
+  font-stretch: 82%;
+  letter-spacing: -.038em;
+}
+
+@media (max-width: 40rem) {
+  .client-experience .client-main :is(h1, h2),
+  :is(.public-visit, .visite-publique) main :is(h1, h2) {
+    font-stretch: 79%;
+  }
+}
+
 :is(.client-experience, .client-editorial, .public-visit) :is(.client-main, main) :is(h1, h2, h3) em {
-  font-family: "Fraunces Finitions", "Fraunces Carnet", Fraunces, Georgia, serif;
+  color: var(--haras-or-titre);
+  font-family: var(--haras-titrage);
   font-style: italic;
   font-weight: 900;
-  font-optical-sizing: auto;
   font-synthesis: none;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  @supports ((background-clip: text) or (-webkit-background-clip: text))
+    and (-webkit-text-fill-color: transparent) and (color: color-mix(in srgb, black, white)) {
+    .titre-reflet {
+      /* Le reflet se limite aux glyphes, avec la couleur du titre aux deux extrémités. */
+      background-image: linear-gradient(
+        112deg,
+        currentColor 34%,
+        color-mix(in srgb, currentColor, var(--reflet-ombre) var(--reflet-ombre-intensite)) 43%,
+        color-mix(in srgb, currentColor, var(--reflet-lumiere) var(--reflet-intensite)) 50%,
+        color-mix(in srgb, currentColor, var(--reflet-ombre) var(--reflet-ombre-intensite)) 57%,
+        currentColor 66%
+      );
+      background-size: 270% 100%;
+      background-position: 100% 50%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .titre-reflet::selection {
+      -webkit-text-fill-color: currentColor;
+    }
+  }
+}
+
+/* L’accent doré prend un peu plus de lumière lors du passage du reflet. */
+:is(.client-experience, .public-visit) main :is(h1, h2, h3) em {
+  --reflet-intensite: 50%;
+}
+
+:is(.client-experience, .public-visit) :is(.carnet-prologue-nom, .client-brand strong, .carnet-footer-identity strong, .masthead .brand span) {
+  --reflet-intensite: 84%;
 }
 
 .titre-mot {
@@ -49,10 +253,32 @@
   justify-content: center;
 }
 
+.logo-haras-menu {
+  display: block;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  object-fit: contain;
+  filter: var(--haras-logo-reflets);
+}
+
+.public-visit .brand {
+  color: var(--haras-or-clair);
+}
+
 .public-visit .intro {
   justify-content: center;
   text-align: center;
   text-wrap: balance;
+}
+
+.public-visit .view-switch button[aria-pressed="true"] {
+  background: var(--haras-or-bouton);
+  color: var(--haras-carmin-profond);
+}
+
+.public-visit .view-switch button .ui-icon {
+  color: var(--haras-or-fonce);
 }
 
 .public-visit .intro p {
@@ -80,18 +306,36 @@
     white-space: nowrap;
   }
 
-  .public-visit .brand img {
-    flex: none;
-    width: 2rem;
-    height: 2rem;
-  }
-
-  .public-visit .brand small {
-    font-size: .65rem;
-  }
-
   .public-visit .masthead .quiet {
     font-size: .8rem;
     text-wrap: balance;
   }
+}
+
+.visite-publique {
+  --forest: var(--haras-carmin);
+  --clay: var(--haras-or-fonce);
+  --rule: #d9c1c8;
+  color: var(--haras-carmin);
+  background: #f7f3e8;
+}
+
+.visite-publique :is(h1, h2, h3, .visit-header span) {
+  font-family: var(--haras-titrage);
+  font-weight: 710;
+  text-wrap: balance;
+}
+
+.visite-publique .visit-map {
+  background: var(--haras-rose);
+}
+
+.visite-publique button {
+  border-color: #997080;
+}
+
+.visite-publique button[aria-pressed="true"] {
+  border-color: var(--haras-or-bord);
+  background: var(--haras-or-bouton);
+  color: var(--haras-carmin-profond);
 }

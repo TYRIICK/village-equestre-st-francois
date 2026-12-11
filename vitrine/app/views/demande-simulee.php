@@ -10,7 +10,7 @@ $commentLabel = match ($code) {
 };
 ?>
 <link rel="stylesheet" href="<?= escape(clientAsset('/assets/demande-simulee.css')) ?>">
-<script defer src="<?= escape(clientAsset('/js/demande-simulee.js')) ?>"></script>
+<script type="module" src="<?= escape(clientAsset('/js/demande-simulee.js')) ?>"></script>
 <section class="client-wrap sim-layout" aria-labelledby="titre-simulation" data-sim-offer="<?= escape($code) ?>" data-sim-day="<?= $calendar['jour']->format('Y-m-d') ?>"
          <?php if ($agendaDemo !== null): ?>data-agenda-action="<?= escape($agendaDemo['action']) ?>" data-agenda-csrf="<?= escape(clientCsrfToken()) ?>"<?php endif; ?>>
   <nav class="client-breadcrumbs" aria-label="Fil d’Ariane">
@@ -26,7 +26,7 @@ $commentLabel = match ($code) {
           : 'Choisissez des places fictives, puis testez l’enregistrement de la demande et le dépôt de l’avis dans la boîte d’essai.' ?></p>
     </header>
     <div class="sim-panel">
-      <p id="sim-fallback">Si la simulation interactive ne s’affiche pas, <a href="<?= escape($formUrl) ?>">ouvrez le formulaire classique</a>.</p>
+      <p id="sim-fallback">Si la simulation interactive ne s’affiche pas, <a href="<?= escape($formUrl . '&mode=classique') ?>">ouvrez le formulaire classique</a>.</p>
       <form class="client-form" id="sim-form" autocomplete="off" hidden>
         <p id="sim-progress" class="client-kicker"></p>
         <section data-sim-step hidden>
@@ -56,16 +56,21 @@ $commentLabel = match ($code) {
             <?php if ($agendaDemo === null): ?><option disabled>Midi · indisponible dans la démo</option><?php endif; ?>
           </select>
           <?php if ($agendaDemo !== null): ?><p class="client-help" id="sim-places" role="status" hidden></p><?php endif; ?>
+          <?php if ($code === 'balad' && $agendaDemo === null): ?>
+            <p class="client-help">Scénario fictif de balade en mer avec un moniteur.</p>
+          <?php endif; ?>
+          <p id="sim-empty" class="client-help" role="status" hidden>Aucun créneau fictif disponible pour cette sélection.</p>
           <button type="button" class="client-button client-button-secondary" id="sim-more" hidden>Voir d’autres dates fictives</button>
         </section>
         <section data-sim-step hidden>
-          <h2 tabindex="-1">Qui fait la demande ?</h2>
+          <h2 tabindex="-1">Coordonnées du réservant</h2>
           <label for="sim-booker">Profil fictif du réservant</label>
           <select id="sim-booker" required>
             <option value="">Choisir un profil fictif</option>
-            <option value="camille">Camille Démo</option>
-            <option value="alex">Alex Démo</option>
+            <option value="camille" data-contact="camille@example.invalid">Camille Démo</option>
+            <option value="alex" data-contact="alex@example.invalid">Alex Démo</option>
           </select>
+          <p id="sim-contact" class="client-help" aria-live="polite"></p>
           <label for="sim-role"><?= $isGroup ? 'Présence du réservant' : 'Participation du réservant' ?></label>
           <select id="sim-role" required>
             <option value="">Choisir son rôle</option>
@@ -107,6 +112,14 @@ $commentLabel = match ($code) {
           <?php if ($code === 'balad'): ?>
             <label for="sim-adults">Dont adultes à cheval</label>
             <input id="sim-adults" type="number" inputmode="numeric" min="0" step="1" value="1" required>
+            <?php if ($agendaDemo === null): ?>
+              <label for="sim-aisance">Aisance au pas du groupe (facultatif)</label>
+              <select id="sim-aisance">
+                <option value="">À préciser avec le haras</option>
+                <option value="au-pas">À l’aise au pas</option>
+                <option value="debutant">Débutant</option>
+              </select>
+            <?php endif; ?>
           <?php endif; ?>
           <?php if ($code === 'chimen'): ?>
             <label for="sim-leaders">Adultes meneurs dédiés</label>
@@ -132,7 +145,8 @@ $commentLabel = match ($code) {
             <label for="sim-fault">Prochain envoi</label>
             <select id="sim-fault">
               <option value="">Simulation normale</option>
-              <option value="reseau">Erreur réseau simulée</option>
+              <option value="reseau">Erreur réseau avant envoi</option>
+              <option value="reponse">Coupure après envoi · réponse inconnue</option>
               <option value="indisponible">Créneau devenu indisponible</option>
             </select>
           </details><?php endif; ?>
@@ -141,16 +155,17 @@ $commentLabel = match ($code) {
         <div class="client-actions">
           <button type="button" class="client-button client-button-secondary" id="sim-back">Précédent</button>
           <button type="submit" class="client-button" id="sim-next">Continuer</button>
+          <button type="button" class="client-button" id="sim-verify" hidden>Vérifier la demande</button>
         </div>
       </form>
       <section id="sim-status" hidden>
         <p class="client-kicker">À valider</p>
-        <h2 tabindex="-1"><?= $agendaDemo === null ? escape($simulationLabel) : 'Demande d’essai enregistrée' ?></h2>
+        <h2 tabindex="-1"><?= $agendaDemo === null ? ($isGroup ? 'Demande de devis simulée' : 'Demande simulée, aucune réservation effectuée') : 'Demande d’essai enregistrée' ?></h2>
         <?php if ($agendaDemo !== null): ?>
-          <p>Les places d’essai ont été enregistrées. Paiement sur place après confirmation d’une sortie réelle.</p>
+          <p>Aucune réservation réelle n’a été effectuée. Pour une sortie confirmée par le haras, le paiement se fait sur place.</p>
           <p id="sim-avis" role="status"></p>
         <?php else: ?>
-          <p><?= $isGroup ? 'Le haras établit le prix et la date lors d’une demande réelle.' : 'Le haras décidera de la disponibilité lors d’une demande réelle.' ?> Cet essai reste dans votre navigateur.</p>
+          <p><?= $isGroup ? 'Le haras établit le prix et la date lors d’une demande réelle.' : 'Le haras décidera de la disponibilité lors d’une demande réelle.' ?> Cet essai utilise des données fictives.</p>
         <?php endif; ?>
         <p>Référence de l’essai <strong id="sim-reference"></strong></p>
         <dl class="client-facts" id="sim-receipt"></dl>

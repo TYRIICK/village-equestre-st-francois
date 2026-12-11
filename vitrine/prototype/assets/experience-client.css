@@ -8,22 +8,24 @@ html:has(.client-experience .client-dialog[open]) {
 }
 
 .client-experience {
-  --client-ink: #143628;
-  --client-green: #234b39;
-  --client-muted: #4a5d50;
+  --client-ink: var(--haras-carmin);
+  --client-accent: var(--haras-carmin-profond);
+  --client-muted: #6f404a;
+  --muted: var(--client-muted);
   --client-sand: #faf7f2;
   --client-paper: #fffdf8;
-  --client-line: #d3d8c9;
-  --client-control: #738575;
+  --client-fond-page: var(--client-sand);
+  --client-line: #ddc7cd;
+  --client-control: #997080;
   --client-gold: #efcf97;
-  --client-focus: #943d23;
+  --client-focus: #a61030;
   --client-radius: 16px;
   --client-media-radius: clamp(.65rem, 1.15vw, 1.05rem);
   --client-frame: min(100% - 2rem, 76rem);
   --client-reaction: 120ms;
   --client-change: 180ms;
   --client-panel: 240ms;
-  background: var(--client-sand);
+  background: var(--client-fond-page);
   color: var(--client-ink);
   font: 500 1rem/1.65 var(--sans);
 }
@@ -156,7 +158,7 @@ html:has(.client-experience .client-dialog[open]) {
   min-height: 48px;
   padding-inline: 0.55rem;
   font-weight: 700;
-  color: var(--client-green);
+  color: var(--client-accent);
   text-decoration-thickness: 2px;
   text-underline-offset: 0.33em;
 }
@@ -212,7 +214,7 @@ html:has(.client-experience .client-dialog[open]) {
 
 .client-experience .client-kicker {
   margin-block: 0 0.65rem;
-  color: var(--client-green);
+  color: var(--client-accent);
   font: 750 0.79rem/1.35 var(--sans);
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -231,7 +233,7 @@ html:has(.client-experience .client-dialog[open]) {
 .client-experience :where(.client-hero-media, .client-card-media) {
   min-width: 0;
   margin: 0;
-  background: #e4e9dc;
+  background: #efdee3;
   color: var(--client-ink);
 }
 
@@ -305,7 +307,7 @@ html:has(.client-experience .client-dialog[open]) {
   border: 1px solid var(--client-line);
   border-radius: var(--client-radius);
   background: var(--client-paper);
-  box-shadow: 0 16px 38px -32px #14362880;
+  box-shadow: 0 16px 38px -32px #780c2380;
 }
 
 .client-experience .client-card {
@@ -365,9 +367,9 @@ html:has(.client-experience .client-dialog[open]) {
 }
 
 .client-experience .client-note-success {
-  border-color: #376948;
-  background: #e7f0e2;
-  color: var(--client-green);
+  border-color: #87455c;
+  background: #f0dfe5;
+  color: var(--client-accent);
 }
 
 .client-experience .client-hero-copy > .client-note {
@@ -386,8 +388,8 @@ html:has(.client-experience .client-dialog[open]) {
 }
 
 .client-experience .client-filters a[aria-current] {
-  border-color: var(--client-green);
-  background: var(--client-green);
+  border-color: var(--client-accent);
+  background: var(--client-accent);
   color: var(--client-paper);
   text-decoration: underline;
 }
@@ -416,32 +418,33 @@ html:has(.client-experience .client-dialog[open]) {
   min-height: 48px;
   max-width: 100%;
   padding: 0.65rem 1.15rem;
-  border: 1px solid var(--client-ink);
+  border: 1px solid var(--haras-or-bord, var(--client-ink));
   border-radius: 8px;
-  background: var(--client-ink);
-  color: var(--client-paper);
+  background: var(--haras-or-bouton, var(--client-gold));
+  color: var(--haras-carmin-profond);
   font: 750 1rem/1.3 var(--sans);
   text-align: center;
   text-decoration: none;
   overflow-wrap: anywhere;
   cursor: pointer;
-  transition: background-color var(--client-reaction) ease, border-color var(--client-reaction) ease, color var(--client-reaction) ease;
+  transition: background-position 480ms cubic-bezier(.22,.72,.24,1), background-color var(--client-reaction) ease,
+    border-color var(--client-reaction) ease, color var(--client-reaction) ease;
 }
 
 .client-experience .client-button-secondary {
-  border-color: var(--client-control);
+  border-color: var(--haras-or-bord, var(--client-control));
   background: transparent;
   color: var(--client-ink);
 }
 
-.client-experience .client-button:not(.client-button-secondary):hover {
-  border-color: var(--client-green);
-  background: var(--client-green);
+.client-experience .client-button:not(.client-button-secondary, :disabled):is(:hover, :focus-visible, :active) {
+  border-color: var(--haras-or-fonce, var(--client-accent));
+  background-position: 100% 50%;
 }
 
-.client-experience .client-button-secondary:hover {
-  border-color: var(--client-ink);
-  background: #e9eee3;
+.client-experience .client-button-secondary:is(:hover, :focus-visible) {
+  border-color: var(--haras-or-fonce, var(--client-ink));
+  background: #f3e7d0;
 }
 
 .client-experience .client-hero :where(a, button, summary):focus-visible {
@@ -460,12 +463,12 @@ html:has(.client-experience .client-dialog[open]) {
 }
 
 .client-experience .client-hero .client-button-secondary {
-  border-color: #c3d1c3;
+  border-color: #dcc1cb;
   color: var(--client-paper);
 }
 
 .client-experience .client-hero .client-button-secondary:hover {
-  background: var(--client-green);
+  background: var(--client-accent);
 }
 
 .client-experience .client-form {
@@ -513,7 +516,7 @@ html:has(.client-experience .client-dialog[open]) {
   min-width: 1.2rem;
   height: 1.2rem;
   padding: 0;
-  accent-color: var(--client-green);
+  accent-color: var(--client-accent);
 }
 
 .client-experience :where(.client-form input[type="date"], .client-form input[type="number"]) {
@@ -637,7 +640,7 @@ html:has(.client-experience .client-dialog[open]) {
 }
 
 .client-experience .client-dialog::backdrop {
-  background: #102c21a6;
+  background: #2d0d1ea6;
 }
 
 .client-experience :where(.client-dialog, .client-form) [data-client-status]:empty {
@@ -646,7 +649,7 @@ html:has(.client-experience .client-dialog[open]) {
 
 .client-experience [data-client-status]:not(:empty) {
   margin-top: 0.75rem;
-  color: var(--client-green);
+  color: var(--client-accent);
   font-weight: 750;
 }
 
@@ -661,10 +664,10 @@ html:has(.client-experience .client-dialog[open]) {
 }
 
 .client-experience .client-footer {
+  --muted: #f5dbe2;
   padding-block: 1.75rem;
-  border-top: 1px solid var(--client-line);
-  background: var(--client-paper);
-  color: var(--client-muted);
+  background: var(--haras-carmin-profond);
+  color: #fff2dc;
 }
 
 .client-experience .client-footer :where(.client-wrap, .wrap) {
@@ -676,7 +679,7 @@ html:has(.client-experience .client-dialog[open]) {
 }
 
 .client-experience .client-footer a {
-  color: var(--client-ink);
+  color: #fff2dc;
   text-decoration: underline;
   text-underline-offset: 0.23em;
 }

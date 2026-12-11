@@ -1,12 +1,7 @@
 .client-parcours {
-  --serif: "Fraunces Carnet", Fraunces, Georgia, serif;
-  --parcours-rule: #c9c8b7;
-  --parcours-copper: #83462e;
-  background: #f7f2e7;
-}
-
-.client-parcours .client-footer {
-  border-color: var(--parcours-rule);
+  --serif: var(--haras-titrage);
+  --parcours-rule: #d9c1c8;
+  --parcours-accent: var(--haras-carmin-profond);
   background: #f7f2e7;
 }
 
@@ -35,7 +30,7 @@ html:has(.client-parcours) {
 }
 
 .client-parcours .carnet-explorer .client-filters a:is([aria-current], :hover) {
-  color: var(--parcours-copper);
+  color: var(--parcours-accent);
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: .4em;
@@ -93,7 +88,7 @@ html:has(.client-parcours) {
 }
 
 .catalogue-reperes dt {
-  color: var(--parcours-copper);
+  color: var(--parcours-accent);
   font-weight: 700;
 }
 
@@ -105,7 +100,7 @@ html:has(.client-parcours) {
   margin-block: clamp(1.3rem, 4vw, 3rem);
   padding: clamp(.9rem, 2.3vw, 1.85rem);
   border-radius: var(--client-media-radius);
-  background: #e8ebdd;
+  background: var(--haras-rose);
   scroll-margin-block-start: .65rem;
 }
 
@@ -145,11 +140,31 @@ html:has(.client-parcours) {
 }
 
 .prestations-liste li {
-  display: grid;
-  grid-template-rows: auto auto 1fr;
-  padding: clamp(.85rem, 1.25vw, 1.05rem);
-  border-radius: .65rem;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: clamp(.75rem, 1.2vw, 1rem);
+  border-radius: .85rem;
   background: #f7f2e7;
+}
+
+.prestations-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  object-position: center 25%;
+  margin-block-end: .75rem;
+  border-radius: .6rem;
+  background: var(--haras-rose);
+}
+
+.prestations-publiees > .prestations-credit {
+  margin: .75rem auto 0;
+  color: var(--client-muted);
+  font-size: .79rem;
+  text-align: center;
 }
 
 .prestations-liste h3 {
@@ -159,22 +174,31 @@ html:has(.client-parcours) {
 }
 
 .prestations-statut {
-  color: #82452e;
+  color: var(--parcours-accent);
   font-size: .82rem;
   font-weight: 720;
+}
+
+.prestations-statut-ouvert {
+  color: var(--client-accent);
+}
+
+.prestations-liste .prestations-demande {
+  margin-block-start: .7rem;
+  padding-inline: .5rem;
+  font-size: .87rem;
 }
 
 .prestations-reperes {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
   gap: .6rem;
-  align-self: end;
-  margin: .65rem 0 0;
-  padding-top: .3rem;
+  margin: 0;
+  padding-block-start: .8rem;
 }
 
 .prestations-reperes dt {
-  color: #48594d;
+  color: #654851;
   font-size: .79rem;
   font-weight: 650;
 }
@@ -220,7 +244,7 @@ html:has(.client-parcours) {
   gap: clamp(1.25rem, 4vw, 3.5rem);
   padding: clamp(1.05rem, 3vw, 2.4rem);
   border-radius: var(--client-media-radius);
-  background: #e8ebdd;
+  background: var(--haras-rose);
   scroll-margin-block-start: .65rem;
 }
 
@@ -265,7 +289,7 @@ html:has(.client-parcours) {
 }
 
 .carnet-horaires .haras-picto {
-  color: var(--parcours-copper);
+  color: var(--parcours-accent);
 }
 
 .carnet-horaires a:is(:hover, :focus-visible) {
@@ -306,7 +330,7 @@ a.catalogue-telephone {
   }
 
   .client-parcours .carnet-explorer .client-filters a {
-    background: #e8ebdd;
+    background: var(--haras-rose);
     text-align: center;
   }
 
@@ -329,7 +353,7 @@ a.catalogue-telephone {
   margin-block: .35rem;
   padding-inline: .75rem;
   border: 0;
-  background: #e8ebdd;
+  background: var(--haras-rose);
 }
 
 .client-parcours .carnet-detail-end details.client-details:last-of-type {
@@ -350,7 +374,7 @@ a.catalogue-telephone {
 
 .client-parcours .parcours-guide .client-section-head p {
   margin-block-start: .7rem;
-  color: var(--parcours-copper);
+  color: var(--parcours-accent);
   font: italic 500 clamp(1.35rem, 2.2vw, 1.9rem)/1.2 var(--serif);
 }
 
@@ -382,7 +406,7 @@ a.catalogue-telephone {
 }
 
 .client-parcours .parcours-guide .client-steps [aria-current] {
-  border-color: var(--parcours-copper);
+  border-color: var(--parcours-accent);
 }
 
 .client-parcours .parcours-demarche :is(.client-panel, .client-review) {
@@ -466,7 +490,7 @@ a.catalogue-telephone {
   }
 }
 .client-parcours .carnet-explorer#activites {
-  margin-block-start: clamp(1.5rem, 3.8vw, 3.7rem);
+  margin-block-start: clamp(.85rem, 1.75vw, 1.6rem);
   /* Laisser aussi le fil d’Ariane accessible quand un filtre cible cette section. */
   scroll-margin-block-start: 5.5rem;
 }

@@ -25,6 +25,16 @@
 
     syncLayout();
     compact.addEventListener('change', syncLayout);
+
+    const heightControl = document.querySelector('[data-plan-height]');
+    if (heightControl) {
+        const figure = heightControl.closest('[data-visite-cadre]');
+        heightControl.hidden = false;
+        heightControl.addEventListener('click', () => {
+            const reduced = figure.toggleAttribute('data-plan-compact');
+            heightControl.setAttribute('aria-pressed', String(reduced));
+        });
+    }
     document.addEventListener('keydown', (event) => {
         if (event.key !== 'Escape' || !compact.matches || !menu.open) return;
         closeMenu();

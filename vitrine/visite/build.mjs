@@ -1,16 +1,21 @@
 import { createRequire } from "node:module";
 import { createHash } from "node:crypto";
+import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { siteStructures } from "../../VISITE_INTERACTIVE/inventaireStructures.js";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
-const aurum = path.resolve(root, "../../VISITE_INTERACTIVE");
+const project = ["../..", "../../.."]
+  .map(directory => path.resolve(root, directory))
+  .find(directory => existsSync(path.join(directory, "VISITE_INTERACTIVE", "inventaireStructures.js")));
+if (!project) throw new Error("Sources de la visite interactive introuvables");
+const aurum = path.join(project, "VISITE_INTERACTIVE");
+const { siteStructures } = await import(pathToFileURL(path.join(aurum, "inventaireStructures.js")).href);
 const tooling = process.env.VISITE_NODE_MODULES || path.join(aurum, "node_modules");
 const require = createRequire(path.join(tooling, "resolve-from-here.cjs"));
 const { build } = require("esbuild");
-const src = process.env.VISITE_IGN_DIR || path.resolve(root, "../../V0_BLENDER/REFERENCE_IGN");
+const src = process.env.VISITE_IGN_DIR || path.join(project, "V0_BLENDER", "REFERENCE_IGN");
 
 const load = name => readFile(path.join(root, name));
 const loadAurum = name => readFile(path.join(aurum, name));
@@ -29,7 +34,8 @@ const [rawCSS, chartCSS, followupCSS, readingCSS, navigationCSS, dm, bold, lora,
   readFile(path.join(src, "Trace_equestre.json")), readFile(path.join(src, "Batiments_BD_TOPO.geojson")),
   loadAurum("assets/site_detail.glb"),
 ]);
-const [crownsFile, heightFile, ...sandFiles] = await Promise.all([
+const [galleryGlb, crownsFile, heightFile, ...sandFiles] = await Promise.all([
+  load("assets/galerie-arrivee.glb"),
   readFile(path.join(src, "Couronnes_low_poly.json")),
   readFile(path.join(src, "Hauteur_IGN_LiDAR_HD.json")),
   ...["diff", "nor_gl", "rough"].map(kind => loadAurum(`assets/dense_sand_${kind}_1k.jpg`)),
@@ -121,7 +127,8 @@ async function bundle(entry) {
       setup(build) {
         build.onResolve({ filter: /^\.\// }, args => {
           if (args.resolveDir !== root) return;
-          const directory = args.path === "./carte.js" ? root : aurum;
+          const local = ["./carte.js", "./habillage-public.js", "./noel-mouvement.js"].includes(args.path);
+          const directory = local ? root : aurum;
           return { path: path.resolve(directory, args.path) };
         });
       },
@@ -130,21 +137,21 @@ async function bundle(entry) {
   return result.outputFiles[0].text;
 }
 
-const [publicBundle, titleBundle, publicHtml, visitorCss, map] = await Promise.all([
+const [publicBundle, titleBundle, publicHtml, visitorCss, map, pictogrammes] = await Promise.all([
   bundle("visite-public.js"), bundle("front-titres.js"),
-  load("public.template.html"), load("visite-public.css"), load("carte.template.html"),
+  load("public.template.html"), load("visite-public.css"), load("carte.template.html"), load("../prototype/assets/pictogrammes-haras.svg"),
 ]);
 const visitor = patch(publicHtml.toString(), {
   FONT_NOTICES: [dmLicense.toString(), loraLicense.toString()].join("\n\n"),
-  CSS: css, GLB: glb.toString("base64"), ORTHO: asUri(photo, "image/jpeg"),
-  DATA: encode(data), MAP: map.toString().trim(), VISITOR_CSS: visitorCss.toString(),
+  CSS: css, GLB: glb.toString("base64"), GALLERY: galleryGlb.toString("base64"), ORTHO: asUri(photo, "image/jpeg"),
+  DATA: encode(data), MAP: map.toString().trim(), VISITOR_CSS: visitorCss.toString(), PICTOGRAMMES: pictogrammes.toString(),
   BUNDLE: publicBundle.replaceAll(/<\/script/gi, "<\\/script"),
 });
 if (/%%[A-Z_]+%%/.test(visitor)) {
   throw new Error("Certaines ressources n’ont pas été incorporées");
 }
 
-const output = path.resolve(root, "../.local/aurum");
+const output = process.argv[2] ? path.resolve(process.argv[2]) : path.resolve(root, "../.local/aurum");
 await mkdir(output, { recursive: true });
 await Promise.all([
   writeFile(path.join(output, "visite-public.html"), visitor),

@@ -20,7 +20,7 @@ $previewSizes = '(max-width: 760px) calc(100vw - 2rem), (max-width: 1300px) 52vw
 
 $publicPhone = static function (): void {
     if ($phone = clientPublicPhone()): ?>
-      <a class="catalogue-telephone" href="tel:<?= escape($phone['dial']) ?>">Appeler le haras · <?= escape($phone['number']) ?></a>
+      <a class="catalogue-telephone action-picto" href="tel:<?= escape($phone['dial']) ?>"><?= clientIcon('phone') ?><span>Appeler le Haras · <?= escape($phone['number']) ?></span></a>
     <?php endif;
 };
 
@@ -183,6 +183,15 @@ if ($mode === 'accueil'): ?>
 
   <?php $explorer(true); ?>
 
+  <?php if (($programme = clientNoelProgramme()) !== null && !clientNoelArchive($programme)): ?>
+    <div class="client-wrap">
+      <?php
+        $archived = false;
+        require __DIR__ . '/encart-noel.php';
+      ?>
+    </div>
+  <?php endif; ?>
+
   <section class="carnet-pause" id="histoire" aria-labelledby="titre-histoire">
     <div class="client-wrap carnet-pause-layout">
       <header class="carnet-pause-heading intro-centree">
@@ -206,45 +215,43 @@ if ($mode === 'accueil'): ?>
     <div class="carnet-arrival-feature">
       <header class="carnet-section-head carnet-arrival-intro intro-centree">
         <h2 id="titre-infos">Préparer <em>votre venue.</em></h2>
-        <?php if ($hasAurumVisit): ?>
-          <p>Survolez le haras, consultez le plan ou explorez le terrain au sol.</p>
-        <?php else: ?>
-          <p>Découvrez les lieux du parcours sur la maquette de démonstration.</p>
-        <?php endif; ?>
+        <p>Repérez le Haras sur la carte ou consultez les accès et la visite 3D.</p>
+        <a class="client-button action-picto" href="/plan-et-acces"><?= clientIcon('compass') ?><span>Consulter le plan</span></a>
       </header>
-      <?php if ($hasAurumVisit): ?>
-        <figure class="carnet-atlas">
-          <a class="carnet-plan-link" href="/visite-aurum?depuis=accueil">
-            <span class="carnet-plan-window">
-              <span class="carnet-plan-print">
-                <img src="<?= escape(clientAsset('/assets/visite-relief.webp')) ?>" alt=""
-                  srcset="<?= escape(clientAsset('/assets/visite-relief-600.webp')) ?> 600w, <?= escape(clientAsset('/assets/visite-relief.webp')) ?> 1248w"
-                  sizes="(orientation: portrait) min(calc(100vw - 2rem), 76rem), (max-width: 700px) calc(100vw - 2rem), (max-width: 1300px) 57vw, 710px"
-                  width="1248" height="702" loading="lazy" decoding="async">
-              </span>
-            </span>
-            <span class="carnet-plan-action action-picto"><?= clientIcon('compass') ?><span>Ouvrir le plan 3D</span></span>
-          </a>
-          <figcaption>Maquette du haras · Données IGN et Data ES</figcaption>
-        </figure>
-      <?php else: ?>
-        <a class="client-button carnet-plan-fallback action-picto" href="/visite-village?depuis=accueil"><?= clientIcon('compass') ?><span>Explorer la maquette de démonstration</span></a>
-      <?php endif; ?>
+      <?php
+      $directions = clientPublicDirections();
+      $googleMap = $directions['map'];
+      ?>
+      <figure class="carnet-atlas" data-carte-accueil>
+        <div class="carnet-atlas-card">
+          <div class="carnet-atlas-actions" role="group" aria-label="Échelle de la carte">
+            <button type="button" class="carnet-plan-action" aria-controls="carte-accueil" aria-pressed="true" data-carte-source="<?= escape($googleMap . '&z=13') ?>" hidden>Vue d’ensemble</button>
+            <button type="button" class="carnet-plan-action" aria-controls="carte-accueil" aria-pressed="false" data-carte-source="<?= escape($googleMap . '&z=17') ?>" hidden>Zoom sur le Haras</button>
+          </div>
+          <iframe id="carte-accueil" class="carnet-plan-frame" src="<?= escape($googleMap . '&z=13') ?>"
+                  title="Carte pour situer Le Haras à Saint-François" loading="lazy" referrerpolicy="no-referrer"></iframe>
+        </div>
+        <figcaption class="carnet-itineraires">
+          <strong>Itinéraire</strong>
+          <a class="client-button client-button-secondary action-picto" href="<?= escape($directions['google']) ?>" target="_blank" rel="noopener noreferrer"><?= clientIcon('pin') ?><span>Google Maps</span></a>
+          <a class="client-button client-button-secondary action-picto" href="<?= escape($directions['waze']) ?>" target="_blank" rel="noopener noreferrer"><?= clientIcon('pin') ?><span>Waze</span></a>
+        </figcaption>
+      </figure>
     </div>
     <div class="carnet-pratique-grid">
       <article>
-        <h3>Situer le haras</h3>
+        <h3>Venir au Haras</h3>
         <p><?= escape($publicAddress ?? 'Saint-François, Guadeloupe') ?></p>
         <p class="carnet-location-code">Code de localisation <strong>7PJF+2P</strong></p>
-        <p class="client-note">Le point d’accueil et le stationnement sont à préciser avec l’équipe avant de venir.</p>
+        <a class="client-button client-button-secondary action-picto" href="/plan-et-acces#arrivee"><?= clientIcon('pin') ?><span>Préparer mon arrivée</span></a>
       </article>
       <article id="contact">
-        <h3>Échanger avec l’équipe</h3>
-        <p>Choisissez une activité pour préparer votre demande. La date, le tarif et les conditions sont à confirmer avec le haras.</p>
-        <p class="client-note">Paiement sur place après confirmation de la sortie.</p>
+        <h3>Choisir votre sortie</h3>
+        <p>Comparez les activités et leurs tarifs. Le haras vous confirme les disponibilités et les conditions de la sortie.</p>
+        <p class="client-note">Le règlement se fait sur place.</p>
         <div class="carnet-contact-actions">
-          <?php $publicPhone(); ?>
-          <a class="carnet-catalogue-link action-picto" href="/activites"><?= clientIcon('compass') ?><span>Choisir une activité</span></a>
+          <a class="client-button action-picto" href="<?= $publishedOffers === [] ? '/activites' : '/activites#prestations' ?>"><?= clientIcon('compass') ?><span>Voir les activités</span></a>
+          <a class="client-button client-button-secondary action-picto" href="/plan-et-acces#contact"><?= clientIcon('clock') ?><span>Horaires et contact</span></a>
         </div>
       </article>
     </div>
@@ -291,7 +298,7 @@ if ($mode === 'accueil'): ?>
   <?php
     $demandLink = $requestUrl($offerCode, $offer['public'], $audience) . $originQuery . '&simulation=1';
     $demandLabel = match ($offer['public']) {
-        'cavalier' => 'Demander cette balade',
+        'cavalier' => 'Simuler une demande de balade',
         'groupe' => 'Simuler une demande de devis',
         default => 'Simuler une demande de visite',
     };

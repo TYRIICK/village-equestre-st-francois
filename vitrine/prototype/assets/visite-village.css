@@ -37,6 +37,7 @@ main, .visit-header {
 }
 .visit-header span, h1, h2, h3 { font-family: Fraunces, Georgia, serif; }
 .visit-header span { font-size: 1.45rem; font-weight: 650; }
+.visit-brand { display: inline-flex; align-items: center; gap: .55rem; text-decoration: none; }
 .visit-header a { color: var(--forest); text-underline-offset: .25em; }
 main { padding-block: clamp(2rem, 5vw, 4.5rem); }
 h1, h2, h3, p { margin: 0; }

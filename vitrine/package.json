@@ -1,0 +1,11 @@
+{
+  "name": "le-haras-vitrine",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@netlify/blobs": "11.1.13",
+    "google-auth-library": "11.4.0"
+  }
+}

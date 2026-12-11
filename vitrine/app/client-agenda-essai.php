@@ -87,13 +87,49 @@ function clientAgendaDemoSendNotice(PDO $db, array $receipt): bool
     return true;
 }
 
+function clientAgendaDemoValidKey(mixed $key): bool
+{
+    return is_string($key) && preg_match('/^DEMO-[0-9a-f]{24}$/D', $key) === 1;
+}
+
+function clientAgendaDemoFindReceipt(PDO $db, string $visitor, string $key): array|false
+{
+    $query = $db->prepare('SELECT demande.*, creneau.offre, creneau.jour, creneau.debut, creneau.fin
+        FROM demande JOIN creneau ON creneau.identifiant = demande.creneau
+        WHERE visiteur = ? AND cle = ?');
+    $query->execute([$visitor, $key]);
+    return $query->fetch();
+}
+
+function clientAgendaDemoFormatReceipt(array $receipt): array
+{
+    return [
+        'reference' => $receipt['reference'],
+        'statut' => 'À valider',
+        'avis_depose' => (bool) $receipt['avis_depose'],
+        'creneau' => ['date' => $receipt['jour'], 'debut' => $receipt['debut'], 'fin' => $receipt['fin']],
+    ];
+}
+
+function clientAgendaDemoVerify(PDO $db, string $offer, string $visitor, mixed $key): array
+{
+    if (!clientAgendaDemoValidKey($key)) {
+        return [422, ['message' => 'Vérifiez la référence de la demande d’essai.']];
+    }
+    $receipt = clientAgendaDemoFindReceipt($db, $visitor, $key);
+    if ($receipt === false || $receipt['offre'] !== $offer) {
+        return [404, ['erreur' => 'demande_introuvable']];
+    }
+    return [200, clientAgendaDemoFormatReceipt($receipt)];
+}
+
 function clientAgendaDemoRegister(PDO $db, string $offer, string $visitor, mixed $request): array
 {
     $key = is_array($request) ? ($request['identifiant'] ?? null) : null;
     $slot = $request['creneau']['identifiant'] ?? null;
     $party = $request['participants'] ?? null;
     $booker = $request['reservant'] ?? null;
-    if (!is_string($key) || preg_match('/^DEMO-[0-9a-f]{24}$/D', $key) !== 1
+    if (!clientAgendaDemoValidKey($key)
         || !is_string($slot) || strlen($slot) > 40 || !is_array($party) || !is_array($booker)
         || ($request['simulation'] ?? null) !== true || ($request['offre'] ?? null) !== $offer
         || !in_array($booker['profil'] ?? null, ['camille', 'alex'], true)
@@ -127,15 +163,10 @@ function clientAgendaDemoRegister(PDO $db, string $offer, string $visitor, mixed
     $created = false;
     $db->exec('BEGIN IMMEDIATE');
     try {
-        $find = $db->prepare('SELECT demande.*, creneau.offre, creneau.jour, creneau.debut
-            FROM demande JOIN creneau ON creneau.identifiant = demande.creneau
-            WHERE visiteur = ? AND cle = ?');
-        $find->execute([$visitor, $key]);
-        $receipt = $find->fetch();
-        $find->closeCursor();
+        $receipt = clientAgendaDemoFindReceipt($db, $visitor, $key);
         if ($receipt !== false && !hash_equals($receipt['empreinte'], $receipt['niveau'] === null ? $legacySignature : $signature)) {
             $db->exec('COMMIT');
-            return [409, ['message' => 'Cette demande a déjà été enregistrée. Rouvrez l’horaire initial pour retrouver le reçu.']];
+            return [409, ['erreur' => 'demande_existante', 'message' => 'Cette demande a déjà été enregistrée. Vérifiez son reçu.']];
         }
         if ($receipt === false) {
             $eligibility = $db->prepare('SELECT 1 FROM creneau_niveau WHERE creneau = ? AND niveau = ?');
@@ -167,9 +198,7 @@ function clientAgendaDemoRegister(PDO $db, string $offer, string $visitor, mixed
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
             $insert->execute([$reference, $visitor, $key, $signature, $slot, $riders, $counts['meneurs'], $counts['accompagnateurs'],
                 $offer === 'balad' ? $adults : null, $booker['profil'], $booker['participation'], $level]);
-            $find->execute([$visitor, $key]);
-            $receipt = $find->fetch();
-            $find->closeCursor();
+            $receipt = clientAgendaDemoFindReceipt($db, $visitor, $key);
             $created = true;
         }
         $db->exec('COMMIT');
@@ -178,8 +207,8 @@ function clientAgendaDemoRegister(PDO $db, string $offer, string $visitor, mixed
         throw $error;
     }
 
-    $notified = clientAgendaDemoSendNotice($db, $receipt);
-    return [$created ? 201 : 200, ['reference' => $receipt['reference'], 'statut' => 'À valider', 'avis_depose' => $notified]];
+    $receipt['avis_depose'] = clientAgendaDemoSendNotice($db, $receipt);
+    return [$created ? 201 : 200, clientAgendaDemoFormatReceipt($receipt)];
 }
 
 function handleClientAgendaDemoPost(?PDO $db, string $offer): never
@@ -194,9 +223,11 @@ function handleClientAgendaDemoPost(?PDO $db, string $offer): never
     $body = $_POST['demande'] ?? null;
     $request = is_string($body) && strlen($body) <= 8192 ? json_decode($body, true, 16) : null;
     try {
-        [$status, $response] = $db === null
-            ? [503, ['message' => 'L’agenda d’essai est momentanément indisponible.']]
-            : clientAgendaDemoRegister($db, $offer, $visitor, $request);
+        [$status, $response] = match (true) {
+            $db === null => [503, ['message' => 'L’agenda d’essai est momentanément indisponible.']],
+            array_key_exists('verifier', $_POST) => clientAgendaDemoVerify($db, $offer, $visitor, $_POST['verifier']),
+            default => clientAgendaDemoRegister($db, $offer, $visitor, $request),
+        };
     } catch (PDOException) {
         [$status, $response] = [503, ['message' => 'L’enregistrement est momentanément indisponible. Réessayez avec la même demande.']];
     }

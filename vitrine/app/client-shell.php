@@ -5,6 +5,7 @@ const CLIENT_MENU_PAGES = [
     '/activites' => ['Activités', 'Découvrir les cinq expériences', 'compass'],
     '/la-rencontre' => ['La rencontre', 'Approcher les poneys en famille', 'horse'],
     '/plan-et-acces' => ['Plan et accès', 'Explorer le plan et préparer sa venue', 'pin'],
+    '/evenements' => ['Événements', 'Voir les prochains rendez-vous', 'calendar'],
     '/client-vitrine.html' => ['Catalogue', 'Filtrer les offres par public', 'book'],
     '/groupes' => ['Groupes', 'Organiser une sortie à plusieurs', 'people'],
 ];
@@ -17,10 +18,11 @@ function clientAsset(string $path): string
 
 function clientIcon(string $name): string
 {
-    static $sprite;
-    $sprite ??= clientAsset('/assets/pictogrammes-haras.svg');
-    return '<svg class="haras-picto" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="'
-        . escape($sprite . '#i-' . $name) . '"></use></svg>';
+    $symbol = escape('#i-' . $name);
+    return '<svg class="haras-picto" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+        . '<use class="haras-picto-relief" href="' . $symbol . '"></use>'
+        . '<use class="haras-picto-metal" href="' . $symbol . '"></use>'
+        . '<use class="haras-picto-reflet" href="' . $symbol . '"></use></svg>';
 }
 
 function renderClientNotFound(): never
@@ -41,7 +43,11 @@ function renderClient(string $title, string $template, array $data = []): void
     $hasExplorer = in_array($mode, ['accueil', 'catalogue'], true);
     $hasClientControls = $template === 'client-demarches' || ($data['offerCode'] ?? null) === 'chimen';
     $navigationPath = $data['navigationPath'] ?? '/client-vitrine.html';
-    $navigationLabel = CLIENT_MENU_PAGES[$navigationPath][0] ?? ($navigationPath === '/' ? 'Accueil' : '');
+    $navigationLabel = CLIENT_MENU_PAGES[$navigationPath][0] ?? match ($navigationPath) {
+        '/' => 'Accueil',
+        '/mentions-legales' => 'Mentions légales',
+        default => '',
+    };
     $currentKind = $editorial || $mode === 'catalogue' ? 'page' : 'location';
     require __DIR__ . '/views/client-shell.php';
 }

@@ -1,18 +1,18 @@
 .activites-edition {
-  --edition-ink: #173a2d;
-  --edition-copper: #83462e;
+  --edition-ink: var(--haras-carmin);
+  --edition-accent: var(--haras-carmin-profond);
   --edition-gutter: clamp(1.25rem, 2.45vw, 2.6rem);
   width: var(--carnet-frame);
   margin-inline: auto;
-  padding-block: clamp(2rem, 4.7vw, 4.7rem) 1rem;
+  padding-block: clamp(.85rem, 1.8vw, 1.55rem) 1rem;
   color: var(--edition-ink);
 }
 
 .activites-titre {
   display: grid;
   justify-items: center;
-  gap: .75rem;
-  padding-block-end: clamp(1rem, 2.3vw, 2rem);
+  gap: .6rem;
+  padding-block-end: clamp(.85rem, 1.6vw, 1.35rem);
 }
 
 .activites-edition .activites-titre h1 {
@@ -23,14 +23,17 @@
 }
 
 .activites-edition .activites-titre h1 em {
-  color: var(--edition-copper);
+  color: var(--edition-accent);
 }
 
-.activites-titre p {
-  max-inline-size: 49ch;
+.activites-edition .activites-titre p {
+  max-inline-size: 70ch;
   font-size: clamp(1rem, 1.32vw, 1.18rem);
-  line-height: 1.56;
+  line-height: 1.46;
+  text-wrap: balance;
 }
+
+.activites-edition .prestations-publiees { margin-block-start: 0; }
 
 .activites-sommaire {
   display: grid;
@@ -54,7 +57,7 @@
 .activites-photo {
   overflow: hidden;
   border-radius: var(--client-media-radius);
-  background: #dce5d2;
+  background: var(--haras-rose);
 }
 
 .activites-photo img {
@@ -88,7 +91,7 @@
 }
 
 .activites-public {
-  color: var(--edition-copper);
+  color: var(--edition-accent);
   font: 700 .8rem/1.35 var(--sans);
 }
 
@@ -108,7 +111,7 @@
 
 .activites-edition .activites-fiche:is(:hover, :focus-visible) :is(h2, h3) {
   text-decoration-line: underline;
-  text-decoration-color: var(--edition-copper);
+  text-decoration-color: var(--edition-accent);
   text-decoration-thickness: 1px;
   text-underline-offset: .15em;
 }
@@ -116,7 +119,7 @@
 .activites-ensemble {
   padding: clamp(1rem, 1.65vw, 1.6rem);
   border-radius: var(--client-media-radius);
-  background: #e7e9db;
+  background: #eddee3;
 }
 
 .activites-edition .activites-ensemble > h2 {
@@ -131,7 +134,7 @@
   color: inherit;
   min-height: 44px;
   text-decoration: underline;
-  text-decoration-color: var(--edition-copper);
+  text-decoration-color: var(--edition-accent);
   text-decoration-thickness: 1px;
   text-underline-offset: .15em;
 }

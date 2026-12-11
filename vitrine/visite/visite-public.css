@@ -1,19 +1,4 @@
 @font-face {
-  font-family: "Fraunces Carnet";
-  src: url("/assets/fonts/fraunces-carnet-normal.woff2") format("woff2");
-  font-weight: 400 750;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Fraunces Carnet";
-  src: url("/assets/fonts/fraunces-carnet-italique.woff2") format("woff2");
-  font-weight: 500;
-  font-style: italic;
-  font-display: swap;
-}
-
-@font-face {
   font-family: "Plus Jakarta Sans";
   src: url("/assets/fonts/jakarta.woff") format("woff");
   font-weight: 200 800;
@@ -21,18 +6,38 @@
 }
 
 .public-visit {
-  --page: #f7f4ed;
-  --ink: #143628;
-  --display: "Fraunces Carnet", Georgia, serif;
+  --page: #f7f2e7;
+  --paper: #fffaf4;
+  --ink: var(--haras-carmin);
+  --muted: #6f404a;
+  --line: #ddc7cd;
+  --primary: var(--haras-carmin);
+  --primary-hover: var(--haras-carmin-profond);
+  --map: #efdce1;
+  --map-ink: var(--haras-carmin);
+  --sage: var(--haras-rose);
+  --shadow: 0 12px 32px #780c2321;
+  --viewer-control-shadow: 0 2px 9px #780c2326;
+  --display: var(--haras-titrage);
   --body: "Plus Jakarta Sans", system-ui, sans-serif;
 }
 
-.public-visit .masthead {background:#f7f2e7;border-bottom-color:#c9c8b7}
-.public-visit .brand {font:625 1.2rem/1.1 var(--display)}
-.public-visit .brand small {font:600 .72rem/1.35 var(--body)}
-.public-visit .masthead .quiet {text-decoration:underline;text-underline-offset:.25em}
+.public-visit .masthead {background:var(--haras-carmin);border-bottom-color:var(--haras-noir)}
+.public-visit .brand {font:750 1.3rem/1.1 var(--display)}
+.public-visit .masthead .quiet {
+  min-height:44px;
+  color:#fff2dc;
+  text-decoration:underline;
+  text-underline-offset:.25em;
+}
+.public-visit .masthead .quiet:is(:hover,:focus-visible,:active) {
+  background:var(--haras-or-clair);
+  color:var(--haras-carmin-profond);
+}
+.public-visit .visit-simulation {display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:750;text-underline-offset:.25em}
+.public-visit .visit-simulation:focus-visible {outline:2px solid var(--primary);outline-offset:3px}
+.public-visit .masthead :is(.brand,.quiet):focus-visible {outline-color:var(--haras-or-clair)}
 .public-visit .intro h1 {text-wrap:balance}
-.public-visit .intro h1 em {color:#83462e}
 .public-visit .visit-static-plan {margin:0}
 .public-visit .visit-static-plan img {display:block;width:100%;height:auto;border-radius:12px}
 .public-visit .visit-static-plan figcaption {margin-top:.65rem;color:var(--ink)}
@@ -45,7 +50,11 @@
 .public-visit #map-inspection-link,
 .public-visit #guide,
 .public-visit #reading-inspector {display:none}
+.public-visit .viewer {border-color:var(--line)}
 .public-visit .viewer-top {justify-content:flex-end}
+.public-visit :is(.view-switch,.map-controls,.viewer-bottom > span,.angle-menu summary,.walk-toggle,.walk-pad button) {box-shadow:var(--viewer-control-shadow)}
+.public-visit :is(.walk-toggle,.walk-pad button) {color:var(--ink)}
+.public-visit .walk-toggle[aria-pressed="true"] {background:var(--haras-or-bouton);color:var(--haras-carmin-profond)}
 
 @media (max-width:1100px) and (orientation:portrait) {
   .public-visit .viewer {height:clamp(270px,65svh,720px)}
@@ -58,7 +67,6 @@
 @media (max-width: 25rem) {
   .public-visit .masthead-inner {gap:.4rem}
   .public-visit .masthead .quiet {
-    min-height:44px;
     padding-inline:.35rem;
     white-space:normal;
     text-align:end;
@@ -68,4 +76,146 @@
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {navigation:auto}
   :root {view-transition-name:none}
+}
+
+.public-visit .map2d {background:var(--map)}
+.public-visit .map-marker {background:var(--primary);border-color:#fffaf0;box-shadow:0 2px 6px #780c2355}
+.public-visit .map-marker[data-state="check"] {background:var(--paper);color:var(--ink);border-color:#9d6074}
+.public-visit .map-marker[data-state="proposal"] {background:#80571e}
+.public-visit .map-marker[aria-current="true"] {box-shadow:0 0 0 4px #f4d7a5bd,0 4px 12px #780c2370}
+.public-visit .map-marker-name {background:var(--paper);box-shadow:0 2px 8px #780c2336}
+.public-visit .viewer-bottom {color:var(--ink)}
+.public-visit .map-controls {background:#e5cdd7}
+.public-visit :is(.map-controls,.view-switch) button:where(:hover,:focus-visible):not([aria-pressed="true"]) {background:var(--haras-rose)}
+.public-visit :is(.compass,.map-controls button,.walk-pad button) {color:var(--haras-or-fonce)}
+.public-visit :is(.ui-icon,#reset-view svg path) {
+  stroke:var(--haras-or-metal) var(--haras-or-fonce);
+  stroke-width:2;
+  filter:drop-shadow(0 .4px .2px #20181b58);
+}
+.public-visit :is(.compass svg,.angle-compass) {stroke:var(--haras-or-biseau)}
+.public-visit :is(.compass svg,.angle-compass) path:first-of-type {fill:#82501b}
+.public-visit :is(.compass svg,.angle-compass) path:last-of-type {fill:#dab275}
+.public-visit :is(.angle-menu[open] summary,.angle-menu summary:hover,.walk-pad button:active) {background:var(--haras-rose)}
+.public-visit .angle-panel :is(select,.angle-pad button) {background:var(--page)}
+.public-visit .angle-pad button:is(:hover,[aria-pressed="true"]) {background:var(--haras-rose);border-color:#9d6074}
+
+.public-visit-embedded {
+  --viewer-height: 100dvh;
+  overflow: hidden;
+  background: var(--map);
+}
+
+.public-visit-embedded :is(.masthead, .intro, main > footer) { display: none; }
+
+.public-visit-embedded main.wrap {
+  width: 100%;
+  margin: 0;
+}
+
+.public-visit-embedded .visit-static-plan img {
+  max-height: calc(100dvh - 3rem);
+  border-radius: 0;
+  object-fit: contain;
+}
+
+.public-visit-embedded .visit-static-plan figcaption {
+  margin: .35rem .7rem;
+  text-align: center;
+}
+
+.public-visit-embedded .public-map-stage {
+  display: flex;
+  flex-direction: column;
+  height: var(--viewer-height);
+}
+
+.public-visit-embedded #viewer {
+  flex: 1 1 0;
+  min-height: 0;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.public-visit-embedded .angle-panel {
+  max-height: max(66px, calc(var(--viewer-height) - 205px));
+}
+
+.public-viewpoints {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45rem 1rem;
+  margin-bottom: .55rem;
+  padding: .5rem;
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.public-viewpoints[hidden] { display: none; }
+
+.public-visit-embedded .public-viewpoints {
+  margin-bottom: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.public-viewpoint-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .3rem;
+}
+
+.public-viewpoint-choices button {
+  min-height: 44px;
+  padding: .4rem .55rem;
+  border: 1px solid var(--line);
+  border-radius: .4rem;
+  background: var(--page);
+  color: var(--ink);
+  font-size: .82rem;
+  font-weight: 700;
+}
+
+.public-viewpoint-choices button:hover:not(:disabled) {
+  border-color: var(--primary);
+}
+
+.public-viewpoint-choices button[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--paper);
+}
+
+.public-viewpoint-choices button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.public-viewpoint-notes p {
+  margin: 0;
+  font-size: .77rem;
+  line-height: 1.35;
+}
+
+.public-viewpoint-notes .webgl-status {
+  position: static;
+  max-width: none;
+  padding: 0;
+  background: none;
+  color: var(--muted);
+}
+
+.public-visit #map-help {
+  max-width: calc(100% - 3.05rem);
+}
+
+@media (max-width: 34rem) {
+  .public-viewpoint-choices {
+    width: 100%;
+  }
 }

@@ -15,7 +15,7 @@ function clientOffers(): array
             'image' => '/assets/famille.webp',
             'hauteur' => 667,
             'alt' => 'Un enfant et un adulte brossent un poney.',
-            'description' => 'Approcher les poneys, découvrir les gestes de pansage et comprendre le tour en main avec un adulte à côté du cavalier.',
+            'description' => 'Approchez les poneys, découvrez le pansage et le tour en main avec un adulte à pied.',
             'preparation' => 'Indiquez le nombre de cavaliers, d’adultes meneurs et de visiteurs supplémentaires. L’adulte meneur accompagne le cavalier à pied et tient le poney pendant le tour.',
             'questions' => [
                 'Que prévoit le parcours ?' => 'La présentation du projet réunit une visite guidée, une initiation aux gestes de pansage et un tour en main. Le déroulement de votre sortie est à confirmer.',
@@ -77,18 +77,18 @@ function clientOffers(): array
             ],
         ],
         'seminaire' => [
-            'nom' => 'Journée séminaire',
+            'nom' => 'Séminaire',
             'public' => 'groupe',
-            'repere' => 'En équipe',
-            'duree' => 'Une journée sur mesure',
+            'repere' => 'Professionnels, équipes et associations',
+            'duree' => 'Format et durée à convenir',
             'depart' => 'Accueil au haras, horaire à convenir',
             'conditions' => 'Programme sur devis, adapté aussi aux participants qui restent à pied.',
-            'orientation' => 'Une journée de groupe sur mesure',
+            'orientation' => 'Un cadre pour vos rendez-vous professionnels',
             'image' => '/assets/seminaire.webp',
             'hauteur' => 667,
             'alt' => 'Un groupe échange autour d’une table à l’ombre.',
-            'description' => 'Une journée à construire pour votre entreprise ou association. Le programme peut inclure les personnes qui préfèrent rester à pied.',
-            'preparation' => 'Décrivez les objectifs de votre journée, la composition de votre groupe et les besoins des personnes qui ne souhaitent pas monter.',
+            'description' => 'Organisez un séminaire, une réunion de travail ou un temps d’équipe au Haras. Le programme se construit avec votre entreprise, votre équipe ou votre association, avec des options pour les participants qui restent à pied.',
+            'preparation' => 'Indiquez les objectifs du séminaire, le format souhaité et les besoins des participants.',
             'questions' => [
                 'Le programme est-il défini à l’avance ?' => 'Le programme et les besoins du groupe se précisent lors de la préparation du devis.',
             ],
@@ -145,6 +145,12 @@ function clientPublicConfiguration(): array
     return $config = (is_array($data) ? $data : []) + $defaults;
 }
 
+function clientPublicAddress(): ?string
+{
+    $address = clientPublicConfiguration()['adresse'] ?? 'Chemin de la Princesse, 97118 Saint-François';
+    return is_string($address) ? $address : null;
+}
+
 function clientPublicPhone(): ?array
 {
     $configured = getenv('KARUKERA_PUBLIC_PHONE') ?: (clientPublicConfiguration()['telephone'] ?? '');
@@ -169,10 +175,24 @@ function clientPublicContact(): array
     $email = $config['courriel'] ?? null;
     $siret = $config['siret'] ?? null;
     return [
-        'courriel' => is_string($email) && filter_var($email, FILTER_VALIDATE_EMAIL) !== false ? $email : null,
+        'courriel' => is_string($email) && filter_var($email, FILTER_VALIDATE_EMAIL) !== false
+            ? $email
+            : 'contact.leharas@gmail.com',
         'siret' => is_string($siret) && preg_match('/^[0-9]{14}$/D', $siret) === 1
             ? substr($siret, 0, 3) . ' ' . substr($siret, 3, 3) . ' ' . substr($siret, 6, 3) . ' ' . substr($siret, 9)
             : null,
+        'facebook' => 'https://www.facebook.com/leharas.saintfrancois/',
+        'site' => 'https://leharasadventures.com/',
+    ];
+}
+
+function clientPublicDirections(): array
+{
+    $destination = rawurlencode('16.2800625,-61.2756875');
+    return [
+        'map' => 'https://www.google.com/maps?q=' . $destination . '&hl=fr&output=embed',
+        'google' => 'https://www.google.com/maps/dir/?api=1&destination=' . $destination . '&dir_action=navigate',
+        'waze' => 'https://waze.com/ul?ll=' . $destination . '&navigate=yes',
     ];
 }
 
@@ -185,6 +205,18 @@ function clientPublishedOffers(): array
     return array_filter($advertised, static fn(mixed $offer): bool =>
         is_array($offer) && is_string($offer['nom'] ?? null) && trim($offer['nom']) !== ''
         && is_int($offer['centimes'] ?? null) && $offer['centimes'] >= 0);
+}
+
+function clientPublishedDuration(array $offer): string
+{
+    $minutes = is_int($offer['minutes'] ?? null) ? $offer['minutes'] : 0;
+    $hours = intdiv($minutes, 60);
+    return match (true) {
+        $minutes <= 0 => 'Durée à préciser',
+        $hours === 0 => $minutes . ' min',
+        $minutes % 60 === 0 => $hours . ' h',
+        default => $hours . ' h ' . ($minutes % 60),
+    };
 }
 
 function clientOfferPublicLabel(array $offer): string
@@ -248,14 +280,22 @@ function renderClientCatalogue(string $route): void
 {
     $offers = clientOffers();
     $publishedOffers = clientPublishedOffers();
-    $publicAddress = clientPublicConfiguration()['adresse'] ?? null;
-    $publicAddress = is_string($publicAddress) ? $publicAddress : null;
+    $publicAddress = clientPublicAddress();
     $hasAurumVisit = is_file(localDirectory() . '/aurum/visite-public.html');
     if ($route !== '/client-vitrine.html' && isset(CLIENT_MENU_PAGES[$route])) {
+        $contactOffer = null;
+        $requestedName = $route === '/plan-et-acces' ? ($_GET['prestation'] ?? null) : null;
+        foreach ($publishedOffers as $publishedOffer) {
+            if ($publishedOffer['nom'] === $requestedName && ($publishedOffer['statut'] ?? null) !== 'a_venir') {
+                $contactOffer = $publishedOffer;
+                break;
+            }
+        }
         renderClient(CLIENT_MENU_PAGES[$route][0], 'page-' . substr($route, 1), [
             'offers' => $offers,
             'publishedOffers' => $publishedOffers,
             'publicAddress' => $publicAddress,
+            'contactOffer' => $contactOffer,
             'navigationPath' => $route,
             'hasAurumVisit' => $hasAurumVisit,
         ]);
@@ -273,7 +313,7 @@ function renderClientCatalogue(string $route): void
     $mode = $route === '/client-vitrine.html' ? 'catalogue' : 'accueil';
     $offerCode = null;
     $offer = null;
-    $title = $mode === 'accueil' ? 'Le Haras de Saint-François' : 'Catalogue des activités';
+    $title = $mode === 'accueil' ? 'Le Haras' : 'Catalogue des activités';
     $originPage = null;
     $originQuery = '';
     if ($mode === 'catalogue' && array_key_exists('activite', $_GET)) {

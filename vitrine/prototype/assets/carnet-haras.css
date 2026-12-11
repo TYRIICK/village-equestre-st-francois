@@ -1,38 +1,21 @@
-@font-face {
-  font-family: "Fraunces Carnet";
-  src: url("fonts/fraunces-carnet-normal.woff2") format("woff2");
-  font-weight: 400 750;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Fraunces Carnet";
-  src: url("fonts/fraunces-carnet-italique.woff2") format("woff2");
-  font-weight: 500;
-  font-style: italic;
-  font-display: swap;
-}
-
 .client-carnet {
-  --serif: "Fraunces Carnet", Fraunces, Georgia, serif;
+  --serif: var(--haras-titrage);
   --carnet-paper: #f7f2e7;
-  --carnet-forest: #173a2d;
-  --carnet-terracotta: #8b4730;
-  --carnet-moss: #dce5d2;
+  --client-fond-page: var(--carnet-paper);
+  --carnet-encre: var(--haras-carmin);
+  --carnet-accent: var(--haras-carmin-profond);
+  --carnet-rose: var(--haras-rose);
   --carnet-straw: #edd2a1;
-  --carnet-rule: #c9c8b7;
-  --carnet-outline: #748070;
+  --carnet-rule: #d9c1c8;
+  --carnet-outline: #976e7e;
   --carnet-frame: min(100% - clamp(2rem, 5vw, 5rem), 83rem);
   --client-frame: var(--carnet-frame);
   --carnet-gap: clamp(1.4rem, 4vw, 4rem);
   --carnet-chapter-space: clamp(3rem, 8vw, 8rem);
-  color: var(--carnet-forest);
-  background: var(--carnet-paper);
+  color: var(--carnet-encre);
 }
 
-.client-carnet .client-header,
-.client-carnet .client-footer {
+.client-carnet .client-header {
   border-color: var(--carnet-rule);
   background: var(--carnet-paper);
 }
@@ -54,12 +37,12 @@
 }
 
 .client-carnet .client-main :where(h1, h2) em {
-  color: var(--carnet-terracotta);
+  color: var(--carnet-accent);
   font-weight: 500;
 }
 
 .client-carnet .client-kicker {
-  color: var(--carnet-terracotta);
+  color: var(--carnet-accent);
 }
 
 .client-carnet :where(.carnet-hero, .carnet-explorer, .carnet-fiche) {
@@ -85,7 +68,7 @@
 
 .client-carnet .carnet-hero h1 {
   margin-block: .5rem 1.05rem;
-  color: var(--carnet-forest);
+  color: var(--carnet-encre);
   font-size: clamp(2.3rem, 5.1vw, 5.4rem);
   font-weight: 625;
   line-height: 1.04;
@@ -94,7 +77,7 @@
 
 .client-carnet .carnet-hero-copy .client-lede {
   max-width: 36ch;
-  color: var(--carnet-forest);
+  color: var(--carnet-encre);
 }
 
 .client-carnet .carnet-hero-copy .client-actions {
@@ -118,7 +101,7 @@
   display: block;
   width: 100%;
   height: auto;
-  background: var(--carnet-moss);
+  background: var(--carnet-rose);
   object-fit: cover;
 }
 
@@ -172,6 +155,10 @@
   max-width: 49ch;
 }
 
+.client-carnet.client-parcours .carnet-explorer > .carnet-section-head {
+  margin-block-end: clamp(1rem, 2vw, 1.7rem);
+}
+
 .client-carnet .carnet-explorer-layout {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
@@ -200,7 +187,7 @@
   gap: 0.18rem;
   padding: 0.5rem 0.95rem 0.65rem 1rem;
   border-radius: .55rem;
-  color: var(--carnet-forest);
+  color: var(--carnet-encre);
   transition: background-color 140ms ease;
 }
 
@@ -217,11 +204,11 @@
 }
 
 .client-carnet .carnet-choice:hover {
-  background: #eaece0;
+  background: #f4e7e9;
 }
 
 .client-carnet .carnet-choice:is([aria-current]:not([aria-current="false"]), [aria-pressed="true"], .is-active) {
-  background: var(--carnet-moss);
+  background: var(--carnet-rose);
 }
 
 .client-carnet .carnet-choice:is([aria-current]:not([aria-current="false"]), [aria-pressed="true"], .is-active) .carnet-choice-title {
@@ -249,7 +236,7 @@
   grid-area: image;
   aspect-ratio: 1.45;
   border-radius: var(--client-media-radius);
-  background: linear-gradient(135deg, #dce5d2, #eee6d4);
+  background: linear-gradient(135deg, var(--haras-rose), #eee6d4);
 }
 
 .client-carnet .carnet-preview-media img {
@@ -277,7 +264,7 @@
   position: relative;
   padding: 0.65rem 0.85rem;
   background: var(--client-paper);
-  color: var(--carnet-forest);
+  color: var(--carnet-encre);
 }
 
 .client-carnet .carnet-preview-copy {
@@ -285,6 +272,23 @@
   justify-items: start;
   gap: 0.75rem;
   padding-block: 0.75rem;
+}
+
+.client-carnet.client-parcours .carnet-preview-copy {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  text-align: center;
+}
+
+.client-carnet.client-parcours .carnet-preview-media figcaption {
+  margin-inline: auto;
+  text-align: center;
+}
+
+.client-carnet.client-parcours .carnet-preview-copy [data-carnet-description] {
+  margin-inline: auto;
+  max-inline-size: 56ch;
+  text-wrap: balance;
 }
 
 .client-carnet .carnet-preview-copy :is(h2, h3) {
@@ -297,9 +301,9 @@
   margin-block-start: clamp(2rem, 4.5vw, 4.5rem);
   padding-block: var(--carnet-pause-inset);
   background:
-    radial-gradient(ellipse at 92% -12%, #50734e52 0%, transparent 58%),
-    radial-gradient(ellipse at 8% 122%, #50734e2e 0%, transparent 58%),
-    var(--carnet-forest);
+    radial-gradient(ellipse at 92% -12%, #cf2c4a52 0%, transparent 58%),
+    radial-gradient(ellipse at 8% 122%, #d127452e 0%, transparent 58%),
+    var(--carnet-encre);
   color: var(--client-paper);
 }
 
@@ -328,7 +332,7 @@
   aspect-ratio: 1000 / 667;
   overflow: hidden;
   border-radius: var(--client-media-radius);
-  background: var(--carnet-forest);
+  background: var(--carnet-encre);
 }
 
 .client-carnet .carnet-grooming-shot img {
@@ -340,7 +344,7 @@
 }
 
 .client-carnet .carnet-pause-media figcaption {
-  color: var(--carnet-moss);
+  color: var(--carnet-rose);
   font-size: 0.84rem;
 }
 
@@ -359,17 +363,6 @@
 
 .client-carnet :where(.carnet-pause-copy, .carnet-pratique-grid article) > .client-button {
   margin-block-start: 1.15rem;
-}
-
-.client-carnet .carnet-pause .client-button {
-  border-color: var(--carnet-straw);
-  background: var(--carnet-straw);
-  color: var(--carnet-forest);
-}
-
-.client-carnet .carnet-pause .client-button:hover {
-  border-color: var(--client-paper);
-  background: var(--client-paper);
 }
 
 .client-carnet .carnet-pause :is(a, button):focus-visible {
@@ -507,7 +500,7 @@
     display: inline-flex;
     align-items: center;
     min-height: 48px;
-    color: var(--carnet-forest);
+    color: var(--carnet-encre);
     font-weight: 700;
     text-decoration: underline;
     text-underline-offset: 0.25em;
@@ -584,7 +577,8 @@
 @media (min-width: 860px) and (min-height: 560px) {
   .client-carnet .carnet-opening {
     --opening-scroll: clamp(16rem, 58svh, 34rem);
-    background: #151f17;
+    --carnet-fondu-ouverture: linear-gradient(to bottom, var(--client-fond-page), transparent var(--carnet-raccord-photo));
+    background: var(--haras-carmin-profond);
   }
 
   .client-carnet .carnet-opening.is-scrubbed {
@@ -609,6 +603,10 @@
     inset: 0;
   }
 
+  .carnet-opening-shot {
+    border-radius: 0;
+  }
+
   .client-carnet .carnet-opening .carnet-opening-shot img {
     height: 100%;
     aspect-ratio: auto;
@@ -620,8 +618,10 @@
     inset: 0;
     content: "";
     background:
-      linear-gradient(90deg, #151f17 13%, rgb(21 31 23 / 91%) 35%, rgb(21 31 23 / 24%) 58%, transparent 76%),
-      linear-gradient(0deg, rgb(15 22 17 / 62%), transparent 23%);
+      var(--carnet-fondu-ouverture),
+      linear-gradient(to top, var(--client-fond-page), transparent var(--carnet-raccord-photo)),
+      linear-gradient(90deg, var(--haras-carmin-profond) 13%, #780c23ed 34%, #780c2342 57%, transparent 76%),
+      linear-gradient(0deg, #54091f9e, transparent 23%);
     pointer-events: none;
   }
 
@@ -644,15 +644,12 @@
     color: var(--carnet-paper);
   }
 
-  .client-carnet .carnet-opening .client-button:first-child {
-    background: var(--carnet-straw);
-    border-color: var(--carnet-straw);
-    color: #172519;
+  .client-carnet .carnet-opening .client-button-secondary {
+    --haras-or-icone: var(--haras-or-clair);
   }
 
-  .client-carnet .carnet-opening .client-button:first-child:hover {
-    background: var(--carnet-paper);
-    border-color: var(--carnet-paper);
+  .client-carnet .carnet-opening .client-button-secondary:is(:hover, :focus-visible) {
+    background: var(--haras-carmin);
   }
 
   .client-carnet .carnet-opening .carnet-hero-media figcaption {
@@ -662,7 +659,7 @@
     padding: 0.3rem 0.65rem;
     border: 0;
     border-radius: 0.2rem;
-    background: rgb(15 22 17 / 82%);
+    background: rgb(42 12 27 / 82%);
     color: var(--carnet-paper);
     font-size: 0.74rem;
   }
@@ -741,7 +738,7 @@
 }
 
 .client-carnet .carnet-activities .carnet-choice[aria-current="true"] {
-  background: #e7e8d9;
+  background: #ecdae0;
 }
 
 .client-carnet .carnet-activities .carnet-preview {
@@ -752,7 +749,7 @@
   min-width: 0;
   overflow: hidden;
   border-radius: var(--client-media-radius);
-  background: var(--carnet-forest);
+  background: var(--haras-noir);
   color: var(--carnet-paper);
 }
 
@@ -762,8 +759,7 @@
   grid-template-areas: "picture";
   aspect-ratio: 1.73;
   overflow: hidden;
-  border-radius: var(--client-media-radius);
-  background: var(--carnet-moss);
+  background: var(--carnet-rose);
 }
 
 .client-carnet .carnet-activities .carnet-preview-media::before {
@@ -774,6 +770,15 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
+}
+
+.carnet-activities-panorama::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: clamp(1.15rem, 4.5vw, 2.75rem);
+  background: linear-gradient(to top, var(--haras-noir), transparent);
+  pointer-events: none;
 }
 
 .carnet-activities-camera {
@@ -798,7 +803,7 @@
   margin: 0;
   padding: .18rem .45rem;
   border: 0;
-  background: rgb(14 31 24 / 85%);
+  background: rgb(49 15 31 / 85%);
   color: #fff9eb;
   font-size: .72rem;
 }
@@ -831,7 +836,7 @@
 .carnet-activities .carnet-preview-copy [data-carnet-description] {
   max-width: 54ch;
   margin-block-start: .6rem;
-  color: #e1e9de;
+  color: #f0dce4;
   font-size: .96rem;
   line-height: 1.5;
 }
@@ -839,16 +844,18 @@
 .client-carnet .carnet-activities .carnet-preview-copy .client-button {
   min-height: 44px;
   padding: .5rem .8rem;
-  border: 1px solid #b8c2ac;
+  border: 1px solid var(--haras-or-clair);
   border-radius: .5rem;
   background: transparent;
-  color: var(--carnet-paper);
+  color: var(--haras-or-clair);
+  --haras-or-icone: var(--haras-or-clair);
   white-space: nowrap;
 }
 
 .client-carnet .carnet-activities .carnet-preview-copy .client-button:is(:hover, :focus-visible) {
-  background: var(--carnet-straw);
-  color: var(--carnet-forest);
+  background: var(--haras-or-bouton);
+  color: var(--haras-carmin-profond);
+  --haras-or-icone: var(--haras-or-fonce);
   outline-color: var(--carnet-straw);
 }
 
@@ -882,74 +889,73 @@
   line-height: 1.55;
 }
 
+.client-carnet .carnet-arrival-intro > .client-button {
+  margin-block-start: 1.15rem;
+}
+
 .carnet-atlas {
   min-width: 0;
   margin: 0;
 }
 
-.carnet-atlas .carnet-plan-link {
-  display: grid;
-  gap: .65rem;
-  color: var(--carnet-paper);
-  text-decoration: none;
-}
-
-.carnet-plan-window,
-.carnet-plan-print,
-.carnet-plan-print img {
-  display: block;
-  width: 100%;
-  height: 100%;
+.carnet-atlas-card {
   overflow: hidden;
-}
-
-.carnet-plan-window {
-  height: auto;
-  aspect-ratio: 1.96;
+  border: 1px solid var(--haras-or-bord);
   border-radius: var(--client-media-radius);
-  background: var(--carnet-moss);
+  background: var(--haras-noir);
 }
 
-.carnet-plan-print img {
-  object-fit: cover;
-  object-position: 50% 54%;
-  transform-origin: 50% 54%;
+.carnet-atlas-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .35rem;
+  padding: .5rem;
 }
+
+.carnet-atlas-actions:has(> button[hidden]) { display: none; }
 
 .carnet-plan-action {
-  display: inline-flex;
-  justify-self: end;
+  min-height: 44px;
+  padding: .35rem .7rem;
+  border: 1px solid #efd39e80;
+  border-radius: .55rem;
+  background: transparent;
+  color: #fff2dc;
+  font: 680 .84rem/1.2 var(--sans);
+  cursor: pointer;
+}
+
+.carnet-plan-action[aria-pressed="true"],
+.carnet-plan-action:is(:hover, :focus-visible) {
+  background: var(--haras-or-clair);
+  color: var(--haras-carmin-profond);
+}
+
+.carnet-plan-frame {
+  display: block;
+  width: 100%;
+  height: clamp(18rem, 35vw, 29rem);
+  border: 0;
+  background: var(--client-paper);
+}
+
+.carnet-itineraires {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: .6rem;
-  border-radius: .55rem;
-  min-height: 48px;
-  padding: .65rem 1.1rem;
-  background: var(--carnet-forest);
-  color: var(--carnet-paper);
-  font-weight: 700;
+  gap: .5rem .7rem;
+  margin-block-start: .72rem;
+  color: var(--haras-carmin-profond);
 }
 
-.carnet-plan-action > .haras-picto {
-  color: var(--carnet-straw);
+.carnet-itineraires .client-button {
+  min-height: 44px;
+  padding-inline: .85rem;
+  font-size: .85rem;
 }
 
-.carnet-plan-link:is(:hover, :focus-visible) .carnet-plan-action {
-  background: #102b24;
-  text-decoration: underline;
-  text-underline-offset: .22em;
-}
-
-.carnet-atlas figcaption {
-  margin-top: .5rem;
-  color: var(--client-muted);
-  font-size: .79rem;
-  line-height: 1.4;
-}
-
-.carnet-plan-fallback {
-  justify-self: start;
-}
 
 .client-carnet .carnet-arrival .carnet-pratique-grid {
   margin-block-start: clamp(2rem, 4vw, 3.5rem);
@@ -957,8 +963,24 @@
 }
 
 .client-carnet .carnet-arrival .carnet-pratique-grid article {
-  padding-block: .35rem 0;
+  padding: clamp(1.05rem, 2.5vw, 2rem);
+  border-radius: var(--client-media-radius);
+  background: var(--haras-rose);
 }
+
+.client-carnet :is(.carnet-arrival, #parcours) .carnet-pratique-grid article {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.client-carnet :is(.carnet-arrival, #parcours) .carnet-pratique-grid article p {
+  margin-inline: auto;
+  text-wrap: balance;
+}
+
+.client-carnet .carnet-arrival .carnet-contact-actions { justify-content: center; }
 
 .client-carnet .carnet-arrival .client-note {
   padding: 0;
@@ -976,7 +998,7 @@
 
 .carnet-location-code strong {
   margin-inline-start: .45rem;
-  color: var(--carnet-forest);
+  color: var(--carnet-encre);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -994,7 +1016,7 @@
   align-items: center;
   min-height: 44px;
   margin: 0;
-  color: var(--carnet-forest);
+  color: var(--carnet-encre);
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: .24em;
@@ -1004,10 +1026,6 @@
   .carnet-arrival-feature {
     grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;
-  }
-
-  .carnet-plan-window {
-    aspect-ratio: 16 / 9;
   }
 }
 
@@ -1021,8 +1039,8 @@
     margin-top: .65rem;
   }
 
-  .carnet-plan-action {
-    justify-self: stretch;
+  .carnet-plan-frame {
+    height: clamp(18rem, 82vw, 25rem);
   }
 
   .client-carnet .carnet-arrival .carnet-pratique-grid {
@@ -1073,8 +1091,8 @@
   }
 
   .client-carnet .carnet-activities .carnet-choice[aria-current="true"] {
-    background: var(--carnet-forest);
-    border-color: var(--carnet-forest);
+    background: var(--carnet-encre);
+    border-color: var(--carnet-encre);
     color: var(--carnet-paper);
   }
 
@@ -1094,7 +1112,7 @@
     align-items: center;
     justify-self: end;
     min-height: 44px;
-    color: var(--carnet-forest);
+    color: var(--carnet-encre);
     font-size: .82rem;
     text-decoration: underline;
     text-underline-offset: .22em;

@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#143628">
-  <title>Plan 3D · Le Haras de Saint-François</title>
-  <link rel="icon" href="/assets/embleme-etrier-houle.webp" type="image/webp">
+  <meta name="theme-color" content="#a61030">
+  <title>Plan 3D · Le Haras</title>
+  <link rel="icon" href="/assets/logo-haras-officiel-112.webp" type="image/webp">
   <!-- Licences des polices intégrées
 %%FONT_NOTICES%%
   -->
@@ -16,12 +16,13 @@
   <script defer src="/js/titres-publics.js"></script>
   <noscript><style>.public-visit #viewer, .public-visit .intro p {display:none}</style></noscript>
 </head>
-<body class="public-visit">
+<body class="public-visit{{KARUKERA_EMBEDDED}}">
+  %%PICTOGRAMMES%%
   <header class="masthead">
     <div class="wrap masthead-inner">
-      <a class="brand" href="/">
-        <img src="/assets/embleme-etrier-houle.webp" alt="" width="40" height="40">
-        <span>Le Haras<small>de Saint-François</small></span>
+      <a class="brand" href="/" aria-label="Le Haras, accueil">
+        <img class="logo-haras-menu" src="/assets/logo-haras-h.webp" alt="" width="44" height="44">
+        <span>Le Haras</span>
       </a>
       <a class="quiet" href="{{KARUKERA_RETURN}}">{{KARUKERA_RETURN_LABEL}}</a>
     </div>
@@ -30,18 +31,27 @@
     <section class="intro" aria-labelledby="titre">
       <div>
         <h1 id="titre">Le haras <em>en 3D.</em></h1>
-        <p>Survolez le haras, consultez le plan ou explorez le terrain au sol.</p>
+        <p>Maquette de démonstration · cadrages indicatifs. Survolez le haras, consultez le plan ou explorez le terrain au sol.</p>
+        <a class="visit-simulation" href="/client-reservation.html?produit=balad&amp;simulation=1">Tester une demande de balade</a>
       </div>
     </section>
     <noscript>
       <figure class="visit-static-plan">
-        <img src="/assets/visite-relief.webp" srcset="/assets/visite-relief-600.webp 600w, /assets/visite-relief.webp 1248w"
-             sizes="(max-width: 800px) 100vw, 1248px" width="1248" height="702"
+        <img src="/assets/visite-aurum-apercu.webp" srcset="/assets/visite-aurum-apercu-640.webp 640w, /assets/visite-aurum-apercu.webp 1280w"
+             sizes="(max-width: 800px) 100vw, 1280px" width="1280" height="720"
              alt="Vue oblique de la maquette avec la carrière, les bâtiments et les chemins du haras.">
         <figcaption>Vue en relief du haras. Activez JavaScript pour manipuler la 3D, consulter le plan ou explorer le terrain au sol.</figcaption>
       </figure>
     </noscript>
-    %%MAP%%
+    <section class="public-map-stage" aria-label="Plan et vues du haras">
+      <div id="public-viewpoints" class="public-viewpoints" hidden>
+        <div class="public-viewpoint-choices" role="group" aria-label="Repères de visite" data-viewpoint-choices></div>
+        <div class="public-viewpoint-notes">
+          <p role="status" id="viewpoint-status">Choisissez un repère de la maquette.</p>
+        </div>
+      </div>
+      %%MAP%%
+    </section>
     <aside id="guide" hidden></aside>
     <aside id="reading-inspector" hidden></aside>
     <footer>
@@ -51,6 +61,7 @@
   <script id="map-photo" type="text/plain">%%ORTHO%%</script>
   <script id="site-data" type="application/json">%%DATA%%</script>
   <script id="site-geometry" type="text/plain">%%GLB%%</script>
+  <script id="gallery-geometry" type="text/plain">%%GALLERY%%</script>
   <script nonce="{{KARUKERA_NONCE}}">%%BUNDLE%%</script>
 </body>
 </html>

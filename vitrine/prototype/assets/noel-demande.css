@@ -1,0 +1,116 @@
+.noel-demande-page {
+  max-width: 46rem;
+}
+
+.noel-demande-page [hidden] {
+  display: none;
+}
+
+.noel-demande-page > .noel-card {
+  margin-block-start: 1.15rem;
+}
+
+.noel-demande-page fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.noel-demande-field,
+.noel-demande-form {
+  display: grid;
+  gap: .55rem;
+}
+
+.noel-demande-form {
+  gap: 1.1rem;
+}
+
+.noel-demande-page :is(.noel-demande-field > label, legend) {
+  font-weight: 750;
+}
+
+.noel-demande-page select {
+  inline-size: 100%;
+  min-block-size: 44px;
+  max-inline-size: 100%;
+  padding: .55rem .65rem;
+  border: 1px solid #806c57;
+  border-radius: .45rem;
+  background: #fffaf0;
+  color: #281906;
+  font: inherit;
+}
+
+.noel-demande-dates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: .5rem;
+  margin-block-start: .55rem;
+}
+
+.noel-demande-dates label {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  min-block-size: 44px;
+  padding: .35rem .65rem;
+  border: 1px solid #806c57;
+  border-radius: .45rem;
+  background: #fffaf0;
+}
+
+.noel-demande-dates label:has(input:checked) {
+  border-color: #851932;
+  background: #f7e5cd;
+}
+
+.noel-demande-dates input {
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+  flex: none;
+  accent-color: #851932;
+}
+
+.noel-demande-recap {
+  display: grid;
+  grid-template-columns: minmax(7rem, max-content) minmax(0, 1fr);
+  gap: .6rem 1rem;
+  margin-block: 1.1rem;
+}
+
+.noel-demande-recap dt {
+  font-weight: 750;
+}
+
+.noel-demande-recap dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.noel-demande-erreur {
+  color: #84203b;
+  font-weight: 750;
+}
+
+.noel-demande-page :is(select, input, button, a):focus-visible {
+  outline: 2px solid #6f1531;
+  outline-offset: 3px;
+}
+
+.noel-demande-page .client-actions,
+.noel-demande-page #noel-demande-confirmee > a {
+  margin-block-start: 1rem;
+}
+
+@media (max-width: 28rem) {
+  .noel-demande-recap {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .25rem;
+  }
+
+  .noel-demande-recap dd {
+    margin-block-end: .5rem;
+  }
+}

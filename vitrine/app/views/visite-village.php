@@ -18,22 +18,27 @@ $versions = [
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Maquette de démonstration · Le Haras de Saint-François</title>
-  <link rel="icon" href="/assets/embleme-etrier-houle.webp" type="image/webp">
+  <title>Maquette de démonstration · Le Haras</title>
+  <link rel="icon" href="/assets/logo-haras-officiel-112.webp" type="image/webp">
   <link rel="stylesheet" href="/assets/visite-village.css">
   <link rel="stylesheet" href="/assets/titres-publics.css">
   <style media="(prefers-reduced-motion: no-preference)">@view-transition { navigation: auto; } ::view-transition { pointer-events: none; }</style>
+  <script defer src="<?= escape(clientAsset('/js/titres-publics.js')) ?>"></script>
   <script defer src="/js/visite-village.js"></script>
 </head>
-<body>
+<body class="visite-publique">
 <header class="visit-header">
-  <span>Le Haras de Saint-François</span>
+  <a class="visit-brand" href="/" aria-label="Le Haras, accueil">
+    <img class="logo-haras-menu" src="<?= escape(clientAsset('/assets/logo-haras-h.webp')) ?>" width="44" height="44" alt="">
+    <span>Le Haras</span>
+  </a>
   <a href="<?= escape($visitReturn) ?>"><?= escape($visitReturnLabel) ?></a>
 </header>
 <main id="visite-village" data-visit data-view="plan" data-lieu="prairie" data-version="0">
   <div class="intro-centree">
     <h1>Maquette de démonstration</h1>
     <p class="visit-intro">Explorez trois lieux imaginaires du haras et leurs aménagements dans cette maquette de démonstration.</p>
+    <p><a href="/client-reservation.html?produit=balad&amp;simulation=1">Tester une demande de balade</a></p>
   </div>
   <div class="visit-layout">
     <section class="visit-map" aria-label="Maquette du village">

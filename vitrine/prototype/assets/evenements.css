@@ -1,0 +1,435 @@
+@font-face {
+  font-family: "Bodoni Noël";
+  src: url("/assets/fonts/bodoni-moda-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+.events-page,
+.event-invite {
+  --noel-rouge: var(--haras-carmin);
+  --noel-vin: var(--haras-carmin-profond);
+  --noel-or: #f3cf86;
+  --noel-creme: #f7efe0;
+  --noel-encre: #332721;
+}
+
+.events-page {
+  max-width: 68rem;
+  padding-block: clamp(2rem, 5vw, 4.5rem) clamp(3rem, 7vw, 6rem);
+  color: var(--noel-encre);
+}
+
+.events-page :is(h1, h2, h3, p) { margin: 0; }
+.events-page p { margin-block-start: .65rem; }
+.events-index { padding-block: clamp(.8rem, 1.75vw, 1.75rem) clamp(1.75rem, 3.5vw, 3rem); }
+.events-heading { margin-block-end: clamp(1rem, 2vw, 1.75rem); }
+.client-experience:has(.events-index) {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100svh;
+}
+.client-experience:has(.events-index) .client-main { padding-block-end: 0; }
+.client-experience:has(.events-index) .client-footer { flex: 1 0 auto; }
+.events-empty { text-align: center; }
+
+#noel-au-haras,
+#titre-tarifs-noel {
+  scroll-margin-block-start: calc(var(--carnet-nav-height, 4.5rem) + .75rem);
+}
+
+.event-invite,
+.noel-hero {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #d6a86a;
+  border-radius: clamp(1.15rem, 2.5vw, 1.65rem);
+  background: var(--noel-rouge);
+  color: #fffaf0;
+  text-align: center;
+}
+
+.event-invite {
+  margin-block: clamp(2rem, 5vw, 4.5rem);
+  padding: clamp(2.7rem, 6vw, 4rem) clamp(1rem, 4vw, 3rem);
+}
+
+.events-index .event-invite,
+.noel-hero {
+  padding: clamp(2.6rem, 4.1vw, 3.65rem) clamp(.8rem, 4vw, 3rem);
+}
+
+.events-index .event-invite { margin-block: 0; }
+
+.noel-hero-copy {
+  position: relative;
+  max-width: 39rem;
+  margin-inline: auto;
+  text-wrap: pretty;
+}
+
+.client-experience :is(.event-invite, .noel-hero) .event-label {
+  margin: 0 auto;
+  color: var(--noel-or);
+  font-size: .82rem;
+  font-weight: 760;
+}
+
+.client-experience .event-invite :is(h2, p),
+.client-experience .noel-hero-copy > p {
+  margin-inline: auto;
+  color: inherit;
+}
+
+.client-experience .event-invite h2 {
+  margin-block: .35rem;
+  font-size: clamp(1.65rem, 4.5vw, 2.7rem);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.noel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: .6rem .8rem;
+  margin-block-start: 1.3rem;
+}
+
+.client-experience .noel-actions .client-button {
+  max-width: 100%;
+  min-height: 44px;
+  padding-inline: 1rem;
+  color: var(--noel-vin);
+  background: var(--noel-or);
+  text-align: center;
+}
+
+.client-experience .noel-actions .noel-button-secondary {
+  border: 1px solid #f3cf86ab;
+  color: #fffaf0;
+  background: transparent;
+}
+
+.client-experience .noel-actions .noel-button-secondary:hover {
+  background: #fffaf014;
+}
+
+.client-experience .noel-actions .client-button:focus-visible {
+  outline: 2px solid #fffaf0;
+  outline-offset: 3px;
+}
+
+.noel-page {
+  display: grid;
+  padding-block-start: clamp(.8rem, 1.75vw, 1.75rem);
+  gap: clamp(2rem, 5vw, 3.75rem);
+}
+.noel-page > * { min-width: 0; }
+
+.noel-decor {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.noel-branch {
+  position: absolute;
+  inline-size: clamp(4.65rem, 17%, 11.25rem);
+  aspect-ratio: 1;
+}
+
+.noel-hero .noel-branch { inline-size: clamp(4.65rem, 14%, 9.5rem); }
+
+.noel-branch-top-start { top: 0; left: 0; transform-origin: top left; }
+.noel-branch-top-end { top: 0; right: 0; transform-origin: top right; }
+.noel-branch-bottom-start { bottom: 0; left: 0; transform-origin: bottom left; }
+.noel-branch-bottom-end { bottom: 0; right: 0; transform-origin: bottom right; }
+
+.noel-branch img {
+  position: absolute;
+  left: var(--root-left);
+  top: var(--root-top);
+  inline-size: var(--sprig-width);
+  block-size: auto;
+  display: block;
+  /* Place la tige de l’image au point d’ancrage, jusque derrière le cadre. */
+  transform-origin: var(--stem-x, 2%) var(--stem-y, 2%);
+  transform: translate(calc(0% - var(--stem-x, 2%)), calc(0% - var(--stem-y, 2%)))
+    rotate(var(--angle)) scaleX(var(--flip, 1));
+  filter: drop-shadow(0 .18rem .2rem #4d0a244f);
+}
+
+.noel-motif-pin {
+  --root-left: -14%;
+  --root-top: 13%;
+  --sprig-width: 103%;
+  --angle: -27deg;
+}
+
+.noel-motif-gui {
+  --root-left: 22%;
+  --root-top: -13%;
+  --sprig-width: 69%;
+  --angle: -12deg;
+}
+
+.noel-motif-cedre {
+  --root-left: 113%;
+  --root-top: 11%;
+  --sprig-width: 94%;
+  --angle: 25deg;
+  --flip: -1;
+}
+
+.noel-motif-eucalyptus {
+  --stem-x: 7%;
+  --stem-y: 5%;
+  --root-left: 77%;
+  --root-top: -13%;
+  --sprig-width: 72%;
+  --angle: 11deg;
+  --flip: -1;
+}
+
+.noel-motif-herbes,
+.noel-motif-houx {
+  --stem-x: 97%;
+  --stem-y: 98%;
+  --flip: -1;
+}
+
+.noel-motif-herbes {
+  --root-left: -12%;
+  --root-top: 103%;
+  --sprig-width: 90%;
+  --angle: 12deg;
+}
+
+.noel-motif-houx {
+  --root-left: 24%;
+  --root-top: 108%;
+  --sprig-width: 67%;
+  --angle: -8deg;
+}
+
+.noel-branch-bottom-end .noel-motif-gui {
+  --root-left: 112%;
+  --root-top: 95%;
+  --sprig-width: 89%;
+  --angle: 164deg;
+}
+
+.noel-branch-bottom-end .noel-motif-eucalyptus {
+  --root-left: 77%;
+  --root-top: 113%;
+  --sprig-width: 66%;
+  --angle: 194deg;
+  --flip: 1;
+}
+
+.noel-motif-pomme-de-pin {
+  --stem-x: 50%;
+  --stem-y: 50%;
+  --root-left: 95%;
+  --root-top: 88%;
+  --sprig-width: 31%;
+  --angle: -22deg;
+}
+
+.noel-guirlande {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  inline-size: min(41%, 21rem);
+  block-size: auto;
+  transform: translate(-50%, -33%);
+}
+
+.noel-suspension {
+  position: absolute;
+  inset-block-start: 0;
+  display: grid;
+  justify-items: center;
+  inline-size: clamp(1.05rem, 3.9%, 2.3rem);
+}
+
+.noel-suspension::before {
+  content: "";
+  inline-size: 1px;
+  block-size: var(--cordon);
+  background: #e6bc76;
+}
+
+.noel-suspension img {
+  inline-size: 100%;
+  block-size: auto;
+  margin-block-start: -1px;
+  filter: drop-shadow(0 .2rem .25rem #4d0a2470);
+}
+
+.noel-suspension-boule-carmin { inset-inline-start: 7%; --cordon: clamp(1rem, 3vw, 3rem); }
+.noel-suspension-boule-or { inset-inline-start: 15%; --cordon: clamp(.35rem, 1.2vw, 1rem); }
+.noel-suspension-boule-ivoire { inset-inline-end: 13%; --cordon: clamp(.55rem, 1.7vw, 1.55rem); }
+.noel-suspension-boule-cotelee { inset-inline-end: 5.2%; --cordon: clamp(1.25rem, 3.3vw, 3.35rem); }
+
+@media (forced-colors: active) {
+  .noel-decor { display: none; }
+}
+
+.client-experience .client-main .noel-hero h1 {
+  margin: .55rem auto 0;
+  color: #fffaf0;
+  font: 660 clamp(1.38rem, 5.4vw, 4.05rem)/1.01 "Bodoni Noël", Georgia, serif;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+
+.client-experience .noel-hero-copy > p:not(.event-label) {
+  margin-block-start: 1rem;
+  max-width: 44ch;
+}
+
+.client-experience .noel-page :is(h1, h2, h3),
+.client-experience .noel-page p {
+  margin-inline: auto;
+  text-align: center;
+}
+
+.client-experience .noel-page h2 {
+  color: var(--noel-rouge);
+  font-size: clamp(1.5rem, 3.4vw, 2.35rem);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.client-experience .noel-page h3 {
+  color: var(--noel-vin);
+  font-size: clamp(1.15rem, 2.2vw, 1.55rem);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.noel-page p { max-width: 65ch; text-wrap: pretty; }
+
+.noel-workshops,
+.noel-schedule,
+.noel-approach {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(.85rem, 2.5vw, 1.45rem);
+}
+
+.noel-workshops,
+.noel-schedule,
+.noel-table-wrap { margin-block-start: 1.1rem; }
+
+.noel-card,
+.noel-highlights,
+.noel-venue {
+  min-width: 0;
+  margin: 0;
+  padding: clamp(1rem, 3.2vw, 1.8rem);
+  border-radius: 1.1rem;
+  background: var(--noel-creme);
+}
+
+.noel-card { border: 1px solid #d6bd93; }
+.noel-workshops .noel-card { display: flex; flex-direction: column; }
+.noel-ateliers-meta {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: .25rem .8rem;
+  color: var(--noel-vin);
+  font-weight: 760;
+}
+
+.noel-ateliers-meta span { white-space: nowrap; }
+.client-experience .noel-page .noel-quote { color: var(--noel-rouge); font-style: italic; }
+.noel-workshops .noel-workshop-content { padding-block-start: .85rem; margin-block-start: auto; }
+.noel-workshop-content strong { display: block; color: var(--noel-vin); }
+
+.noel-days {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: .45rem;
+  list-style: none;
+  padding: 0;
+  margin: .9rem 0 0;
+}
+
+.noel-days li {
+  display: grid;
+  place-items: center;
+  min-height: 2.35rem;
+  border-radius: .5rem;
+  color: var(--noel-vin);
+  background: #eeddba;
+  font-weight: 800;
+}
+
+.noel-highlights { display: grid; gap: .8rem; align-content: center; text-align: center; }
+.noel-highlights dt { color: var(--noel-rouge); font-weight: 800; }
+.noel-highlights dd { margin: .15rem 0 0; }
+.noel-highlights small { display: block; color: var(--noel-encre); }
+
+.noel-table-wrap { overflow: hidden; border: 1px solid #d6bd93; border-radius: 1rem; }
+.noel-table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.noel-table :is(th, td) {
+  padding: clamp(.6rem, 2vw, 1rem);
+  text-align: left;
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+}
+
+.noel-table th:first-child { width: 55%; }
+.noel-table :is(th, td):nth-child(2) { width: 22%; text-align: center; white-space: nowrap; }
+.noel-table thead { color: #fffaf0; background: var(--noel-rouge); }
+.noel-table tbody tr:nth-child(odd) { background: var(--noel-creme); }
+.noel-table tbody tr + tr { border-block-start: 1px solid #d6bd93; }
+.noel-table td:last-child, .noel-table th:last-child { text-align: right; }
+.noel-table td strong { color: var(--noel-rouge); white-space: nowrap; }
+.noel-table small { display: block; font-size: .87em; font-weight: 550; }
+.noel-table .noel-demande-formule {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--noel-vin);
+  text-underline-offset: .17em;
+}
+.noel-table .noel-demande-formule:hover { color: var(--noel-rouge); }
+.noel-gouter strong { color: var(--noel-rouge); }
+.noel-venue { background: #ead9bd; text-align: center; }
+.client-experience .noel-venue .noel-venue-actions { justify-content: center; }
+.client-experience .noel-venue .client-button { text-align: center; }
+
+@media (max-width: 50rem) {
+  .client-carnet-home .event-invite { padding-block-start: clamp(6.1rem, 15vw, 8rem); }
+
+  .events-index .event-invite,
+  .noel-hero {
+    padding-block: clamp(3.75rem, 9.5vw, 4.7rem) clamp(3.85rem, 10vw, 5rem);
+  }
+}
+
+@media (max-width: 44rem) {
+  .noel-workshops,
+  .noel-schedule,
+  .noel-approach { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 22rem) {
+  #noel-au-haras {
+    scroll-margin-block-start: calc(var(--carnet-nav-height, 4.5rem) + 3.25rem);
+  }
+}
+
+@media (max-width: 26rem) {
+  .noel-table :is(th, td) { padding-inline: .5rem; }
+  .noel-table small { font-size: .79em; }
+}

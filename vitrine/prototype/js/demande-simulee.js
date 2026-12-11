@@ -1,3 +1,5 @@
+import { createDemoRequestAdapter } from "/js/demande-adaptateur.js";
+
 (() => {
   const page = document.querySelector("[data-sim-offer]");
   if (!page) return;
@@ -5,6 +7,7 @@
   const offer = page.dataset.simOffer;
   const day = page.dataset.simDay;
   const agendaAction = page.dataset.agendaAction;
+  const adapter = createDemoRequestAdapter(offer);
   const key = (agendaAction ? "haras:agenda-essai:v1:" : "haras:demande-simulee:v1:") + offer;
   const find = id => document.getElementById("sim-" + id);
   const form = find("form");
@@ -22,10 +25,13 @@
   const groupCounts = groupFields.filter(field => field.type === "number");
   const comment = find("comment");
   const fault = find("fault");
+  const verification = find("verify");
+  const storedFields = fields.filter(field => field !== comment);
   let step = 0;
   let unavailable = [];
   let completed = null;
   let busy = false;
+  let uncertain = false;
   let dateOffset = 0;
 
   function identifier() {
@@ -37,8 +43,12 @@
   function save() {
     try {
       sessionStorage.setItem(key, JSON.stringify({
-        day, step, id, unavailable, dateOffset, completed,
-        fields: Object.fromEntries(fields.map(field => [field.id, field.value])),
+        day, step, id, unavailable, dateOffset, uncertain,
+        completed: completed && {
+          identifiant: completed.identifiant, reference: completed.reference,
+          avisDepose: completed.avisDepose, creneau: completed.creneau,
+        },
+        fields: Object.fromEntries(storedFields.map(field => [field.id, field.value])),
       }));
     } catch { /* The active simulation also works in memory. */ }
   }
@@ -46,15 +56,17 @@
   function restore() {
     try {
       const draft = JSON.parse(sessionStorage.getItem(key));
-      if (!draft || draft.day !== day || !/^DEMO-[0-9a-f]{24}$/.test(draft.id)) return;
+      if (!draft || !/^DEMO-[0-9a-f]{24}$/.test(draft.id)) return;
+      if (draft.day !== day && !(agendaAction && draft.uncertain === true)) return;
       id = draft.id;
       step = Number.isInteger(draft.step) && steps[draft.step] ? draft.step : 0;
       unavailable = Array.isArray(draft.unavailable) ? draft.unavailable : [];
       dateOffset = Number.isSafeInteger(draft.dateOffset) && draft.dateOffset >= 0 ? draft.dateOffset : 0;
-      for (const field of fields) {
+      for (const field of storedFields) {
         if (typeof draft.fields?.[field.id] === "string") field.value = draft.fields[field.id];
       }
       if (draft.completed?.identifiant === id) completed = draft.completed;
+      uncertain = !completed && draft.uncertain === true;
       if (groupFields.length && typeof draft.fields?.["sim-riders"] === "string") {
         // The earlier form counted riders. Ask for the group headcount before reviewing it.
         if (["pied", "cavalier"].includes(draft.fields["sim-role"])) role.value = "present";
@@ -111,7 +123,7 @@
       simulation: true,
       offre: offer,
       creneau: {
-        identifiant: [offer, option.dataset.date, option.dataset.start].join("/"),
+        identifiant: agendaAction ? option.value : [offer, option.dataset.date, option.dataset.start].join("/"),
         date: option.dataset.date, debut: option.dataset.start, fin: option.dataset.end || null,
         fuseau: "America/Guadeloupe",
       },
@@ -127,12 +139,37 @@
     return request;
   }
 
+  function demoContract() {
+    const { creneau, participants, groupe, commentaire } = requestData();
+    const profile = booker.selectedOptions[0];
+    const roleCode = { cavalier: "RIDER", pied: "WALKER", absent: "ABSENT", present: "GROUP_MEMBER" };
+    return {
+      offerId: offer,
+      category: groupFields.length ? "GROUP_QUOTE" : offer === "chimen" ? "LED_RIDE" : "TRAIL_RIDE",
+      slot: {
+        slotId: creneau.identifiant, date: creneau.date, start: creneau.debut, end: creneau.fin,
+        timeZone: creneau.fuseau,
+      },
+      booker: { role: roleCode[role.value], contact: { name: profile.textContent.trim(), email: profile.dataset.contact } },
+      participants,
+      group: groupe,
+      level: find("aisance")?.value || undefined,
+      comment: commentaire,
+      idempotencyKey: id,
+    };
+  }
+
+  function showBookerContact() {
+    const address = booker.selectedOptions[0]?.dataset.contact;
+    find("contact").textContent = address ? "Courriel fictif · " + address : "";
+  }
+
   function renderFacts(target) {
     const option = slot.selectedOptions[0];
     const bookedSlot = agendaAction && completed ? completed.creneau : null;
     const slotLabel = bookedSlot
       ? bookedSlot.date.split("-").reverse().join("/") + " · " + bookedSlot.debut + (bookedSlot.fin ? " – " + bookedSlot.fin : "")
-      : option.textContent.trim();
+      : option?.textContent.trim() || "Créneau à choisir";
     const previousGroup = groupFields.length && Number.isSafeInteger(completed?.participants?.cavaliers);
     const participation = previousGroup ? completed.reservant.participation : role.value;
     const roleLabel = participation === "cavalier" && previousGroup ? "Monte à cheval"
@@ -142,7 +179,12 @@
       ["Créneau fictif", slotLabel],
       ["Réservant", booker.selectedOptions[0].textContent + " · " + roleLabel],
     ];
+    const practice = find("aisance");
+    const email = booker.selectedOptions[0]?.dataset.contact;
+    if (email) rows.push(["Courriel fictif", email]);
     if (level?.value) rows.push(["Niveau déclaré", level.selectedOptions[0].textContent]);
+    if (practice?.value) rows.push(["Aisance au pas", practice.selectedOptions[0].textContent]);
+    if (offer === "balad" && !agendaAction) rows.push(["Encadrement fictif", "Avec un moniteur"]);
     if (previousGroup) {
       rows.push(["Cavaliers", completed.participants.cavaliers], ["Participants à pied", completed.participants.accompagnateurs]);
     } else if (groupFields.length) {
@@ -207,6 +249,8 @@
     renderPlaces();
     const hasSlots = Array.from(slot.options).some(option => option.dataset.start && !option.disabled);
     find("more").hidden = Boolean(agendaAction) || hasSlots;
+    find("empty").hidden = hasSlots;
+    showBookerContact();
     const receipt = find("status");
     receipt.hidden = !completed;
     form.hidden = Boolean(completed);
@@ -226,9 +270,12 @@
       section.querySelectorAll("select, input, textarea").forEach(field => { field.disabled = index !== step; });
     });
     find("progress").textContent = "Étape " + (step + 1) + " sur " + steps.length;
-    previous.hidden = step === 0;
+    previous.hidden = step === 0 || uncertain;
     previous.disabled = busy;
-    next.disabled = busy || (agendaAction && step === 0 && !hasSlots);
+    next.hidden = uncertain;
+    next.disabled = busy || (step === 0 && !hasSlots);
+    verification.hidden = !uncertain;
+    verification.disabled = busy;
     next.textContent = step < steps.length - 1 ? "Continuer"
       : agendaAction ? "Enregistrer la demande d’essai" : groupFields.length ? "Simuler la demande de devis" : "Simuler la demande";
     if (step === steps.length - 1) renderFacts(find("facts"));
@@ -266,30 +313,122 @@
       showError("Erreur réseau. Votre saisie est conservée. Réessayez lorsque la connexion est disponible.");
       return;
     }
-    completed = requestData();
+    const result = adapter.submit(demoContract());
+    if (incident === "reponse") {
+      uncertain = true;
+      save();
+      render(false);
+      showUncertainResponse();
+      verification.focus();
+      return;
+    }
+    finishDemo(result);
+  }
+
+  function finishDemo(result) {
+    uncertain = false;
+    completed = { identifiant: id, reference: result.requestId };
+    showError("");
     save();
     render();
   }
 
-  async function submitAgenda() {
+  function showUncertainResponse() {
+    showError(agendaAction
+      ? "La réponse de l’agenda d’essai est inconnue. Vérifiez la demande avant de réessayer."
+      : "La connexion a été coupée après l’envoi fictif. Vérifiez la demande avant de réessayer.");
+  }
+
+  verification.addEventListener("click", () => {
+    if (busy || !uncertain) return;
+    if (agendaAction) {
+      verifyAgenda();
+      return;
+    }
+    const result = adapter.check(id);
+    if (result !== null) {
+      finishDemo(result);
+      return;
+    }
+    uncertain = false;
+    save();
+    render(false);
+    showError("Aucune demande d’essai trouvée. Vous pouvez réessayer avec la même référence.");
+    next.focus();
+  });
+
+  async function callAgenda(fields) {
+    const response = await fetch(agendaAction, {
+      method: "POST",
+      body: new URLSearchParams({ csrf: page.dataset.agendaCsrf, ...fields }),
+    });
+    return { response, result: await response.json() };
+  }
+
+  function finishAgenda(result) {
+    if (result?.statut !== "À valider" || !/^ESSAI-[0-9a-f]{12}$/.test(result.reference)
+      || typeof result.creneau?.date !== "string") return false;
+    uncertain = false;
+    completed = {
+      identifiant: id, reference: result.reference, avisDepose: result.avis_depose, creneau: result.creneau,
+    };
+    showError("");
+    save();
+    render();
+    return true;
+  }
+
+  async function verifyAgenda() {
     busy = true;
+    verification.disabled = true;
+    try {
+      const { response, result } = await callAgenda({ verifier: id });
+      busy = false;
+      if (response.ok && finishAgenda(result)) return;
+      if (response.status === 404 && result.erreur === "demande_introuvable") {
+        uncertain = false;
+        const option = slot.selectedOptions[0];
+        if (!option?.dataset.start || option.disabled) {
+          slot.value = "";
+          navigate(0);
+        } else {
+          save();
+          render(false);
+          next.focus();
+        }
+        showError("Aucune demande d’essai trouvée. Vous pouvez réessayer avec la même référence.");
+        return;
+      }
+    } catch {
+      // A failed lookup does not indicate whether the request was received.
+    }
+    busy = false;
+    render(false);
+    showError("Impossible de vérifier la demande pour le moment. Réessayez la vérification quand la connexion revient.");
+    verification.focus();
+  }
+
+  async function submitAgenda() {
+    const option = slot.selectedOptions[0];
+    if (!option?.dataset.start || option.disabled) {
+      slot.value = "";
+      navigate(0);
+      showError("Choisissez un créneau d’essai disponible.");
+      return;
+    }
+    const request = requestData();
+    busy = true;
+    uncertain = true;
+    save();
     next.disabled = previous.disabled = true;
     next.textContent = "Enregistrement…";
-    const request = requestData();
     try {
-      const response = await fetch(agendaAction, {
-        method: "POST",
-        body: new URLSearchParams({ csrf: page.dataset.agendaCsrf, demande: JSON.stringify(request) }),
-      });
-      const result = await response.json();
+      const { response, result } = await callAgenda({ demande: JSON.stringify(request) });
       busy = false;
-      if (response.ok && result.reference) {
-        completed = { ...request, reference: result.reference, avisDepose: result.avis_depose };
-        save();
-        render();
-      } else {
+      if (response.ok && finishAgenda(result)) return;
+      if (response.status >= 400 && response.status < 500 && result.erreur !== "demande_existante") {
+        uncertain = false;
         if (result.erreur === "indisponible") {
-          const option = slot.selectedOptions[0];
           option.dataset.places = String(result.places);
           if (result.places === 0) unavailable.push(slot.value);
           slot.value = "";
@@ -297,15 +436,19 @@
         } else if (result.erreur === "niveau") {
           navigate(0);
         } else {
+          save();
           render(false);
         }
-        showError(result.message || "Réessayez avec la même demande.");
+        showError(result.message || "Vérifiez la demande avant de réessayer.");
+        return;
       }
     } catch {
-      busy = false;
-      render(false);
-      showError("Erreur réseau. Vos réponses sont conservées. Réessayez avec la même demande.");
+      // The response can fail after the request was recorded.
     }
+    busy = false;
+    render(false);
+    showUncertainResponse();
+    verification.focus();
   }
 
   restore();
@@ -320,6 +463,8 @@
   }
   history.replaceState({ demandeSimulee: id, etape: step }, "");
   render(false);
+  if (uncertain) showUncertainResponse();
+  booker.addEventListener("change", showBookerContact);
   find("more").addEventListener("click", () => {
     dateOffset += offer === "seminaire" ? 2 : 1;
     if (offer === "lekol") {
@@ -336,7 +481,7 @@
   if (level) level.addEventListener("change", () => { render(false); save(); });
   form.addEventListener("submit", event => {
     event.preventDefault();
-    if (busy || completed) return;
+    if (busy || completed || uncertain) return;
     showError("");
     if (step === 0 && slot.selectedOptions[0]?.disabled) {
       showError("Sélectionnez un autre créneau disponible.");
@@ -355,13 +500,14 @@
     history.replaceState({ demandeSimulee: id, etape: step }, "", "#etape-" + (step + 1));
   });
   window.addEventListener("popstate", event => {
-    if (busy || completed || event.state?.demandeSimulee !== id) return;
+    if (busy || completed || uncertain || event.state?.demandeSimulee !== id) return;
     // Forward navigation must revalidate each potentially edited step.
     const target = Math.min(step, event.state.etape);
     if (Number.isInteger(target) && steps[target]) navigate(target, false);
   });
   find("again").addEventListener("click", () => {
     completed = null;
+    uncertain = false;
     unavailable = [];
     dateOffset = 0;
     id = identifier();

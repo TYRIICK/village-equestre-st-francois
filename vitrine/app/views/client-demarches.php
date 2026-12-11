@@ -2,7 +2,7 @@
 $offer = $offers[$code];
 $offerUrl = '/client-vitrine.html?activite=' . rawurlencode($code) . $filterQuery . $originQuery;
 [$backUrl, $backLabel] = clientOfferReturn($code, $filterQuery === '' ? '' : $offer['public'], $originPage);
-if ($agendaDemo !== null || (($_GET['simulation'] ?? '') === '1' && !$review)) {
+if ($agendaDemo !== null || $useSimulation) {
     require __DIR__ . '/demande-simulee.php';
     return;
 }

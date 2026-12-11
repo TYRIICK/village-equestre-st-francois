@@ -1,7 +1,10 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ScrollToPlugin } from "gsap/ScrollToPlugin";
+import { animateNoel } from "./noel-mouvement.js";
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+animateNoel(gsap);
 
 const media = gsap.matchMedia();
 const motionQueries = {
@@ -14,32 +17,17 @@ const prologue = document.querySelector(".carnet-prologue");
 if (prologue && header) {
   const home = document.body;
   const stage = prologue.querySelector(".carnet-prologue-stage");
-  const seal = stage.querySelector(".carnet-prologue-seal");
+  const landscape = stage.querySelector(".carnet-prologue-image");
+  const monogram = stage.querySelector(".carnet-prologue-monogram");
+  const signature = stage.querySelector(".carnet-prologue-signature");
+  const lieu = signature.querySelector(".carnet-prologue-lieu");
   const slot = header.querySelector(".carnet-logo-slot");
-  const mark = slot.querySelector("picture");
-  const fragment = document.getElementById(location.hash.slice(1));
-  if (fragment && (prologue.compareDocumentPosition(fragment) & Node.DOCUMENT_POSITION_FOLLOWING)) {
-    // Au premier affichage, le navigateur peut atteindre l’ancre après le calcul de la scène.
-    home.classList.add("carnet-direct-entry");
-    const showScrollPosition = () => requestAnimationFrame(() => {
-      ScrollTrigger.update();
-      home.classList.remove("carnet-direct-entry");
-    });
-    if (document.readyState === "complete") showScrollPosition();
-    else window.addEventListener("pageshow", showScrollPosition, { once: true });
-  }
   let headerHeight = 0;
-  let sealObserver;
   function measureHeader() {
     const height = header.offsetHeight;
     if (headerHeight === height) return;
     headerHeight = height;
     home.style.setProperty("--carnet-nav-height", height + "px");
-    sealObserver?.disconnect();
-    sealObserver = new IntersectionObserver(([entry]) => {
-      home.classList.toggle("carnet-seal-in-view", entry.isIntersecting);
-    }, { rootMargin: `-${height}px 0px 0px` });
-    sealObserver.observe(seal);
     requestAnimationFrame(() => ScrollTrigger.refresh());
   }
   measureHeader();
@@ -47,15 +35,16 @@ if (prologue && header) {
 
   media.add("(prefers-reduced-motion: no-preference) and (min-height: 480px)", () => {
     home.classList.add("carnet-logo-moving");
-    let appearance;
-    // Le même emblème va du centre de la scène à son emplacement réel dans la navigation.
+    // Le H d’ouverture rejoint le repère du menu, dont le logo reste ancré.
     const centerX = element => {
       const box = element.getBoundingClientRect();
       return box.left + box.width / 2;
     };
-    const centerY = (element, parent) => {
-      const box = element.getBoundingClientRect();
-      return box.top - parent.getBoundingClientRect().top + box.height / 2;
+    const targetY = () => {
+      const menuCenter = slot.getBoundingClientRect().top - header.getBoundingClientRect().top + slot.offsetHeight / 2;
+      const introCenter = signature.getBoundingClientRect().top - stage.getBoundingClientRect().top
+        + monogram.offsetTop + monogram.offsetHeight / 2;
+      return menuCenter - headerHeight - introCenter;
     };
     gsap.timeline({
       scrollTrigger: {
@@ -64,25 +53,19 @@ if (prologue && header) {
         end: () => "+=" + (prologue.offsetHeight - stage.offsetHeight),
         scrub: true,
         invalidateOnRefresh: true,
-        onLeave: () => appearance?.progress(1),
       },
     })
-      .to(stage.querySelector(".carnet-prologue-landscape img"), { scale: 1.15, duration: 1, ease: "none" }, 0)
-      .to(stage.querySelector(".carnet-prologue-signature"), { y: -11, opacity: .42, duration: .32, ease: "power1.in" }, .68)
-      // Rejoindre la colonne de l’icône avant de monter dans le bandeau garde le nom lisible.
-      .fromTo(mark, {
-        x: () => centerX(seal) - centerX(slot),
-        scale: () => seal.offsetWidth / slot.offsetWidth,
-      }, { x: 0, scale: 1, duration: .44, ease: "sine.inOut", immediateRender: true }, .34)
-      .fromTo(mark, {
-        y: () => headerHeight + centerY(seal, stage) - centerY(slot, header),
-      }, { y: 0, duration: .45, ease: "sine.inOut", immediateRender: true }, .47);
+      .to(landscape, { scale: 1.15, duration: 1, ease: "none" }, 0)
+      .to(lieu, { autoAlpha: 0, duration: .24, ease: "sine.inOut" }, .24)
+      .to(monogram, {
+        x: () => centerX(slot) - centerX(signature),
+        y: targetY,
+        scale: () => slot.offsetWidth / monogram.offsetWidth,
+        duration: .58,
+        ease: "sine.inOut",
+      }, .3)
+      .to(monogram, { autoAlpha: 0, duration: .15, ease: "sine.inOut" }, .7);
 
-    if (!location.hash && window.scrollY < 2) {
-      appearance = gsap.fromTo(mark.querySelector("img"), { opacity: .24 }, {
-        opacity: 1, duration: 1.6, ease: "sine.inOut", clearProps: "opacity",
-      });
-    }
     return () => home.classList.remove("carnet-logo-moving");
   });
 }
@@ -94,9 +77,54 @@ if (opening) {
   const shot = opening.querySelector(".carnet-opening-shot");
   const picture = shot.querySelector("img");
   const copy = opening.querySelector(".carnet-hero-copy");
+  const lines = copy.querySelectorAll(".client-kicker, h1, .client-lede");
+  const entry = prologue?.querySelector(".carnet-prologue-enter");
+
+  if (entry) {
+    media.add(motionQueries.motion, () => {
+      let scroll;
+      const enter = event => {
+        if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+
+        scroll?.kill();
+        scroll = gsap.to(window, {
+          duration: 1.55,
+          ease: "power2.inOut",
+          scrollTo: {
+            y: opening,
+            offsetY: parseFloat(getComputedStyle(opening).scrollMarginBlockStart) || 0,
+            autoKill: true,
+          },
+          onComplete() {
+            if (location.hash !== entry.hash) history.pushState(null, "", entry.hash);
+            opening.focus({ preventScroll: true });
+          },
+        });
+      };
+      entry.addEventListener("click", enter);
+      return () => {
+        entry.removeEventListener("click", enter);
+        scroll?.kill();
+      };
+    });
+  }
 
   media.add(motionQueries, ({ conditions }) => {
     if (!conditions.motion) return;
+
+    gsap.from(lines, {
+      y: conditions.wide ? 26 : 16,
+      opacity: .16,
+      stagger: .13,
+      ease: "power2.out",
+      scrollTrigger: {
+        trigger: opening,
+        start: "top 94%",
+        end: conditions.wide ? "top 30%" : "top 45%",
+        scrub: .3,
+      },
+    });
 
     if (!conditions.wide) {
       gsap.to(picture, {
@@ -153,29 +181,6 @@ if (activities && chimen) {
         start: "bottom bottom",
         endTrigger: chimen,
         end: "top 26%",
-        scrub: true,
-      },
-    });
-  });
-}
-
-const arrival = document.querySelector("#infos-pratiques");
-const mapPrint = arrival?.querySelector(".carnet-plan-print");
-
-if (chimen && mapPrint) {
-  media.add(motionQueries, ({ conditions }) => {
-    if (!conditions.motion) return;
-
-    // Du détail de pansage à la vue d’ensemble du terrain. Le lien garde sa place.
-    gsap.from(mapPrint.querySelector("img"), {
-      scale: conditions.wide ? 1.18 : 1.08,
-      ease: "power1.inOut",
-      scrollTrigger: {
-        id: "passage-vers-plan",
-        trigger: chimen,
-        start: "bottom bottom",
-        endTrigger: arrival,
-        end: "top 25%",
         scrub: true,
       },
     });

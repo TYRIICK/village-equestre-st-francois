@@ -1,15 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg">
-  <symbol id="i-compass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5Z"/></symbol>
-  <symbol id="i-horse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21c0-3 1-6 4-8l1-4 3-3 1-4 3 3 3-2-1 5 3 4-2 3-5-1-2 7M9 9l-4 2 2-4 3-3m6 5h.3"/></symbol>
-  <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.4"/></symbol>
-  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2.4-2.1-6-2.7-10-1.4v14c3.4-1.2 7.3-.8 10 1.4 2.7-2.2 6.6-2.6 10-1.4v-14C18 3.3 14.4 3.9 12 6Zm0 0v14"/></symbol>
-  <symbol id="i-people" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-15a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5"/></symbol>
-  <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4m9-4v4M3 10h18m-14 4h2m3 0h2m-7 3h2"/></symbol>
-  <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5ZM14 2v6h5M8 12h8m-8 4h8"/></symbol>
-  <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
-  <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></symbol>
-  <symbol id="i-ticket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m3 7 17-3 1 5a3 3 0 0 0 1 6l1 3-17 3-1-4a3 3 0 0 0-1-6L3 7Z" transform="translate(-1 0)"/><path d="m14 6 2 12" stroke-dasharray="2 3"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></symbol>
-  <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3"/><path d="M6 14h12v7H6Z"/></symbol>
-  <symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 12-12 4 4L7 21l-5 1Zm10-10 4 4m-8 9h12"/></symbol>
+<svg xmlns="http://www.w3.org/2000/svg" class="haras-pictogrammes" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="haras-or-icone-clair" gradientUnits="userSpaceOnUse" x1="2" y1="0" x2="22" y2="24">
+      <stop offset="0" stop-color="#f8d78a"/>
+      <stop offset=".31" stop-color="#fff3c8"/>
+      <stop offset=".49" stop-color="#daa34d"/>
+      <stop offset=".63" stop-color="#ecbc68"/>
+      <stop offset="1" stop-color="#ffe4a0"/>
+    </linearGradient>
+    <linearGradient id="haras-or-icone-ambre" gradientUnits="userSpaceOnUse" x1="2" y1="0" x2="22" y2="24">
+      <stop offset="0" stop-color="#ac7228"/>
+      <stop offset=".30" stop-color="#dbac54"/>
+      <stop offset=".47" stop-color="#9d631c"/>
+      <stop offset=".65" stop-color="#ce983f"/>
+      <stop offset="1" stop-color="#946021"/>
+    </linearGradient>
+  </defs>
+  <symbol id="i-compass" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5Z"/></symbol>
+  <symbol id="i-horse" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21c0-3 1-6 4-8l1-4 3-3 1-4 3 3 3-2-1 5 3 4-2 3-5-1-2 7M9 9l-4 2 2-4 3-3m6 5h.3"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.4"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2.4-2.1-6-2.7-10-1.4v14c3.4-1.2 7.3-.8 10 1.4 2.7-2.2 6.6-2.6 10-1.4v-14C18 3.3 14.4 3.9 12 6Zm0 0v14"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-15a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4m9-4v4M3 10h18m-14 4h2m3 0h2m-7 3h2"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5ZM14 2v6h5M8 12h8m-8 4h8"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3H4a1 1 0 0 0-1 1 17 17 0 0 0 17 17 1 1 0 0 0 1-1v-3l-5-2-2 2a14 14 0 0 1-7-7l2-2-2-5Z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+  <symbol id="i-facebook" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-9h3l.5-4H15V7c0-1 .5-2 2-2h2V2h-3c-3 0-5 2-5 5v2H8v4h3v9"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></symbol>
+  <symbol id="i-ticket" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="m3 7 17-3 1 5a3 3 0 0 0 1 6l1 3-17 3-1-4a3 3 0 0 0-1-6L3 7Z" transform="translate(-1 0)"/><path d="m14 6 2 12" stroke-dasharray="2 3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></symbol>
+  <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3"/><path d="M6 14h12v7H6Z"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 12-12 4 4L7 21l-5 1Zm10-10 4 4m-8 9h12"/></symbol>
 </svg>
