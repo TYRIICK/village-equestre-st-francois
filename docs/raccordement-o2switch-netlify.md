@@ -1,0 +1,53 @@
+# Raccordement du Haras à un back-end o2switch
+
+## Architecture cible
+
+| Adresse | Destination | Usage |
+|---|---|---|
+| `leharasadventures.com` | Netlify | Vitrine publique, visite 3D et parcours de réservation actuel |
+| `api.leharasadventures.com` | o2switch | API PHP de Nikita et stockage MySQL côté serveur |
+| `admin.leharasadventures.com` | o2switch | Espace d’administration de Nikita, avec sa propre session |
+
+Le 14 décembre 2026, Netlify affiche **Current repository → Not linked** sur le projet de la vitrine. Un push sur le dépôt GitHub actuel sert à partager le code. Pour vérifier le front dans cet état, utiliser un déploiement de prévisualisation explicite à partir de l’export de la vitrine. [Paramètres du projet](https://app.netlify.com/projects/leharasguadeloupe/configuration/developer-settings#repository)
+
+Les deux sous-domaines renvoyaient **NXDOMAIN** lors du contrôle DNS du 14 décembre. Attendre la cible fournie par Nikita pour chacun des deux noms. Créer un enregistrement **A** vers l’IPv4 fournie, ou **CNAME** vers le nom de destination fourni par o2switch. Préparer les deux hôtes dans cPanel et vérifier leur certificat HTTPS. Conserver les enregistrements du site principal. [Gestion DNS Netlify](https://app.netlify.com/teams/tyriick/dns) · [Certificats o2switch](https://faq.o2switch.fr/questions/comment-installer-certificat-lets-encrypt/)
+
+## Reprendre le code
+
+- Le socle PHP de reprise est sur [correction/audit-smoon-20261209 au commit 30f2894](https://github.com/TYRIICK/village-equestre-st-francois/tree/30f2894d4609831d40c5c1ec28a488c55baec6e9). Il contient la connexion `/admin/connexion`, la file `/admin/demandes`, le stockage PDO SQLite et ses migrations. [Procédure locale](reprise-v1.md)
+- [fusion-test-1 au commit 0894688](https://github.com/TYRIICK/village-equestre-st-francois/tree/0894688dd09f03e30d9e8f9b9d6ca1ad349dc5b4) conserve la première fusion avec la visite. [AURUM-vitrine-20261211](https://github.com/TYRIICK/village-equestre-st-francois/tree/007d3ee80f4174e8e79ea85785276f158d0b6f05/vitrine) documente la vitrine Netlify. Ces références permettent de reprendre le code. Toute restauration de données exige de retrouver et vérifier une sauvegarde séparée.
+- Le routeur PHP de reprise répond 404 hors du serveur PHP CLI sur `127.0.0.1`. Le code d’administration local nécessite une adaptation et une revue avant exposition sur un hébergement HTTP. Pour le premier essai, utiliser une route de test indépendante sur o2switch. [Contrôle d'entrée du routeur](../public/index.php)
+- La [recette des demandes](../scripts/recette-demandes.py) a réussi le 14 décembre sur PHP 8.4 et une base SQLite fictive, y compris la relecture après redémarrage. Le passage de SQLite à MySQL constitue une migration distincte. Préparer d’abord le schéma MySQL et les correspondances sur des données synthétiques.
+- Le parcours public de réservation passe par `/api/reservations/*`. Le code Netlify utilise Blobs pour stocker les demandes, le courriel pour les notifier et Google Agenda après validation. La visite publique est compilée par `node visite/build.mjs` côté vitrine. Le premier essai utilise un préfixe distinct des réservations.
+
+## Préparer le premier essai
+
+Nikita fournit **les deux cibles DNS**, **l’origine HTTPS de prévisualisation** et **le contrat de son API de réservation** dès qu’il est disponible (méthode et route, exemple de JSON fictif, codes de réponse et authentification prévue). Pour le premier essai, un `GET /api/health` qui retourne HTTP 200 avec un objet JSON `{"ok":true}` suffit. Cette route vérifie la disponibilité HTTP. Placer les données et fichiers privés hors de la racine publique. [Sélecteur PHP o2switch](https://faq.o2switch.fr/cpanel/logiciels/hebergement-php-multi-version/)
+
+Côté Netlify, appliquer la règle suivante **dans une prévisualisation isolée**, avant toute règle générique du fichier de routage. Remplacer le domaine fictif par l’origine fournie. La règle redirige uniquement le chemin de test et peut être retirée en une ligne.
+
+```text
+/api/o2switch/health https://apercu-backend.example.invalid/api/health 200
+```
+
+Le chemin `/api/o2switch/health` ne doit contenir ni identifiant ni donnée personnelle. L’accès administratif et ses sessions restent sur une origine prévue à cet effet pendant cet essai. [Règles proxy Netlify](https://docs.netlify.com/manage/routing/redirects/rewrites-proxies/)
+
+```powershell
+$backend = 'https://apercu-backend.example.invalid'
+$apercu = 'https://apercu-vitrine.example.invalid'
+foreach ($url in "$backend/api/health", "$apercu/api/o2switch/health") {
+    $reponse = Invoke-WebRequest -Uri $url -TimeoutSec 10 -MaximumRedirection 0
+    if ($reponse.StatusCode -ne 200 -or
+        $reponse.Headers['Content-Type'] -notmatch 'application/json' -or
+        ($reponse.Content | ConvertFrom-Json).ok -ne $true) {
+        throw "Réponse inattendue sur $url"
+    }
+    Write-Output "OK $url"
+}
+```
+
+Ouvrir ensuite la visite 3D de la prévisualisation et vérifier le chargement de la carte et du formulaire en largeurs mobile et ordinateur. Confirmer que le formulaire continue d’appeler le parcours Netlify existant. Une fois la liaison prouvée, tester l’enregistrement d’une demande fictive dans MySQL, sa remontée dans l’administration et le rejeu de la même référence. Tester ensuite la notification et la validation vers un agenda d’essai selon le contrat convenu.
+
+## Configuration à partager entre développeurs
+
+Partager les noms de variables, leur rôle et des valeurs fictives dans un `.env.example`. La fonction Netlify lit `HARAS_RESEND_API_KEY` et `HARAS_RESERVATION_FROM` pour l’envoi, `HARAS_GOOGLE_CALENDAR_ID` et `HARAS_GOOGLE_SERVICE_ACCOUNT` pour l’agenda, et `HARAS_APPROVAL_SECRET` pour la validation des demandes. Le routeur PHP local utilise `KARUKERA_ENV=local`. Configurer chaque valeur réelle dans l’environnement serveur qui l’utilise. [Variables des fonctions Netlify](https://docs.netlify.com/build/functions/environment-variables/)
