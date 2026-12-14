@@ -10,7 +10,21 @@
 
 Le 14 décembre 2026, Netlify affiche **Current repository → Not linked** sur le projet de la vitrine. Un push sur le dépôt GitHub actuel sert à partager le code. Pour vérifier le front dans cet état, utiliser un déploiement de prévisualisation explicite à partir de l’export de la vitrine. [Paramètres du projet](https://app.netlify.com/projects/leharasguadeloupe/configuration/developer-settings#repository)
 
-Les deux sous-domaines renvoyaient **NXDOMAIN** lors du contrôle DNS du 14 décembre. Attendre la cible fournie par Nikita pour chacun des deux noms. Créer un enregistrement **A** vers l’IPv4 fournie, ou **CNAME** vers le nom de destination fourni par o2switch. Préparer les deux hôtes dans cPanel et vérifier leur certificat HTTPS. Conserver les enregistrements du site principal. [Gestion DNS Netlify](https://app.netlify.com/teams/tyriick/dns) · [Certificats o2switch](https://faq.o2switch.fr/questions/comment-installer-certificat-lets-encrypt/)
+Les deux sous-domaines ont été publiés en **A → 109.234.166.148**, avec un **TTL de 3 600 secondes**. La zone autoritative, Cloudflare et Google ont renvoyé la même adresse le 14 décembre. Le domaine principal a répondu en HTTPS 200. [Zone DNS Netlify](https://app.netlify.com/teams/tyriick/dns/leharasadventures.com)
+
+## Remettre les hôtes o2switch en service
+
+| Vérification du 14 décembre | Résultat |
+|---|---|
+| `http://admin.leharasadventures.com/` | HTTP 200, index de répertoire Apache `Index of /` |
+| `http://admin.leharasadventures.com/admin` et `/admin/connexion` | HTTP 404 |
+| `http://api.leharasadventures.com/api/health` | HTTP 404 |
+| HTTPS sur les deux hôtes | Connexion rejetée, chaîne de certification non approuvée |
+
+1. Dans **cPanel → Domaines**, vérifier les deux racines de documents et les associer aux répertoires publics des applications PHP de Nikita. Désactiver l’indexation de répertoire sur ces racines via l’outil **Indexes** de cPanel ou `Options -Indexes` dans le `.htaccess` si l’hébergement autorise cette directive. Conserver la configuration et le stockage privés hors de ces racines.
+2. Dans **Sécurité → Let's Encrypt SSL**, émettre un certificat couvrant les deux noms et vérifier la chaîne complète. Une fois HTTPS vérifié, rediriger le trafic HTTP vers HTTPS. [Certificats o2switch](https://faq.o2switch.fr/questions/comment-installer-certificat-lets-encrypt/)
+3. Raccorder le routeur de l’application PHP de Nikita et servir le formulaire de connexion en HTTPS sur `/admin/connexion`, chemin de recette repris du code historique. Publier `GET /api/health` qui retourne directement HTTP 200, `Content-Type: application/json` et `{"ok":true}`. Utiliser une base de test et un compte dédié pour la recette métier. Faire converger les routes avec Nikita si son back-end suit une convention différente.
+4. Depuis la racine du dépôt, exécuter `python scripts/verifier-o2switch.py`. Le script compare le DNS IPv4 et teste directement les deux URL HTTPS avec validation du certificat. Il vérifie le JSON de l’API et la présence du formulaire POST de l’admin. Le code de sortie est 1 si un contrôle échoue. La recette de connexion réelle et de persistance MySQL se fait ensuite sur des données fictives.
 
 ## Reprendre le code
 
