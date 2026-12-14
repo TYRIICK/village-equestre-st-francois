@@ -12,6 +12,8 @@ Le 14 décembre 2026, Netlify affiche **Current repository → Not linked** sur 
 
 Les deux sous-domaines ont été publiés en **A → 109.234.166.148**, avec un **TTL de 3 600 secondes**. La zone autoritative, Cloudflare et Google ont renvoyé la même adresse le 14 décembre. Le domaine principal a répondu en HTTPS 200. [Zone DNS Netlify](https://app.netlify.com/teams/tyriick/dns/leharasadventures.com)
 
+Le 14 décembre, un résolveur système renvoyait encore `NXDOMAIN` pour `admin`, tandis que les quatre serveurs autoritatifs, Google et Cloudflare répondaient avec l’IPv4 correcte. Ce décalage est compatible avec un cache négatif en amont. Purger le cache Windows ne purge pas le cache du résolveur réseau. Vérifier le DNS directement contre `8.8.8.8` ou `1.1.1.1` et conserver les enregistrements existants. [RFC 2308, caches DNS négatifs](https://www.rfc-editor.org/info/rfc2308/)
+
 ## Remettre les hôtes o2switch en service
 
 | Vérification du 14 décembre | Résultat |
@@ -19,12 +21,12 @@ Les deux sous-domaines ont été publiés en **A → 109.234.166.148**, avec un 
 | `http://admin.leharasadventures.com/` | HTTP 200, index de répertoire Apache `Index of /` |
 | `http://admin.leharasadventures.com/admin` et `/admin/connexion` | HTTP 404 |
 | `http://api.leharasadventures.com/api/health` | HTTP 404 |
-| HTTPS sur les deux hôtes | Connexion rejetée, chaîne de certification non approuvée |
+| HTTPS sur les deux hôtes | Certificat autosigné rejeté, y compris en contactant directement l’IPv4 |
 
 1. Dans **cPanel → Domaines**, vérifier les deux racines de documents et les associer aux répertoires publics des applications PHP de Nikita. Désactiver l’indexation de répertoire sur ces racines via l’outil **Indexes** de cPanel ou `Options -Indexes` dans le `.htaccess` si l’hébergement autorise cette directive. Conserver la configuration et le stockage privés hors de ces racines.
-2. Dans **Sécurité → Let's Encrypt SSL**, émettre un certificat couvrant les deux noms et vérifier la chaîne complète. Une fois HTTPS vérifié, rediriger le trafic HTTP vers HTTPS. [Certificats o2switch](https://faq.o2switch.fr/questions/comment-installer-certificat-lets-encrypt/)
+2. Dans **Sécurité → Let's Encrypt SSL**, émettre un certificat couvrant les deux noms avec la validation **HTTP-01**, puisque la zone DNS reste chez Netlify. Les deux hôtes doivent répondre sur le port 80 et laisser Apache servir `/.well-known/acme-challenge/` depuis leur racine publique. Une fois le certificat et sa chaîne vérifiés, rediriger le trafic HTTP vers HTTPS, en préservant le chemin de validation ACME. [Documentation o2switch sur HTTP-01](https://faq.o2switch.fr/cpanel/securite/lets-encrypt-ssl-gratuit/)
 3. Raccorder le routeur de l’application PHP de Nikita et servir le formulaire de connexion en HTTPS sur `/admin/connexion`, chemin de recette repris du code historique. Publier `GET /api/health` qui retourne directement HTTP 200, `Content-Type: application/json` et `{"ok":true}`. Utiliser une base de test et un compte dédié pour la recette métier. Faire converger les routes avec Nikita si son back-end suit une convention différente.
-4. Depuis la racine du dépôt, exécuter `python scripts/verifier-o2switch.py`. Le script compare le DNS IPv4 et teste directement les deux URL HTTPS avec validation du certificat. Il vérifie le JSON de l’API et la présence du formulaire POST de l’admin. Le code de sortie est 1 si un contrôle échoue. La recette de connexion réelle et de persistance MySQL se fait ensuite sur des données fictives.
+4. Depuis la racine du dépôt, exécuter `python scripts/verifier-o2switch.py`. Le script vérifie d’abord le DNS système, puis contacte directement l’IPv4 o2switch même si le DNS système échoue. La connexion présente le nom public au serveur TLS et valide le certificat contre ce nom. Le script vérifie ensuite le JSON de l’API et le formulaire POST de l’admin. Le code de sortie est 1 si un contrôle échoue. La recette de connexion réelle et de persistance MySQL se fait ensuite sur des données fictives. L’URL publique de recette est `https://admin.leharasadventures.com/admin/connexion`.
 
 ## Reprendre le code
 
