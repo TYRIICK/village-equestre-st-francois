@@ -1,0 +1,157 @@
+diff --git a/netlify/functions/reservations.mjs b/netlify/functions/reservations.mjs
+--- a/netlify/functions/reservations.mjs
++++ b/netlify/functions/reservations.mjs
+@@ -1,6 +1,7 @@
+ import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+ import { GoogleAuth } from 'google-auth-library';
+ import { getStore } from '@netlify/blobs';
++import { forwardPersisted } from '../kh-mirror.mjs';
+ import { christmasInscription, christmasSummary } from '../noel-inscriptions.mjs';
+ 
+ const offers = new Map([
+@@ -271,7 +272,7 @@
+     return approvalPage('Réservation confirmée', '<p>Le créneau confirmé est enregistré dans Google Agenda.</p>');
+ }
+ 
+-export function reservationHandler({ getCalendar, getRequests, notify, secret, now = () => new Date() }) {
++export function reservationHandler({ getCalendar, getRequests, notify, secret, mirror, now = () => new Date() }) {
+     return async (request, context) => {
+         const action = context.params.action;
+         if (action === 'confirmer') {
+@@ -316,14 +317,29 @@
+                     ? json(receipt) : json({ error: 'NOT_FOUND' }, 404);
+             }
+             if (submitting && record.fingerprint !== fingerprint) return json({ error: 'REQUEST_CONFLICT' }, 409);
+-            if (!await store.wasNotified(id)) {
+-                if (Number(record.expiresAt) <= now().getTime()) return json({ error: 'NOT_FOUND' }, 404);
+-                const link = new URL('/api/reservations/confirmer', record.origin);
+-                link.search = new URLSearchParams({
+-                    id, expiration: record.expiresAt, signature: approvalSignature(secret, id, record.expiresAt),
+-                });
+-                await notify({ id, details: record.details, link });
+-                await store.markNotified(id);
++            let notified = false;
++            try {
++                notified = await store.wasNotified(id);
++                if (!notified) {
++                    if (Number(record.expiresAt) <= now().getTime()) return json({ error: 'NOT_FOUND' }, 404);
++                    const link = new URL('/api/reservations/confirmer', record.origin);
++                    link.search = new URLSearchParams({
++                        id, expiration: record.expiresAt, signature: approvalSignature(secret, id, record.expiresAt),
++                    });
++                    await notify({ id, details: record.details, link });
++                    await store.markNotified(id);
++                    notified = true;
++                }
++            } finally {
++                if (mirror && record.origin === 'https://leharasadventures.com'
++                    && new URL(request.url).origin === record.origin
++                    && record.details.offerId !== 'noel') {
++                    try {
++                        await mirror(id, record, notified);
++                    } catch {
++                        console.warn('Copie MySQL à rattraper');
++                    }
++                }
+             }
+             return json(receipt, submitting ? 202 : 200);
+         } catch {
+@@ -412,6 +428,7 @@
+ export default reservationHandler({
+     getCalendar: configuredCalendar, getRequests: configuredRequests, notify: sendReservationEmail,
+     secret: process.env.HARAS_APPROVAL_SECRET,
++    mirror: process.env.KH_MODE === 'mirror' && process.env.KH_MIRROR_SECRET ? forwardPersisted : undefined,
+ });
+ 
+ export const config = {
+diff --git a/netlify/kh-mirror.mjs b/netlify/kh-mirror.mjs
+new file mode 100644
+--- /dev/null
++++ b/netlify/kh-mirror.mjs
+@@ -0,0 +1,39 @@
++import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
++
++const origin = 'https://leharasadventures.com';
++const mirrorUrl = new URL('/api/netlify/demandes', 'https://admin.leharasadventures.com');
++const offers = new Set(['balad', 'chimen', 'ti', 'lekol', 'seminaire']);
++
++export function mirrorRow(id, record, notified) {
++    if (record?.origin !== origin || !offers.has(record.details?.offerId)) return null;
++    const { offerId, date, period, name, email, phone, participants } = record.details;
++    return {
++        id, details: { offerId, date, period, name, email, phone, participants },
++        origin: record.origin, fingerprint: record.fingerprint, expiresAt: record.expiresAt,
++        notification: notified ? 'envoyée' : 'sans preuve',
++    };
++}
++
++export async function forwardPersisted(id, record, notified, transport = fetch) {
++    const secret = process.env.KH_MIRROR_SECRET;
++    const row = mirrorRow(id, record, notified);
++    if (!secret || !row) return;
++    if (secret.length < 32) throw new Error('Configuration miroir invalide');
++    const raw = JSON.stringify(row);
++    const timestamp = String(Math.floor(Date.now() / 1000));
++    const signature = createHmac('sha256', secret)
++        .update([timestamp, mirrorUrl.pathname, raw].join('\n')).digest('hex');
++    const response = await transport(mirrorUrl, {
++        method: 'POST', redirect: 'error', signal: AbortSignal.timeout(2000), body: raw,
++        headers: { 'content-type': 'application/json', 'x-time': timestamp, 'x-signature': signature },
++    });
++    if (!response.ok || (await response.json()).requestId !== id.slice(5, 21)) {
++        throw new Error('Accusé de réception miroir invalide');
++    }
++}
++
++export function validExport(request, secret) {
++    if (request.method !== 'GET' || typeof secret !== 'string' || secret.length < 32) return false;
++    const digest = value => createHash('sha256').update(value).digest();
++    return timingSafeEqual(digest('Bearer ' + secret), digest(request.headers.get('authorization') ?? ''));
++}
+diff --git a/netlify/functions/kh-export.mjs b/netlify/functions/kh-export.mjs
+new file mode 100644
+--- /dev/null
++++ b/netlify/functions/kh-export.mjs
+@@ -0,0 +1,42 @@
++import { getStore } from '@netlify/blobs';
++import { mirrorRow, validExport } from '../kh-mirror.mjs';
++
++const requestKey = /^haras[a-f0-9]{64}$/;
++const pageSize = 40;
++const headers = { 'cache-control': 'private, no-store' };
++
++export async function exportPage(store, after) {
++    const keys = new Set();
++    for await (const page of store.list({ prefix: 'haras', paginate: true })) {
++        for (const { key } of page.blobs) {
++            if (requestKey.test(key) && key > after) keys.add(key);
++        }
++    }
++    const ordered = [...keys].sort();
++    const rows = [];
++    for (let index = 0; index < ordered.length; index += 1) {
++        const id = ordered[index];
++        const record = await store.get(id, { type: 'json' });
++        if (!record) throw new Error('Demande indisponible');
++        const row = mirrorRow(id, record, false);
++        if (!row) continue;
++        if (await store.get(id + '-notified')) row.notification = 'envoyée';
++        rows.push(row);
++        if (rows.length === pageSize) return { rows, next: index + 1 < ordered.length ? id : null };
++    }
++    return { rows, next: null };
++}
++
++export default async function handleExport(request) {
++    if (process.env.KH_MODE !== 'mirror' || !validExport(request, process.env.KH_EXPORT_SECRET)) {
++        return new Response(null, { status: 403, headers });
++    }
++    const after = new URL(request.url).searchParams.get('after') ?? '';
++    if (after && !requestKey.test(after)) return new Response(null, { status: 400, headers });
++    try {
++        const store = getStore({ name: 'haras-reservations', consistency: 'strong' });
++        return Response.json(await exportPage(store, after), { headers });
++    } catch {
++        return new Response(null, { status: 503, headers });
++    }
++}

@@ -1,5 +1,13 @@
 # Raccordement du Haras à un back-end o2switch
 
+## Mise à jour du 15 décembre · miroir des demandes
+
+Le tableau de bord répond en HTTPS sur `admin.leharasadventures.com`. Le point de réception `/api/netlify/demandes` retourne HTTP 405 pour un GET. Ce contrôle confirme que la route répond et ne valide aucune écriture MySQL.
+
+Le [patch de fusion](patches/raccordement-reservations-miroir.patch) s’applique depuis la racine de la vitrine actuelle avec `git apply --check chemin-du-patch`, puis `git apply chemin-du-patch`. Il conserve Blobs, la validation Google Agenda, les courriels et le parcours de Noël. Il ajoute un miroir des cinq offres déjà prises en charge dans le paquet reçu. Les demandes de Noël restent dans Blobs jusqu’à validation de leur format par l’administration. Une copie échouée peut être reprise par référence avec l’export paginé. La recette locale a vérifié la persistance avant envoi, le reçu malgré la panne du miroir, le rejeu, la signature et la pagination.
+
+L’activation exige `KH_MODE=mirror`, un `KH_MIRROR_SECRET` partagé avec o2switch et un `KH_EXPORT_SECRET` distinct. Prévoir des valeurs de recette dans un environnement isolé. Le rattrapage doit utiliser le point `/.netlify/functions/kh-export` avec son jeton et doit commencer en simulation. Vérifier l’accusé de réception de la requête signée, une seule fiche après rejeu et les compteurs d’import avant toute activation en production. Les secrets restent dans les configurations serveur. L’archive o2switch `01-o2switch.zip` et le code du récepteur n’étaient pas fournis dans cet échange.
+
 ## Architecture cible
 
 | Adresse | Destination | Usage |
